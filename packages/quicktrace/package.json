@@ -1,0 +1,35 @@
+{
+  "name": "quicktrace",
+  "version": "0.0.0",
+  "description": "Find performance problems while you build: slow interactions, layout shifts, long frames, forced reflows and heavy assets, highlighted on the page and ready to hand to your AI agent.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["./dist/auto.js", "./src/auto.ts"],
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./auto": {
+      "source": "./src/auto.ts",
+      "types": "./dist/auto.d.ts",
+      "default": "./dist/auto.js"
+    }
+  },
+  "files": ["dist"],
+  "keywords": ["performance", "web-vitals", "inp", "cls", "devtools", "ai", "mcp"],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@quicktrace/core": "workspace:*",
+    "@quicktrace/overlay": "workspace:*"
+  },
+  "devDependencies": {
+    "@quicktrace/tsconfig": "workspace:*",
+    "tsdown": "^0.23.7",
+    "typescript": "^6.0.3"
+  }
+}
