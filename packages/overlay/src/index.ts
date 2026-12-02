@@ -1,11 +1,10 @@
 import { HOST_TAG, type Quicktrace } from '@quicktrace/core'
 import { h, render } from 'preact'
-import { App, type AppOptions } from './App'
+import { App, type AppOptions } from './app'
 import { HighlightLayer } from './highlights'
 import { CSS } from './theme'
 
-export type { AppOptions as OverlayOptions, Corner } from './App'
-export type { HighlightMode } from './App'
+export type { AppOptions as OverlayOptions, Corner, HighlightMode } from './app/types'
 export type { Theme } from './theme'
 
 /**

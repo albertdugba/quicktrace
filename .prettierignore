@@ -1,0 +1,12 @@
+node_modules
+dist
+.turbo
+.angular
+apps/bench/results
+apps/bench/test-results
+apps/bench/RESULTS.md
+packages/overlay/assets
+packages/overlay/src/logo-images.ts
+research_notes
+reports
+pnpm-lock.yaml

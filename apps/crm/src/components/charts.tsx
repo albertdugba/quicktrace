@@ -1,6 +1,14 @@
 /** Small hand-rolled SVG charts. No chart library, so the costs we measure are the app's own. */
 
-export function LineChart({ series, height = 180, labels }: { series: Array<{ name: string; values: number[]; color: string }>; height?: number; labels?: string[] }) {
+export function LineChart({
+  series,
+  height = 180,
+  labels,
+}: {
+  series: Array<{ name: string; values: number[]; color: string }>
+  height?: number
+  labels?: string[]
+}) {
   const width = 600
   const pad = { top: 12, right: 8, bottom: 22, left: 36 }
   const all = series.flatMap((s) => s.values)
@@ -11,7 +19,13 @@ export function LineChart({ series, height = 180, labels }: { series: Array<{ na
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max)
 
   return (
-    <svg className="chart" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Line chart">
+    <svg
+      className="chart"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Line chart"
+    >
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="grid" />
@@ -40,13 +54,23 @@ export function LineChart({ series, height = 180, labels }: { series: Array<{ na
   )
 }
 
-export function BarChart({ data, height = 180 }: { data: Array<{ label: string; value: number; color?: string }>; height?: number }) {
+export function BarChart({
+  data,
+  height = 180,
+}: {
+  data: Array<{ label: string; value: number; color?: string }>
+  height?: number
+}) {
   const max = Math.max(...data.map((d) => d.value)) || 1
   return (
     <div className="bars" style={{ height }}>
       {data.map((d) => (
         <div key={d.label} className="bar">
-          <div className="bar-fill" style={{ height: `${(d.value / max) * 100}%`, background: d.color }} title={`${d.label}: ${d.value}`} />
+          <div
+            className="bar-fill"
+            style={{ height: `${(d.value / max) * 100}%`, background: d.color }}
+            title={`${d.label}: ${d.value}`}
+          />
           <span>{d.label}</span>
         </div>
       ))}
@@ -54,7 +78,13 @@ export function BarChart({ data, height = 180 }: { data: Array<{ label: string; 
   )
 }
 
-export function Donut({ parts, size = 140 }: { parts: Array<{ label: string; value: number; color: string }>; size?: number }) {
+export function Donut({
+  parts,
+  size = 140,
+}: {
+  parts: Array<{ label: string; value: number; color: string }>
+  size?: number
+}) {
   const total = parts.reduce((s, p) => s + p.value, 0) || 1
   const r = 52
   const c = 2 * Math.PI * r
@@ -65,7 +95,18 @@ export function Donut({ parts, size = 140 }: { parts: Array<{ label: string; val
       {parts.map((p) => {
         const len = (p.value / total) * c
         const el = (
-          <circle key={p.label} cx="70" cy="70" r={r} fill="none" stroke={p.color} strokeWidth="16" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offset} transform="rotate(-90 70 70)" />
+          <circle
+            key={p.label}
+            cx="70"
+            cy="70"
+            r={r}
+            fill="none"
+            stroke={p.color}
+            strokeWidth="16"
+            strokeDasharray={`${len} ${c - len}`}
+            strokeDashoffset={-offset}
+            transform="rotate(-90 70 70)"
+          />
         )
         offset += len
         return el
@@ -77,7 +118,9 @@ export function Donut({ parts, size = 140 }: { parts: Array<{ label: string; val
 export function Sparkline({ values, color = 'currentColor' }: { values: number[]; color?: string }) {
   const max = Math.max(...values)
   const min = Math.min(...values)
-  const d = values.map((v, i) => `${i ? 'L' : 'M'}${(i / (values.length - 1)) * 100},${30 - ((v - min) / (max - min || 1)) * 28}`).join(' ')
+  const d = values
+    .map((v, i) => `${i ? 'L' : 'M'}${(i / (values.length - 1)) * 100},${30 - ((v - min) / (max - min || 1)) * 28}`)
+    .join(' ')
   return (
     <svg className="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
       <path d={d} fill="none" stroke={color} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />

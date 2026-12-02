@@ -6,9 +6,20 @@
     "build": "turbo run build",
     "dev": "turbo run dev --filter=playground",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:prettier": "prettier --write .lintstagedrc.json .prettierrc.json package.json README.md",
+    "prettier:check": "prettier --check .lintstagedrc.json .prettierrc.json package.json README.md",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.1",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3"
   },

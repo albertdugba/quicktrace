@@ -1,0 +1,40 @@
+name: Publish package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Workspace package to publish
+        required: true
+        type: choice
+        options:
+          - quicktrace
+          - "@quicktrace/core"
+          - "@quicktrace/react"
+          - "@quicktrace/overlay"
+          - "@quicktrace/protocol"
+          - "@quicktrace/unplugin"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check && pnpm typecheck && pnpm test && pnpm build
+      - run: pnpm --filter "${{ inputs.package }}" publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

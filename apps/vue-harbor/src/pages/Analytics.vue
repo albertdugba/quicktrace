@@ -19,5 +19,7 @@ onBeforeUnmount(() => clearInterval(timer))
 <template>
   <h1>Analytics</h1>
   <p class="sub">Live throughput, refreshed every second.</p>
-  <div class="card">Checksum<b>{{ throughput }}</b></div>
+  <div class="card">
+    Checksum<b>{{ throughput }}</b>
+  </div>
 </template>

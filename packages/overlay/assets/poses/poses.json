@@ -1,0 +1,4 @@
+{
+  "$comment": "One entry per pose image in this folder (<name>.webp, transparent background, character trimmed tight). Anchors are percentages of the trimmed image: where the antenna bulb and the magnifying-glass lens sit, so the status light and glint line up. Run `node assets/embed.mjs` after adding or changing a pose.",
+  "base": { "antenna": [66.2, 9.6, 8.6], "lens": [7.5, 31, 23] }
+}

@@ -2,7 +2,8 @@ import type { CodeFrame } from '@quicktrace/protocol'
 import { libraryOf, libraryOfSource, resolveLineColumn } from './sourcemap'
 
 /** Quicktrace's own code: never blamed. */
-export const OWN_CODE = /(@quicktrace|quicktrace\/packages|node_modules\/quicktrace|\.vite\/deps\/@?quicktrace|quicktrace:client)/
+export const OWN_CODE =
+  /(@quicktrace|quicktrace\/packages|node_modules\/quicktrace|\.vite\/deps\/@?quicktrace|quicktrace:client)/
 /** Other dev tools sharing the page (also never blamed). */
 export const DEVTOOLS_CODE = /(react-scan|bippy|@vite\/client|@react-refresh|react-devtools|\/__vite)/
 
@@ -29,15 +30,21 @@ export function parseStack(stack: string | undefined): RawFrame[] {
   return frames
 }
 
+/** Any function: stack capture only needs its identity. */
+export type AnyFunction = (...args: never[]) => unknown
+
 /**
  * Captures the current call stack, excluding Quicktrace's own frames. Pass the
  * outermost Quicktrace function (a layout-read wrapper) as `below`: the stack
  * then starts at its caller, which works even when Quicktrace is bundled into
  * the same chunk as the app and can't be told apart by URL.
  */
-export function captureStack(below?: Function): RawFrame[] {
+export function captureStack(below?: AnyFunction): RawFrame[] {
   // V8-only knobs; harmless elsewhere.
-  const E = Error as ErrorConstructor & { stackTraceLimit?: number; captureStackTrace?: (target: object, fn?: Function) => void }
+  const E = Error as ErrorConstructor & {
+    stackTraceLimit?: number
+    captureStackTrace?: (target: object, fn?: AnyFunction) => void
+  }
   const limit = E.stackTraceLimit
   E.stackTraceLimit = 40
   let stack: string | undefined

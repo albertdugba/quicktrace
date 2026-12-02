@@ -1,0 +1,4 @@
+{
+  "*.{js,jsx,ts,tsx,mjs,cjs,html,css,vue,yaml,yml}": "biome check --write",
+  "*.{json,md}": "prettier --write"
+}

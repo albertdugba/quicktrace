@@ -1,8 +1,8 @@
 import { elementRef, isOwnNode } from '../dom'
-import { withElementSnippet } from '../sourcemap'
-import { captureStack, firstAppFrame, isIgnoredURL, resolveFrames, type RawFrame } from '../stack'
-import { routes } from '../routes'
 import { supports } from '../loaf'
+import { routes } from '../routes'
+import { withElementSnippet } from '../sourcemap'
+import { type AnyFunction, captureStack, firstAppFrame, isIgnoredURL, type RawFrame, resolveFrames } from '../stack'
 import type { CollectorContext } from './context'
 
 /**
@@ -18,7 +18,19 @@ const MIN_READ_MS = 0.03
 
 const GETTERS: Array<[object, string[]]> = [
   [HTMLElement.prototype, ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'offsetParent', 'innerText']],
-  [Element.prototype, ['clientWidth', 'clientHeight', 'clientTop', 'clientLeft', 'scrollWidth', 'scrollHeight', 'scrollTop', 'scrollLeft']],
+  [
+    Element.prototype,
+    [
+      'clientWidth',
+      'clientHeight',
+      'clientTop',
+      'clientLeft',
+      'scrollWidth',
+      'scrollHeight',
+      'scrollTop',
+      'scrollLeft',
+    ],
+  ],
 ]
 const METHODS: Array<[object, string[]]> = [[Element.prototype, ['getBoundingClientRect', 'getClientRects']]]
 
@@ -45,7 +57,7 @@ export function collectReflows(ctx: CollectorContext, mode: ReflowCapture = 'aut
   let recording = false
   let flushQueued = false
 
-  function record(api: string, target: unknown, ms: number, wrapper: Function) {
+  function record(api: string, target: unknown, ms: number, wrapper: AnyFunction) {
     // Quicktrace measuring its own UI is not the app's problem.
     if (recording || (target instanceof Node && isOwnNode(target))) return
     recording = true
@@ -56,7 +68,15 @@ export function collectReflows(ctx: CollectorContext, mode: ReflowCapture = 'aut
       const key = `${top.url.split('?')[0]}:${top.line}:${top.column}`
       let site = sites.get(key)
       if (!site) {
-        site = { key, frames, totalMs: 0, reads: 0, apis: new Map(), targets: new Map(), startedAt: performance.now() - ms }
+        site = {
+          key,
+          frames,
+          totalMs: 0,
+          reads: 0,
+          apis: new Map(),
+          targets: new Map(),
+          startedAt: performance.now() - ms,
+        }
         sites.set(key, site)
       }
       site.totalMs += ms
@@ -95,7 +115,11 @@ export function collectReflows(ctx: CollectorContext, mode: ReflowCapture = 'aut
       // or a caller of it (an event handler), so match anywhere in the stack.
       // Compare method names without their class (`arrange` vs `Board.arrange`).
       const method = (name = '') => name.split('.').pop()!.replace(/\(\)$/, '')
-      const onStack = new Set(resolved.filter((f) => f.source && !f.library).map((f) => `${f.source!.file}|${method(f.functionName || f.source!.functionName)}`))
+      const onStack = new Set(
+        resolved
+          .filter((f) => f.source && !f.library)
+          .map((f) => `${f.source!.file}|${method(f.functionName || f.source!.functionName)}`),
+      )
       for (const old of ctx.store.list()) {
         if (old.kind !== 'forced-reflow' || old.details.layoutReads !== undefined || !old.callSite?.source) continue
         if (onStack.has(`${old.callSite.source.file}|${method(old.callSite.functionName)}`)) ctx.store.remove(old.id)
@@ -125,7 +149,7 @@ export function collectReflows(ctx: CollectorContext, mode: ReflowCapture = 'aut
     }
   }
 
-  const time = (api: string, target: unknown, run: () => unknown, wrapper: Function) => {
+  const time = (api: string, target: unknown, run: () => unknown, wrapper: AnyFunction) => {
     const t = performance.now()
     const value = run()
     const ms = performance.now() - t
@@ -141,34 +165,35 @@ export function collectReflows(ctx: CollectorContext, mode: ReflowCapture = 'aut
   }
 
   function installWrappers() {
-  for (const [proto, names] of GETTERS) {
-    for (const name of names) {
-      const desc = Object.getOwnPropertyDescriptor(proto, name)
-      const get = desc?.get
-      if (!desc || !get) continue
-      const wrapped = function (this: unknown) {
-        return time(name, this, () => get.call(this), wrapped)
+    for (const [proto, names] of GETTERS) {
+      for (const name of names) {
+        const desc = Object.getOwnPropertyDescriptor(proto, name)
+        const get = desc?.get
+        if (!desc || !get) continue
+        const wrapped = function (this: unknown) {
+          return time(name, this, () => get.call(this), wrapped)
+        }
+        Object.defineProperty(proto, name, { ...desc, get: wrapped })
+        restore.push(() => Object.defineProperty(proto, name, desc))
       }
-      Object.defineProperty(proto, name, { ...desc, get: wrapped })
-      restore.push(() => Object.defineProperty(proto, name, desc))
     }
-  }
-  for (const [proto, names] of METHODS) {
-    for (const name of names) {
-      const original = (proto as Record<string, unknown>)[name] as (...args: unknown[]) => unknown
-      if (typeof original !== 'function') continue
-      const wrapped = function (this: unknown, ...args: unknown[]) {
-        return time(name, this, () => original.apply(this, args), wrapped)
+    for (const [proto, names] of METHODS) {
+      for (const name of names) {
+        const original = (proto as Record<string, unknown>)[name] as (...args: unknown[]) => unknown
+        if (typeof original !== 'function') continue
+        const wrapped = function (this: unknown, ...args: unknown[]) {
+          return time(name, this, () => original.apply(this, args), wrapped)
+        }
+        ;(proto as Record<string, unknown>)[name] = wrapped
+        restore.push(() => ((proto as Record<string, unknown>)[name] = original))
       }
-      ;(proto as Record<string, unknown>)[name] = wrapped
-      restore.push(() => ((proto as Record<string, unknown>)[name] = original))
     }
-  }
-
   }
 
   ctx.armReflowCapture = install
   if (mode === 'always' || !supports('long-animation-frame')) install()
 
-  return () => restore.forEach((r) => r())
+  return () => {
+    for (const undo of restore) undo()
+  }
 }

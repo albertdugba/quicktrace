@@ -18,7 +18,10 @@ export type Light = 'good' | 'warn' | 'poor'
  */
 export function Mascot({ mood, light, size }: { mood: Mood; light: Light; size: number }) {
   return (
-    <span class={`qt-mascot-art qt-tracer mood-${mood} light-${light}`} style={{ width: `${size}px`, height: `${size}px` }}>
+    <span
+      class={`qt-mascot-art qt-tracer mood-${mood} light-${light}`}
+      style={{ width: `${size}px`, height: `${size}px` }}
+    >
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
         {/* The trace: where it has been. */}
         <g class="qt-tr-trail">
@@ -26,7 +29,10 @@ export function Mascot({ mood, light, size }: { mood: Mood; light: Light; size: 
           <circle cx="5" cy="76" r="3.2" />
         </g>
         <g class="qt-body">
-          <path class="qt-tr-shell" d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" />
+          <path
+            class="qt-tr-shell"
+            d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z"
+          />
           <path class="qt-tr-shine" d="M40 30 C46 27 52 26 58 26" />
           <g class="qt-tr-eye">
             <circle class="qt-tr-sclera" cx="66" cy="50" r="16" />
@@ -75,9 +81,15 @@ function Effects() {
       ))}
       {/* z z z: nothing has happened for a while */}
       <g class="qt-fx qt-fx-zzz">
-        <text x="82" y="30">z</text>
-        <text x="88" y="19">z</text>
-        <text x="95" y="7">z</text>
+        <text x="82" y="30">
+          z
+        </text>
+        <text x="88" y="19">
+          z
+        </text>
+        <text x="95" y="7">
+          z
+        </text>
       </g>
     </>
   )

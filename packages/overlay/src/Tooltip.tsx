@@ -75,7 +75,8 @@ export function TipProvider({ children }: { children: ComponentChildren }) {
     const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tip]') as HTMLElement | null
     const over = (e: Event) => {
       const t = target(e)
-      if (t?.dataset.tip) api.open({ content: t.dataset.tip, anchor: t, kind: 'label', interactive: false }, LABEL_DELAY)
+      if (t?.dataset.tip)
+        api.open({ content: t.dataset.tip, anchor: t, kind: 'label', interactive: false }, LABEL_DELAY)
     }
     const out = (e: Event) => {
       const t = target(e)
@@ -103,14 +104,17 @@ export function TipProvider({ children }: { children: ComponentChildren }) {
       <div ref={root} style={{ display: 'contents' }}>
         {children}
       </div>
-      {tip && tip.anchor.isConnected && <TipCard key={tip.kind + String(tip.content)} tip={tip} api={api} />}
+      {tip?.anchor.isConnected && <TipCard key={tip.kind + String(tip.content)} tip={tip} api={api} />}
     </TipContext.Provider>
   )
 }
 
 function TipCard({ tip, api }: { tip: Tip; api: TipApi }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null)
-  useFloating(tip.anchor, el, { placement: tip.kind === 'card' ? 'top-start' : 'top', gap: tip.kind === 'card' ? 8 : 6 })
+  useFloating(tip.anchor, el, {
+    placement: tip.kind === 'card' ? 'top-start' : 'top',
+    gap: tip.kind === 'card' ? 8 : 6,
+  })
   return (
     <div
       ref={setEl}
@@ -129,7 +133,10 @@ export function useTip(content: () => ComponentChildren, options: { interactive?
   const api = useContext(TipContext)
   const show = useCallback(
     (e: Event) => {
-      api?.open({ content: content(), anchor: e.currentTarget as Element, kind: 'card', interactive: !!options.interactive }, options.delay ?? OPEN_DELAY)
+      api?.open(
+        { content: content(), anchor: e.currentTarget as Element, kind: 'card', interactive: !!options.interactive },
+        options.delay ?? OPEN_DELAY,
+      )
     },
     [api, content, options.interactive, options.delay],
   )

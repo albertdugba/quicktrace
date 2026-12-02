@@ -111,7 +111,14 @@ function Nav({ path, go }: { path: string; go: (to: string) => void }) {
             e.preventDefault()
             go(to)
           }}
-          style={{ padding: '6px 12px', borderRadius: 8, color: 'inherit', textDecoration: 'none', background: path === to ? '#4f46e5' : 'transparent', border: '1px solid #33384a' }}
+          style={{
+            padding: '6px 12px',
+            borderRadius: 8,
+            color: 'inherit',
+            textDecoration: 'none',
+            background: path === to ? '#4f46e5' : 'transparent',
+            border: '1px solid #33384a',
+          }}
         >
           {label}
         </a>
@@ -130,7 +137,11 @@ function PersonPage({ id }: { id: string }) {
   }, [id])
   return (
     <>
-      {loaded && <div className="promo" style={{ background: 'linear-gradient(90deg,#0ea5e9,#6366f1)' }}>Person #{id}: membership details loaded late</div>}
+      {loaded && (
+        <div className="promo" style={{ background: 'linear-gradient(90deg,#0ea5e9,#6366f1)' }}>
+          Person #{id}: membership details loaded late
+        </div>
+      )}
       <div className="grid">
         <SearchCard />
       </div>

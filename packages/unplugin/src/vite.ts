@@ -89,7 +89,8 @@ export default function quicktrace(options: QuicktraceViteOptions = {}): Plugin 
     },
 
     load(id) {
-      if (id === CONFIG_ID) return `globalThis.__QUICKTRACE_CONFIG__ = ${JSON.stringify({ root, mode: 'development' })}\n`
+      if (id === CONFIG_ID)
+        return `globalThis.__QUICKTRACE_CONFIG__ = ${JSON.stringify({ root, mode: 'development' })}\n`
       if (id === CLIENT_ID) {
         // Order matters: the runtime starts first, then framework adapters, all before app code.
         return [

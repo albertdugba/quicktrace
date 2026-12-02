@@ -3,7 +3,8 @@ import { FIXED } from '../fixed'
 
 const FEED = 'id,name,price\n'.repeat(4000)
 
-function parseFeed(raw: string): number { // @bug (function)
+function parseFeed(raw: string): number {
+  // @bug (function)
   let checksum = 0
   for (let i = 0; i < 30_000_000; i++) checksum = (checksum + raw.charCodeAt(i % raw.length) * i) % 1_000_003 // @bug
   return checksum

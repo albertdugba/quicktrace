@@ -1,7 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Card, PageHeader } from '../components/ui'
-import { useApp, useTheme, useToast, type ThemeChoice } from '../lib/state'
+import { type ThemeChoice, useApp, useTheme, useToast } from '../lib/state'
 
 /** The control page: plain forms, local state, nothing expensive. It should come out clean. */
 export function Settings() {
@@ -52,7 +52,12 @@ export function Settings() {
             ] as const
           ).map(([value, label, Icon]) => (
             <label key={value} className={`theme-choice${choice === value ? ' on' : ''}`}>
-              <input type="radio" name="theme" checked={choice === value} onChange={() => setChoice(value as ThemeChoice)} />
+              <input
+                type="radio"
+                name="theme"
+                checked={choice === value}
+                onChange={() => setChoice(value as ThemeChoice)}
+              />
               <Icon size={16} />
               {label}
             </label>
@@ -74,7 +79,12 @@ export function Settings() {
               <strong>{label}</strong>
               <span className="muted">{hint}</span>
             </div>
-            <input type="checkbox" role="switch" checked={prefs[key]} onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))} />
+            <input
+              type="checkbox"
+              role="switch"
+              checked={prefs[key]}
+              onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
+            />
           </label>
         ))}
       </Card>

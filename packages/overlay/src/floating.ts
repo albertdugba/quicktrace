@@ -1,4 +1,4 @@
-import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/dom'
+import { autoUpdate, computePosition, flip, offset, type Placement, shift, size } from '@floating-ui/dom'
 import { useLayoutEffect } from 'preact/hooks'
 
 export type { Placement }
@@ -14,7 +14,12 @@ export type { Placement }
 export function useFloating(
   anchor: Element | null,
   floating: HTMLElement | null,
-  { placement = 'top', gap = 8, fitHeight = false, maxHeight = Infinity }: { placement?: Placement; gap?: number; fitHeight?: boolean; maxHeight?: number } = {},
+  {
+    placement = 'top',
+    gap = 8,
+    fitHeight = false,
+    maxHeight = Infinity,
+  }: { placement?: Placement; gap?: number; fitHeight?: boolean; maxHeight?: number } = {},
 ) {
   useLayoutEffect(() => {
     if (!anchor || !floating) return
@@ -27,9 +32,14 @@ export function useFloating(
           flip({ padding: 8 }),
           shift({ padding: 8 }),
           ...(fitHeight
-            ? [size({ padding: 8, apply: ({ availableHeight }) => {
-                floating.style.maxHeight = `${Math.min(maxHeight, Math.max(120, Math.floor(availableHeight)))}px`
-              } })]
+            ? [
+                size({
+                  padding: 8,
+                  apply: ({ availableHeight }) => {
+                    floating.style.maxHeight = `${Math.min(maxHeight, Math.max(120, Math.floor(availableHeight)))}px`
+                  },
+                }),
+              ]
             : []),
         ],
       }).then(({ x, y, placement: final }) => {

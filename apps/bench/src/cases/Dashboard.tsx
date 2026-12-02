@@ -3,7 +3,8 @@ import { FIXED } from '../fixed'
 
 const RAW = Array.from({ length: 5000 }, (_, i) => Math.sin(i / 20) * 50 + 50)
 
-function smooth(points: number[]): number[] { // @bug (function)
+function smooth(points: number[]): number[] {
+  // @bug (function)
   const out = new Array<number>(points.length).fill(0)
   for (let i = 0; i < points.length; i++) {
     for (let j = 0; j < points.length; j++) out[i]! += points[j]! * Math.exp(-((i - j) ** 2) / 800) // @bug

@@ -30,8 +30,18 @@ function mockBackend(): Plugin {
           return json(
             res,
             [
-              { label: 'Pipeline value', value: '$4.2M', delta: 12.4, trend: [3, 4, 3.6, 4.4, 4.1, 4.8, 5.2, 5.1, 5.8] },
-              { label: 'Won this month', value: '$612k', delta: 8.1, trend: [2, 2.4, 2.2, 2.9, 3.1, 2.8, 3.4, 3.9, 4.2] },
+              {
+                label: 'Pipeline value',
+                value: '$4.2M',
+                delta: 12.4,
+                trend: [3, 4, 3.6, 4.4, 4.1, 4.8, 5.2, 5.1, 5.8],
+              },
+              {
+                label: 'Won this month',
+                value: '$612k',
+                delta: 8.1,
+                trend: [2, 2.4, 2.2, 2.9, 3.1, 2.8, 3.4, 3.9, 4.2],
+              },
               { label: 'Win rate', value: '31%', delta: -2.3, trend: [36, 34, 35, 33, 34, 32, 33, 31, 31] },
               { label: 'Avg. sales cycle', value: '38 days', delta: -4.0, trend: [44, 43, 42, 41, 41, 40, 39, 39, 38] },
             ],
@@ -86,5 +96,10 @@ function gradientNoisePNG(width: number, height: number): Buffer {
   ihdr.writeUInt32BE(height, 4)
   ihdr[8] = 8
   ihdr[9] = 2
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ])
 }

@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "vite": ">=6"
@@ -27,12 +28,15 @@
     "@types/node": "^22.20.7",
     "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@babel/parser": "^8.1.3",
+    "@babel/traverse": "^8.1.5",
+    "@babel/types": "^8.1.5",
+    "@quicktrace/react": "workspace:*",
     "magic-string": "^1.4.5",
-    "quicktrace": "workspace:*",
-    "@quicktrace/react": "workspace:*"
+    "quicktrace": "workspace:*"
   }
 }

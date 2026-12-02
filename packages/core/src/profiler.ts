@@ -13,7 +13,12 @@ export interface ProfilerTrace {
   /** The interval the browser actually used (it may be coarser than requested). */
   sampleInterval?: number
   resources: string[]
-  frames: Array<{ name: string; resourceId?: number; line?: number; column?: number }>
+  frames: Array<{
+    name: string
+    resourceId?: number
+    line?: number
+    column?: number
+  }>
   stacks: Array<{ parentId?: number; frameId: number }>
   samples: Array<{ timestamp: number; stackId?: number }>
 }
@@ -23,7 +28,11 @@ interface JSProfiler {
   stop(): Promise<ProfilerTrace>
 }
 
-declare const Profiler: { new (init: { sampleInterval: number; maxBufferSize: number }): JSProfiler } | undefined
+declare const Profiler:
+  | {
+      new (init: { sampleInterval: number; maxBufferSize: number }): JSProfiler
+    }
+  | undefined
 
 const ROTATE_MS = 20_000
 
@@ -83,14 +92,37 @@ function merge(a: ProfilerTrace, b: ProfilerTrace): ProfilerTrace {
   const stackOffset = a.stacks.length
   return {
     resources: [...a.resources, ...b.resources],
-    frames: [...a.frames, ...b.frames.map((f) => ({ ...f, resourceId: f.resourceId === undefined ? undefined : f.resourceId + resourceOffset }))],
-    stacks: [...a.stacks, ...b.stacks.map((s) => ({ frameId: s.frameId + frameOffset, parentId: s.parentId === undefined ? undefined : s.parentId + stackOffset }))],
-    samples: [...a.samples, ...b.samples.map((s) => ({ ...s, stackId: s.stackId === undefined ? undefined : s.stackId + stackOffset }))],
+    frames: [
+      ...a.frames,
+      ...b.frames.map((f) => ({
+        ...f,
+        resourceId: f.resourceId === undefined ? undefined : f.resourceId + resourceOffset,
+      })),
+    ],
+    stacks: [
+      ...a.stacks,
+      ...b.stacks.map((s) => ({
+        frameId: s.frameId + frameOffset,
+        parentId: s.parentId === undefined ? undefined : s.parentId + stackOffset,
+      })),
+    ],
+    samples: [
+      ...a.samples,
+      ...b.samples.map((s) => ({
+        ...s,
+        stackId: s.stackId === undefined ? undefined : s.stackId + stackOffset,
+      })),
+    ],
   }
 }
 
 /** Hottest functions in a time window: app code first, then the busiest dependencies. */
-export async function hotFrames(trace: ProfilerTrace, start: number, end: number, interval = trace.sampleInterval ?? 10): Promise<HotFrame[]> {
+export async function hotFrames(
+  trace: ProfilerTrace,
+  start: number,
+  end: number,
+  interval = trace.sampleInterval ?? 10,
+): Promise<HotFrame[]> {
   const total = new Map<number, number>()
   const self = new Map<number, number>()
   let counted = 0
@@ -132,14 +164,22 @@ export async function hotFrames(trace: ProfilerTrace, start: number, end: number
 
   // Take extra candidates: in bundled dev builds some "app" frames turn out to be
   // dependencies or Quicktrace once source-mapped, and are reclassified below.
-  const candidates = [...ranked.filter((g) => !libraryOf(trace.resources[trace.frames[g.frameId]!.resourceId!]!)).slice(0, 12), ...libs]
+  const candidates = [
+    ...ranked.filter((g) => !libraryOf(trace.resources[trace.frames[g.frameId]!.resourceId!]!)).slice(0, 12),
+    ...libs,
+  ]
   const resolved = await Promise.all(
     candidates.map(async (g): Promise<HotFrame | null> => {
       const f = trace.frames[g.frameId]!
       const url = trace.resources[f.resourceId!]!
       const library = libraryOf(url)
       const functionName = cleanFunctionName(f.name) || '(anonymous)'
-      const base = { functionName, samples: g.total, totalMs: Math.round(g.total * interval), selfMs: Math.round(g.self * interval) }
+      const base = {
+        functionName,
+        samples: g.total,
+        totalMs: Math.round(g.total * interval),
+        selfMs: Math.round(g.self * interval),
+      }
       if (library) return { ...base, library }
       const source = f.line ? await resolveLineColumn(url, f.line, f.column ?? 1) : undefined
       if (source && isOwnSource(source.file)) return null

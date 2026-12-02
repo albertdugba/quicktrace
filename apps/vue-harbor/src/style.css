@@ -1,21 +1,124 @@
-* { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #1c1f24; background: #fbfbfa; }
-.shell { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
-.nav { padding: 20px 12px; border-right: 1px solid #ececea; background: #fff; }
-.nav .brand { font-weight: 650; padding: 0 10px 16px; color: #2f6f62; }
-.nav a { display: block; padding: 7px 10px; border-radius: 7px; color: #444; text-decoration: none; }
-.nav a.router-link-exact-active { background: #eef5f3; color: #1d5c50; font-weight: 550; }
-main { padding: 28px 32px; max-width: 1100px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-.sub { color: #777; margin: 0 0 20px; }
-.banner { background: #fff4d6; border: 1px solid #f1dfa6; padding: 18px; border-radius: 10px; margin-bottom: 16px; height: 200px; }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-.card { background: #fff; border: 1px solid #ececea; border-radius: 10px; padding: 14px; }
-.card b { display: block; font-size: 20px; }
-.hero { display: block; width: 420px; height: 210px; border-radius: 10px; object-fit: cover; }
-input.search { width: 320px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; margin-bottom: 12px; }
-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
-td, th { padding: 5px 8px; border-bottom: 1px solid #f0f0ee; text-align: left; }
-.board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
-.tile { background: #fff; border: 1px solid #ececea; border-radius: 8px; padding: 8px; font-size: 12px; overflow-wrap: anywhere; }
-button.primary { background: #2f6f62; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px / 1.5 system-ui,
+    sans-serif;
+  color: #1c1f24;
+  background: #fbfbfa;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+.nav {
+  padding: 20px 12px;
+  border-right: 1px solid #ececea;
+  background: #fff;
+}
+.nav .brand {
+  font-weight: 650;
+  padding: 0 10px 16px;
+  color: #2f6f62;
+}
+.nav a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 7px;
+  color: #444;
+  text-decoration: none;
+}
+.nav a.router-link-exact-active {
+  background: #eef5f3;
+  color: #1d5c50;
+  font-weight: 550;
+}
+main {
+  padding: 28px 32px;
+  max-width: 1100px;
+}
+h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+.sub {
+  color: #777;
+  margin: 0 0 20px;
+}
+.banner {
+  background: #fff4d6;
+  border: 1px solid #f1dfa6;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  height: 200px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.card {
+  background: #fff;
+  border: 1px solid #ececea;
+  border-radius: 10px;
+  padding: 14px;
+}
+.card b {
+  display: block;
+  font-size: 20px;
+}
+.hero {
+  display: block;
+  width: 420px;
+  height: 210px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+input.search {
+  width: 320px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font: inherit;
+  margin-bottom: 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 5px 8px;
+  border-bottom: 1px solid #f0f0ee;
+  text-align: left;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.tile {
+  background: #fff;
+  border: 1px solid #ececea;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+button.primary {
+  background: #2f6f62;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}

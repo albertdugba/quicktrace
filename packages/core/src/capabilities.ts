@@ -3,7 +3,10 @@ import { supports } from './loaf'
 import type { Sampler } from './profiler'
 
 function browserName(): Capabilities['browser']['name'] {
-  const brands = (navigator as { userAgentData?: { brands?: Array<{ brand: string }> } }).userAgentData?.brands?.map((b) => b.brand) ?? []
+  const brands =
+    (navigator as { userAgentData?: { brands?: Array<{ brand: string }> } }).userAgentData?.brands?.map(
+      (b) => b.brand,
+    ) ?? []
   if (brands.includes('Microsoft Edge')) return 'Edge'
   if (brands.includes('Google Chrome') || brands.includes('Chromium')) return 'Chrome'
   const ua = navigator.userAgent

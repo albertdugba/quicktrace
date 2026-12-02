@@ -44,20 +44,20 @@ Generated 2026-12-02T02:11:20.896Z · Chromium (Playwright, new headless) · Rea
 
 ## 1. Planted bugs: found, component, exact line
 
-| Bug | Kind | Quicktrace found | component | line | react-scan found | component | line |
-|---|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Layout thrashing in a click handler | forced-reflow | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Heavy plain-JS work in a click handler | slow-interaction | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Context update re-renders 10,000 rows per keystroke | slow-interaction | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| O(n²) computation inside render | slow-interaction | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Clock state re-renders a 4,500-cell grid 4×/s | slow-render | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Banner injected above content after load | layout-shift | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| 2400×1600 image shown at 240×160 | oversized-image | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| 2.9 MB uncompressed hero image | heavy-resource | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Main content rendered 3s late | slow-lcp | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Background poll blocks the main thread every second | long-frame | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Slow render-blocking stylesheet | render-blocking | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Total (of 11)** | | **11** | **11** | **11** | **6** | **6** | **0** |
+| Bug                                                 | Kind             | Quicktrace found | component |  line  | react-scan found | component | line  |
+| --------------------------------------------------- | ---------------- | :--------------: | :-------: | :----: | :--------------: | :-------: | :---: |
+| Layout thrashing in a click handler                 | forced-reflow    |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| Heavy plain-JS work in a click handler              | slow-interaction |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| Context update re-renders 10,000 rows per keystroke | slow-interaction |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| O(n²) computation inside render                     | slow-interaction |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| Clock state re-renders a 4,500-cell grid 4×/s       | slow-render      |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| Banner injected above content after load            | layout-shift     |        ✅        |    ✅     |   ✅   |        ❌        |    ❌     |  ❌   |
+| 2400×1600 image shown at 240×160                    | oversized-image  |        ✅        |    ✅     |   ✅   |        ❌        |    ❌     |  ❌   |
+| 2.9 MB uncompressed hero image                      | heavy-resource   |        ✅        |    ✅     |   ✅   |        ❌        |    ❌     |  ❌   |
+| Main content rendered 3s late                       | slow-lcp         |        ✅        |    ✅     |   ✅   |        ❌        |    ❌     |  ❌   |
+| Background poll blocks the main thread every second | long-frame       |        ✅        |    ✅     |   ✅   |        ✅        |    ✅     |  ❌   |
+| Slow render-blocking stylesheet                     | render-blocking  |        ✅        |    ✅     |   ✅   |        ❌        |    ❌     |  ❌   |
+| **Total (of 11)**                                   |                  |      **11**      |  **11**   | **11** |      **6**       |   **6**   | **0** |
 
 “Line” means the tool pointed at a line marked `@bug` (±1): the line to change, or the declaration of the function that contains it (CPU sampling resolves to functions, not lines), or for the layout shift the inserted element. Issues about the first render do not count for bugs that live in updates. For network issues, naming the resource counts. react-scan never reports source locations, so its line column is ❌ by design, not by failure.
 
@@ -106,41 +106,41 @@ Generated 2026-12-02T02:11:20.896Z · Chromium (Playwright, new headless) · Rea
 
 Browser numbers recorded with no tool loaded, before and after applying the known fix; then whether Quicktrace still reports the bug.
 
-| Bug | Metric | Before | After | Quicktrace after fix |
-|---|---|--:|--:|---|
-| Layout thrashing in a click handler | Worst interaction | 536 ms | 56 ms | quiet ✅ |
-| Heavy plain-JS work in a click handler | Worst interaction | 296 ms | 40 ms | quiet ✅ |
-| Context update re-renders 10,000 rows per keystroke | Worst interaction | 280 ms | 128 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Search> took 109ms”</sub> |
-| O(n²) computation inside render | Worst interaction | 280 ms | 16 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Dashboard> took 262ms”</sub> |
-| Clock state re-renders a 4,500-cell grid 4×/s | Main-thread blocking (3.5s) | 330 ms | 67 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Ticker> took 74ms”, “Main thread blocked by Grid()”</sub> |
-| Banner injected above content after load | CLS | 0.131 | 0.000 | quiet ✅ |
-| 2400×1600 image shown at 240×160 | Decoded / shown pixels | 100.0× | 1.0× | quiet ✅ |
-| 2.9 MB uncompressed hero image | Image bytes | 2814 KB | 22 KB | quiet ✅ |
-| Main content rendered 3s late | LCP | 3168 ms | 124 ms | quiet ✅ |
-| Background poll blocks the main thread every second | Main-thread blocking (3.5s) | 1008 ms | 0 ms | quiet ✅ |
-| Slow render-blocking stylesheet | First contentful paint | 1636 ms | 116 ms | quiet ✅ |
+| Bug                                                 | Metric                      |  Before |  After | Quicktrace after fix                                                                                                            |
+| --------------------------------------------------- | --------------------------- | ------: | -----: | ------------------------------------------------------------------------------------------------------------------------------- |
+| Layout thrashing in a click handler                 | Worst interaction           |  536 ms |  56 ms | quiet ✅                                                                                                                        |
+| Heavy plain-JS work in a click handler              | Worst interaction           |  296 ms |  40 ms | quiet ✅                                                                                                                        |
+| Context update re-renders 10,000 rows per keystroke | Worst interaction           |  280 ms | 128 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Search> took 109ms”</sub>                                 |
+| O(n²) computation inside render                     | Worst interaction           |  280 ms |  16 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Dashboard> took 262ms”</sub>                              |
+| Clock state re-renders a 4,500-cell grid 4×/s       | Main-thread blocking (3.5s) |  330 ms |  67 ms | quiet ✅<br><sub>separately flags page-load cost: “Initial render of <Ticker> took 74ms”, “Main thread blocked by Grid()”</sub> |
+| Banner injected above content after load            | CLS                         |   0.131 |  0.000 | quiet ✅                                                                                                                        |
+| 2400×1600 image shown at 240×160                    | Decoded / shown pixels      |  100.0× |   1.0× | quiet ✅                                                                                                                        |
+| 2.9 MB uncompressed hero image                      | Image bytes                 | 2814 KB |  22 KB | quiet ✅                                                                                                                        |
+| Main content rendered 3s late                       | LCP                         | 3168 ms | 124 ms | quiet ✅                                                                                                                        |
+| Background poll blocks the main thread every second | Main-thread blocking (3.5s) | 1008 ms |   0 ms | quiet ✅                                                                                                                        |
+| Slow render-blocking stylesheet                     | First contentful paint      | 1636 ms | 116 ms | quiet ✅                                                                                                                        |
 
 ## 4. Overhead
 
 Median of repeated runs of the same workload. Interaction cases: worst interaction latency; ticker: main-thread blocking over 3.5s.
 
-| Workload | No tool | Quicktrace | react-scan |
-|---|--:|--:|--:|
-| Heavy plain-JS work in a click handler | 288 ms | 288 ms (+0%) | 296 ms (+3%) |
-| Context update re-renders 10,000 rows per keystroke | 280 ms | 344 ms (+23%) | 3288 ms (+1074%) |
-| O(n²) computation inside render | 288 ms | 304 ms (+6%) | 280 ms (-3%) |
-| Layout thrashing in a click handler | 496 ms | 552 ms (+11%) | 512 ms (+3%) |
-| Clock state re-renders a 4,500-cell grid 4×/s | 276 ms | 296 ms (+7%) | 337 ms (+22%) |
+| Workload                                            | No tool |    Quicktrace |       react-scan |
+| --------------------------------------------------- | ------: | ------------: | ---------------: |
+| Heavy plain-JS work in a click handler              |  288 ms |  288 ms (+0%) |     296 ms (+3%) |
+| Context update re-renders 10,000 rows per keystroke |  280 ms | 344 ms (+23%) | 3288 ms (+1074%) |
+| O(n²) computation inside render                     |  288 ms |  304 ms (+6%) |     280 ms (-3%) |
+| Layout thrashing in a click handler                 |  496 ms | 552 ms (+11%) |     512 ms (+3%) |
+| Clock state re-renders a 4,500-cell grid 4×/s       |  276 ms |  296 ms (+7%) |    337 ms (+22%) |
 
 ## 5. Accuracy against the browser
 
 Quicktrace’s page metrics compared with the browser’s own entries, recorded by an independent observer in the same run.
 
-| Run | Metric | Browser | Quicktrace |
-|---|---|--:|--:|
-| reflow | INP (worst of 3) | 552 ms | 552 ms |
-| checkout | INP (worst of 2) | 288 ms | 288 ms |
-| search | INP (worst of 9) | 352 ms | 352 ms |
-| dashboard | INP (worst of 3) | 312 ms | 312 ms |
-| news | CLS | 0.131 | 0.131 |
-| landing | LCP | 3184 ms | 3184 ms |
+| Run       | Metric           | Browser | Quicktrace |
+| --------- | ---------------- | ------: | ---------: |
+| reflow    | INP (worst of 3) |  552 ms |     552 ms |
+| checkout  | INP (worst of 2) |  288 ms |     288 ms |
+| search    | INP (worst of 9) |  352 ms |     352 ms |
+| dashboard | INP (worst of 3) |  312 ms |     312 ms |
+| news      | CLS              |   0.131 |      0.131 |
+| landing   | LCP              | 3184 ms |    3184 ms |

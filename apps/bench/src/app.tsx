@@ -13,7 +13,20 @@ import { Search } from './cases/Search'
 import { Ticker } from './cases/Ticker'
 import './style.css'
 
-const CASES = { reflow: Reflow, checkout: Checkout, search: Search, dashboard: Dashboard, ticker: Ticker, news: News, gallery: Gallery, hero: Hero, landing: Landing, poller: Poller, clean: Clean, blocking: Clean }
+const CASES = {
+  reflow: Reflow,
+  checkout: Checkout,
+  search: Search,
+  dashboard: Dashboard,
+  ticker: Ticker,
+  news: News,
+  gallery: Gallery,
+  hero: Hero,
+  landing: Landing,
+  poller: Poller,
+  clean: Clean,
+  blocking: Clean,
+}
 
 const id = (new URLSearchParams(location.search).get('case') ?? 'clean') as keyof typeof CASES
 const Case = CASES[id] ?? Clean

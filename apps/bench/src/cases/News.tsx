@@ -19,7 +19,10 @@ export function News() {
       {Array.from({ length: 8 }, (_, i) => (
         <article key={i}>
           <h3>Story {i + 1}</h3>
-          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
+            dolore magna aliqua.
+          </p>
         </article>
       ))}
     </main>

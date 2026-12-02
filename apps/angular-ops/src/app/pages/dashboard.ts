@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, type OnInit, signal } from '@angular/core'
 
 @Component({
   selector: 'app-dashboard',
@@ -6,7 +6,9 @@ import { Component, OnInit, signal } from '@angular/core';
     <h1>Fleet overview</h1>
     <p class="sub">Every truck, every depot, right now.</p>
     @if (notice()) {
-      <div class="banner">Route 12 is closed for resurfacing. Expect diversions through Depot C.</div>
+      <div class="banner">
+        Route 12 is closed for resurfacing. Expect diversions through Depot C.
+      </div>
     }
     <div class="cards">
       <div class="card">Trucks on the road<b>318</b></div>
@@ -23,10 +25,10 @@ import { Component, OnInit, signal } from '@angular/core';
 })
 export class Dashboard implements OnInit {
   // Bug: a notice arrives after the page painted and pushes everything down.
-  protected readonly notice = signal(false);
-  protected readonly tiles = ['Fuel', 'Idle time', 'Breakdowns', 'Driver hours', 'Tolls', 'CO₂'];
+  protected readonly notice = signal(false)
+  protected readonly tiles = ['Fuel', 'Idle time', 'Breakdowns', 'Driver hours', 'Tolls', 'CO₂']
 
   ngOnInit() {
-    setTimeout(() => this.notice.set(true), 900);
+    setTimeout(() => this.notice.set(true), 900)
   }
 }

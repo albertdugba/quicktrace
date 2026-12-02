@@ -13,7 +13,12 @@ describe('parseStack', () => {
   it('parses named and anonymous V8 frames', () => {
     const frames = parseStack(STACK)
     expect(frames).toHaveLength(5)
-    expect(frames[2]).toEqual({ functionName: 'resizeBoxes', url: 'http://localhost:5173/src/App.tsx?t=17', line: 55, column: 40 })
+    expect(frames[2]).toEqual({
+      functionName: 'resizeBoxes',
+      url: 'http://localhost:5173/src/App.tsx?t=17',
+      line: 55,
+      column: 40,
+    })
     expect(frames[4]!.functionName).toBe('')
   })
 

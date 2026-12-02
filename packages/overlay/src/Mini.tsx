@@ -83,7 +83,14 @@ function draw(i: Issue) {
       return (
         <>
           {Array.from({ length: cells }, (_, k) => (
-            <rect class={k >= cells - bad ? 'm-bad' : 'm-mid'} x={4 + (k % 8) * 7} y={4 + Math.floor(k / 8) * 7} width="5" height="5" rx="1.2" />
+            <rect
+              class={k >= cells - bad ? 'm-bad' : 'm-mid'}
+              x={4 + (k % 8) * 7}
+              y={4 + Math.floor(k / 8) * 7}
+              width="5"
+              height="5"
+              rx="1.2"
+            />
           ))}
         </>
       )
@@ -117,7 +124,14 @@ function draw(i: Issue) {
         <>
           <rect class="m-q" x="3" y="11" width="58" height="6" rx="3" />
           <rect class="m-mid" x="3" y="11" width={budget} height="6" rx="3" />
-          <rect class="m-bad" x={3 + budget + 1} y="11" width={Math.max(2, (i.value / total) * 58 - budget - 1)} height="6" rx="3" />
+          <rect
+            class="m-bad"
+            x={3 + budget + 1}
+            y="11"
+            width={Math.max(2, (i.value / total) * 58 - budget - 1)}
+            height="6"
+            rx="3"
+          />
           <path class="m-budget" d={`M${3 + budget} 7v14`} />
         </>
       )
@@ -130,8 +144,17 @@ function draw(i: Issue) {
       return (
         <>
           <rect class="m-q" x="3" y="9" width={Math.max(2, sx(ttfb))} height="10" rx="1.5" />
-          {load > 0 && <rect class="m-mid" x={3 + sx(ttfb) + 1} y="9" width={Math.max(2, sx(load) - 1)} height="10" rx="1.5" />}
-          <rect class="m-bad" x={3 + sx(ttfb + load) + 1} y="9" width={Math.max(2, sx(i.value - ttfb - load) - 1)} height="10" rx="1.5" />
+          {load > 0 && (
+            <rect class="m-mid" x={3 + sx(ttfb) + 1} y="9" width={Math.max(2, sx(load) - 1)} height="10" rx="1.5" />
+          )}
+          <rect
+            class="m-bad"
+            x={3 + sx(ttfb + load) + 1}
+            y="9"
+            width={Math.max(2, sx(i.value - ttfb - load) - 1)}
+            height="10"
+            rx="1.5"
+          />
           <path class="m-budget" d={`M${3 + sx(i.threshold.needsImprovement)} 5v18`} />
         </>
       )

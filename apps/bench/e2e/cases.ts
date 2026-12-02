@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { Page } from '@playwright/test'
 import { metrics, type Raw } from './raw'
 
 /**
@@ -29,68 +29,136 @@ const wait = (ms: number) => (page: Page) => page.waitForTimeout(ms)
 
 export const CASES: BenchCase[] = [
   {
-    id: 'reflow', title: 'Layout thrashing in a click handler', domain: 'layout', file: 'src/cases/Reflow.tsx',
-    kinds: ['forced-reflow'], components: ['Reflow'],
-    scenario: async (page) => { for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: 'Equalize heights' }).click(); await page.waitForTimeout(700) } },
+    id: 'reflow',
+    title: 'Layout thrashing in a click handler',
+    domain: 'layout',
+    file: 'src/cases/Reflow.tsx',
+    kinds: ['forced-reflow'],
+    components: ['Reflow'],
+    scenario: async (page) => {
+      for (let i = 0; i < 3; i++) {
+        await page.getByRole('button', { name: 'Equalize heights' }).click()
+        await page.waitForTimeout(700)
+      }
+    },
     metric: { name: 'Worst interaction', unit: 'ms', read: metrics.worstInteraction },
   },
   {
-    id: 'checkout', title: 'Heavy plain-JS work in a click handler', domain: 'javascript', file: 'src/lib/pricing.ts',
-    kinds: ['slow-interaction', 'long-frame'], components: ['Checkout'],
-    scenario: async (page) => { for (let i = 0; i < 2; i++) { await page.getByRole('button', { name: 'Calculate total' }).click(); await page.waitForTimeout(700) } },
+    id: 'checkout',
+    title: 'Heavy plain-JS work in a click handler',
+    domain: 'javascript',
+    file: 'src/lib/pricing.ts',
+    kinds: ['slow-interaction', 'long-frame'],
+    components: ['Checkout'],
+    scenario: async (page) => {
+      for (let i = 0; i < 2; i++) {
+        await page.getByRole('button', { name: 'Calculate total' }).click()
+        await page.waitForTimeout(700)
+      }
+    },
     metric: { name: 'Worst interaction', unit: 'ms', read: metrics.worstInteraction },
   },
   {
-    id: 'search', title: 'Context update re-renders 10,000 rows per keystroke', updateOnly: true, domain: 'react-render', file: 'src/cases/Search.tsx',
-    kinds: ['slow-interaction', 'slow-render'], components: ['Row', 'Search'],
-    scenario: async (page) => { await page.getByPlaceholder('Search people').click(); await page.keyboard.type('person-1', { delay: 120 }) },
+    id: 'search',
+    title: 'Context update re-renders 10,000 rows per keystroke',
+    updateOnly: true,
+    domain: 'react-render',
+    file: 'src/cases/Search.tsx',
+    kinds: ['slow-interaction', 'slow-render'],
+    components: ['Row', 'Search'],
+    scenario: async (page) => {
+      await page.getByPlaceholder('Search people').click()
+      await page.keyboard.type('person-1', { delay: 120 })
+    },
     metric: { name: 'Worst interaction', unit: 'ms', read: metrics.worstInteraction },
   },
   {
-    id: 'dashboard', title: 'O(n²) computation inside render', updateOnly: true, domain: 'react-render', file: 'src/cases/Dashboard.tsx',
-    kinds: ['slow-interaction', 'slow-render'], components: ['Chart'],
-    scenario: async (page) => { for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: 'Toggle chart theme' }).click(); await page.waitForTimeout(700) } },
+    id: 'dashboard',
+    title: 'O(n²) computation inside render',
+    updateOnly: true,
+    domain: 'react-render',
+    file: 'src/cases/Dashboard.tsx',
+    kinds: ['slow-interaction', 'slow-render'],
+    components: ['Chart'],
+    scenario: async (page) => {
+      for (let i = 0; i < 3; i++) {
+        await page.getByRole('button', { name: 'Toggle chart theme' }).click()
+        await page.waitForTimeout(700)
+      }
+    },
     metric: { name: 'Worst interaction', unit: 'ms', read: metrics.worstInteraction },
   },
   {
-    id: 'ticker', title: 'Clock state re-renders a 4,500-cell grid 4×/s', updateOnly: true, domain: 'react-render', file: 'src/cases/Ticker.tsx',
-    kinds: ['slow-render', 'long-frame'], components: ['BuggyTicker', 'Cell'],
+    id: 'ticker',
+    title: 'Clock state re-renders a 4,500-cell grid 4×/s',
+    updateOnly: true,
+    domain: 'react-render',
+    file: 'src/cases/Ticker.tsx',
+    kinds: ['slow-render', 'long-frame'],
+    components: ['BuggyTicker', 'Cell'],
     scenario: wait(3500),
     metric: { name: 'Main-thread blocking (3.5s)', unit: 'ms', read: metrics.blockingTime },
   },
   {
-    id: 'news', title: 'Banner injected above content after load', domain: 'layout', file: 'src/cases/News.tsx',
-    kinds: ['layout-shift'], components: ['News', 'Promo'],
+    id: 'news',
+    title: 'Banner injected above content after load',
+    domain: 'layout',
+    file: 'src/cases/News.tsx',
+    kinds: ['layout-shift'],
+    components: ['News', 'Promo'],
     scenario: wait(2500),
     metric: { name: 'CLS', unit: '', read: metrics.cls },
   },
   {
-    id: 'gallery', title: '2400×1600 image shown at 240×160', domain: 'loading', file: 'src/cases/Gallery.tsx',
-    kinds: ['oversized-image'], components: ['Gallery'],
+    id: 'gallery',
+    title: '2400×1600 image shown at 240×160',
+    domain: 'loading',
+    file: 'src/cases/Gallery.tsx',
+    kinds: ['oversized-image'],
+    components: ['Gallery'],
     scenario: wait(2000),
     metric: { name: 'Decoded / shown pixels', unit: '×', read: metrics.imageRatio },
   },
   {
-    id: 'hero', title: '2.9 MB uncompressed hero image', domain: 'loading', file: 'src/cases/Hero.tsx',
-    kinds: ['heavy-resource'], components: ['Hero'], resource: 'hero-noise.png',
+    id: 'hero',
+    title: '2.9 MB uncompressed hero image',
+    domain: 'loading',
+    file: 'src/cases/Hero.tsx',
+    kinds: ['heavy-resource'],
+    components: ['Hero'],
+    resource: 'hero-noise.png',
     scenario: wait(2500),
     metric: { name: 'Image bytes', unit: 'B', read: metrics.imageBytes },
   },
   {
-    id: 'landing', title: 'Main content rendered 3s late', domain: 'loading', file: 'src/cases/Landing.tsx',
-    kinds: ['slow-lcp'], components: ['Landing'],
+    id: 'landing',
+    title: 'Main content rendered 3s late',
+    domain: 'loading',
+    file: 'src/cases/Landing.tsx',
+    kinds: ['slow-lcp'],
+    components: ['Landing'],
     scenario: wait(5000),
     metric: { name: 'LCP', unit: 'ms', read: metrics.lcp },
   },
   {
-    id: 'poller', title: 'Background poll blocks the main thread every second', domain: 'javascript', file: 'src/cases/Poller.tsx',
-    kinds: ['long-frame'], components: ['Poller'],
+    id: 'poller',
+    title: 'Background poll blocks the main thread every second',
+    domain: 'javascript',
+    file: 'src/cases/Poller.tsx',
+    kinds: ['long-frame'],
+    components: ['Poller'],
     scenario: wait(3500),
     metric: { name: 'Main-thread blocking (3.5s)', unit: 'ms', read: metrics.blockingTime },
   },
   {
-    id: 'blocking', title: 'Slow render-blocking stylesheet', domain: 'loading', path: '/blocking.html', file: 'blocking.html',
-    kinds: ['render-blocking'], components: [], resource: 'slow.css',
+    id: 'blocking',
+    title: 'Slow render-blocking stylesheet',
+    domain: 'loading',
+    path: '/blocking.html',
+    file: 'blocking.html',
+    kinds: ['render-blocking'],
+    components: [],
+    resource: 'slow.css',
     scenario: wait(2500),
     metric: { name: 'First contentful paint', unit: 'ms', read: metrics.fcp },
   },

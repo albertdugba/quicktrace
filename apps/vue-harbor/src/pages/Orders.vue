@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-interface Order { id: number; customer: string; port: string; weight: number; value: number }
+interface Order {
+  id: number
+  customer: string
+  port: string
+  weight: number
+  value: number
+}
 const ports = ['Rotterdam', 'Singapore', 'Shanghai', 'Antwerp', 'Hamburg', 'Busan', 'Tema']
 const orders: Order[] = Array.from({ length: 6000 }, (_, i) => ({
   id: 100000 + i,
@@ -40,10 +46,22 @@ const visible = computed(() => {
   <p class="sub">{{ orders.length.toLocaleString() }} open orders</p>
   <input v-model="query" class="search" placeholder="Search orders" />
   <table>
-    <thead><tr><th>ID</th><th>Customer</th><th>Port</th><th>Weight</th><th>Value</th></tr></thead>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Port</th>
+        <th>Weight</th>
+        <th>Value</th>
+      </tr>
+    </thead>
     <tbody>
       <tr v-for="o in visible" :key="o.id">
-        <td>{{ o.id }}</td><td>{{ o.customer }}</td><td>{{ o.port }}</td><td>{{ o.weight }} kg</td><td>${{ o.value.toLocaleString() }}</td>
+        <td>{{ o.id }}</td>
+        <td>{{ o.customer }}</td>
+        <td>{{ o.port }}</td>
+        <td>{{ o.weight }} kg</td>
+        <td>${{ o.value.toLocaleString() }}</td>
       </tr>
     </tbody>
   </table>

@@ -14,14 +14,126 @@ function mulberry32(seed: number) {
 }
 
 const rand = mulberry32(42)
-const pick = <T,>(list: readonly T[]): T => list[Math.floor(rand() * list.length)]!
+const pick = <T>(list: readonly T[]): T => list[Math.floor(rand() * list.length)]!
 const between = (min: number, max: number) => Math.floor(min + rand() * (max - min))
 
-const FIRST = ['Ada', 'Kwame', 'Lena', 'Mateo', 'Priya', 'Tomás', 'Yuki', 'Amara', 'Noah', 'Sofia', 'Ibrahim', 'Chloe', 'Ravi', 'Elena', 'Kofi', 'Hannah', 'Diego', 'Mei', 'Oliver', 'Zara', 'Lucas', 'Nia', 'Felix', 'Aisha', 'Jonas', 'Leila', 'Marcus', 'Ingrid', 'Samuel', 'Esi']
-const LAST = ['Mensah', 'Okafor', 'Lindqvist', 'García', 'Sharma', 'Novak', 'Tanaka', 'Boateng', 'Fischer', 'Rossi', 'Haddad', 'Dubois', 'Patel', 'Ivanova', 'Asante', 'Müller', 'Silva', 'Chen', 'Walsh', 'Khan', 'Moreau', 'Owusu', 'Berg', 'Nakamura', 'Costa', 'Adeyemi', 'Larsen', 'Kowalski', 'Ortiz', 'Quaye']
-const COMPANIES = ['Northwind Labs', 'Brightpath', 'Cobalt & Co', 'Fernhill', 'Granite Systems', 'Harbor Freight Tech', 'Iris Analytics', 'Juniper Health', 'Kestrel Logistics', 'Lumen Retail', 'Meridian Bank', 'Nimbus Cloud', 'Oakline Studio', 'Pinecrest Foods', 'Quarry Media', 'Redwood Legal', 'Saltmarsh Energy', 'Tidewater Travel', 'Umber Design', 'Vantage Robotics', 'Willow Education', 'Yardley Insurance', 'Zephyr Mobility', 'Atlas Freight']
-const TITLES = ['CEO', 'CTO', 'Head of Sales', 'VP Marketing', 'Operations Lead', 'Product Manager', 'Procurement', 'Engineering Manager', 'Founder', 'CFO', 'Account Director']
-const CITIES = ['Accra', 'Lagos', 'London', 'Berlin', 'Lisbon', 'Toronto', 'Austin', 'Nairobi', 'Singapore', 'Stockholm', 'São Paulo', 'Tokyo']
+const FIRST = [
+  'Ada',
+  'Kwame',
+  'Lena',
+  'Mateo',
+  'Priya',
+  'Tomás',
+  'Yuki',
+  'Amara',
+  'Noah',
+  'Sofia',
+  'Ibrahim',
+  'Chloe',
+  'Ravi',
+  'Elena',
+  'Kofi',
+  'Hannah',
+  'Diego',
+  'Mei',
+  'Oliver',
+  'Zara',
+  'Lucas',
+  'Nia',
+  'Felix',
+  'Aisha',
+  'Jonas',
+  'Leila',
+  'Marcus',
+  'Ingrid',
+  'Samuel',
+  'Esi',
+]
+const LAST = [
+  'Mensah',
+  'Okafor',
+  'Lindqvist',
+  'García',
+  'Sharma',
+  'Novak',
+  'Tanaka',
+  'Boateng',
+  'Fischer',
+  'Rossi',
+  'Haddad',
+  'Dubois',
+  'Patel',
+  'Ivanova',
+  'Asante',
+  'Müller',
+  'Silva',
+  'Chen',
+  'Walsh',
+  'Khan',
+  'Moreau',
+  'Owusu',
+  'Berg',
+  'Nakamura',
+  'Costa',
+  'Adeyemi',
+  'Larsen',
+  'Kowalski',
+  'Ortiz',
+  'Quaye',
+]
+const COMPANIES = [
+  'Northwind Labs',
+  'Brightpath',
+  'Cobalt & Co',
+  'Fernhill',
+  'Granite Systems',
+  'Harbor Freight Tech',
+  'Iris Analytics',
+  'Juniper Health',
+  'Kestrel Logistics',
+  'Lumen Retail',
+  'Meridian Bank',
+  'Nimbus Cloud',
+  'Oakline Studio',
+  'Pinecrest Foods',
+  'Quarry Media',
+  'Redwood Legal',
+  'Saltmarsh Energy',
+  'Tidewater Travel',
+  'Umber Design',
+  'Vantage Robotics',
+  'Willow Education',
+  'Yardley Insurance',
+  'Zephyr Mobility',
+  'Atlas Freight',
+]
+const TITLES = [
+  'CEO',
+  'CTO',
+  'Head of Sales',
+  'VP Marketing',
+  'Operations Lead',
+  'Product Manager',
+  'Procurement',
+  'Engineering Manager',
+  'Founder',
+  'CFO',
+  'Account Director',
+]
+const CITIES = [
+  'Accra',
+  'Lagos',
+  'London',
+  'Berlin',
+  'Lisbon',
+  'Toronto',
+  'Austin',
+  'Nairobi',
+  'Singapore',
+  'Stockholm',
+  'São Paulo',
+  'Tokyo',
+]
 const TAGS = ['enterprise', 'smb', 'trial', 'renewal', 'champion', 'at-risk', 'partner', 'inbound', 'event', 'referral']
 const OWNERS = ['Ada Mensah', 'Felix Berg', 'Priya Sharma', 'Kofi Asante', 'Mei Chen']
 
@@ -142,7 +254,18 @@ export const messages: Message[] = Array.from({ length: 1200 }, (_, i) => {
     id: i + 1,
     contactId: contact.id,
     from: contact.name,
-    subject: pick(['Re: ', 'Fwd: ', '', '']) + pick(['Pricing for next year', 'Quick question', 'Contract redlines', 'Onboarding schedule', 'Renewal', 'Feature request', 'Invoice #' + between(1000, 9999), 'Intro call']),
+    subject:
+      pick(['Re: ', 'Fwd: ', '', '']) +
+      pick([
+        'Pricing for next year',
+        'Quick question',
+        'Contract redlines',
+        'Onboarding schedule',
+        'Renewal',
+        'Feature request',
+        'Invoice #' + between(1000, 9999),
+        'Intro call',
+      ]),
     preview: pick(SENTENCES),
     body,
     date: NOW - i * between(20, 90) * 60_000,
@@ -181,7 +304,11 @@ export const OWNER_NAMES = OWNERS
 export const TODAY = NOW
 
 export function money(n: number): string {
-  return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `$${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k` : `$${n}`
+  return n >= 1_000_000
+    ? `$${(n / 1_000_000).toFixed(1)}M`
+    : n >= 1000
+      ? `$${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k`
+      : `$${n}`
 }
 
 export function relativeDate(t: number): string {

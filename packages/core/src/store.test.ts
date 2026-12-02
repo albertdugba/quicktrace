@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatIssueForAI } from './format'
-import { IssueStore, type IssueInput } from './store'
 import { routeKey } from './routes'
+import { type IssueInput, IssueStore } from './store'
 import { DEFAULT_THRESHOLDS } from './thresholds'
 
 function input(overrides: Partial<IssueInput> = {}): IssueInput {
@@ -63,7 +63,13 @@ describe('IssueStore', () => {
     const store = new IssueStore()
     store.report(input({ page: '/people' }))
     store.report(input({ page: '/settings' }))
-    const heavy = { kind: 'heavy-resource' as const, unit: 'bytes' as const, value: 2_000_000, fingerprint: 'heavy|/app.js', threshold: DEFAULT_THRESHOLDS['heavy-resource'] }
+    const heavy = {
+      kind: 'heavy-resource' as const,
+      unit: 'bytes' as const,
+      value: 2_000_000,
+      fingerprint: 'heavy|/app.js',
+      threshold: DEFAULT_THRESHOLDS['heavy-resource'],
+    }
     store.report(input({ ...heavy, page: '/people' }))
     store.report(input({ ...heavy, page: '/settings' }))
     expect(store.list().map((i) => `${i.kind}:${i.page}:${i.count}`)).toEqual([

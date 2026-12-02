@@ -18,6 +18,12 @@ onMounted(() => setTimeout(() => (notice.value = true), 900))
   <!-- Bug: a 1600×800, 3MB image shown at 420×210 -->
   <img class="hero" src="/harbor-hero.png" alt="Harbor at dawn" />
   <div class="cards">
-    <div v-for="t in ['Arrivals', 'Departures', 'Delays', 'Inspections', 'Crane uptime', 'Yard fill']" :key="t" class="card">{{ t }}<b>—</b></div>
+    <div
+      v-for="t in ['Arrivals', 'Departures', 'Delays', 'Inspections', 'Crane uptime', 'Yard fill']"
+      :key="t"
+      class="card"
+    >
+      {{ t }}<b>—</b>
+    </div>
   </div>
 </template>

@@ -1,4 +1,4 @@
-import { start, type Quicktrace, type StartOptions } from '@quicktrace/core'
+import { type Quicktrace, type StartOptions, start } from '@quicktrace/core'
 import type { OverlayOptions } from '@quicktrace/overlay'
 
 export * from '@quicktrace/core'

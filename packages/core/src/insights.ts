@@ -20,7 +20,9 @@ export function insightFor(issue: Pick<Issue, 'kind' | 'details'>): { name: stri
     case 'oversized-image':
       return { name: 'ImageDelivery', source: 'chrome' }
     case 'heavy-resource':
-      return issue.details.type === 'image' ? { name: 'ImageDelivery', source: 'chrome' } : { name: 'HeavyResource', source: 'quicktrace' }
+      return issue.details.type === 'image'
+        ? { name: 'ImageDelivery', source: 'chrome' }
+        : { name: 'HeavyResource', source: 'quicktrace' }
     case 'long-frame':
       return { name: 'LongAnimationFrame', source: 'quicktrace' }
     case 'slow-render':

@@ -1,7 +1,7 @@
 import { GripVertical, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Avatar, PageHeader } from '../components/ui'
-import { deals as initialDeals, money, STAGES, type Deal, type Stage } from '../lib/data'
+import { type Deal, deals as initialDeals, money, STAGES, type Stage } from '../lib/data'
 import { useToast } from '../lib/state'
 
 /**
@@ -32,7 +32,8 @@ export function Deals() {
   const columns = useRef<Partial<Record<Stage, HTMLElement | null>>>({})
   const toast = useToast()
 
-  const clearShifts = () => document.querySelectorAll<HTMLElement>('.deal-card').forEach((c) => (c.style.transform = ''))
+  const clearShifts = () =>
+    document.querySelectorAll<HTMLElement>('.deal-card').forEach((c) => (c.style.transform = ''))
 
   const drop = (stage: Stage) => {
     if (dragId == null) return

@@ -1,6 +1,13 @@
 import type { Issue } from '@quicktrace/protocol'
 
-type TimeStamp = (label: string, start?: number, end?: number, track?: string, trackGroup?: string, color?: string) => void
+type TimeStamp = (
+  label: string,
+  start?: number,
+  end?: number,
+  track?: string,
+  trackGroup?: string,
+  color?: string,
+) => void
 
 /**
  * Draws each issue occurrence on a "Quicktrace" track in the Chrome DevTools
@@ -15,7 +22,15 @@ export function drawOnTrack(issue: Pick<Issue, 'title' | 'severity' | 'at'>): vo
   if (typeof timeStamp !== 'function') return
   const end = Math.max(issue.at.end, issue.at.start + 1)
   try {
-    timeStamp.call(console, issue.title, issue.at.start, end, 'Quicktrace', 'Quicktrace', issue.severity === 'poor' ? 'error' : 'tertiary-dark')
+    timeStamp.call(
+      console,
+      issue.title,
+      issue.at.start,
+      end,
+      'Quicktrace',
+      'Quicktrace',
+      issue.severity === 'poor' ? 'error' : 'tertiary-dark',
+    )
   } catch {
     // Older browsers accept only a label; nothing to draw.
   }

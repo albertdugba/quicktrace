@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest'
 import type { Fiber } from 'bippy'
+import { describe, expect, it } from 'vitest'
 import { changedProps, contextChanged, hasTimings, isStrictMode, selfTime, stateChanged } from './fiber'
 
 // Minimal fiber-shaped objects: only the fields the helpers read.
-const fiber = (f: Record<string, unknown>) => ({ tag: 0, alternate: null, child: null, sibling: null, memoizedProps: {}, memoizedState: null, ...f }) as unknown as Fiber
+const fiber = (f: Record<string, unknown>) =>
+  ({
+    tag: 0,
+    alternate: null,
+    child: null,
+    sibling: null,
+    memoizedProps: {},
+    memoizedState: null,
+    ...f,
+  }) as unknown as Fiber
 const hook = (memoizedState: unknown, queue: unknown, next: unknown = null) => ({ memoizedState, queue, next })
 
 describe('fiber helpers', () => {
@@ -31,8 +40,15 @@ describe('fiber helpers', () => {
 
   it('lists changed props and context', () => {
     const onClick = () => {}
-    const prev = fiber({ memoizedProps: { id: 1, onClick }, dependencies: { firstContext: { memoizedValue: 'a', next: null } } })
-    const next = fiber({ alternate: prev, memoizedProps: { id: 1, onClick: () => {} }, dependencies: { firstContext: { memoizedValue: 'b', next: null } } })
+    const prev = fiber({
+      memoizedProps: { id: 1, onClick },
+      dependencies: { firstContext: { memoizedValue: 'a', next: null } },
+    })
+    const next = fiber({
+      alternate: prev,
+      memoizedProps: { id: 1, onClick: () => {} },
+      dependencies: { firstContext: { memoizedValue: 'b', next: null } },
+    })
     expect(changedProps(next)).toEqual(['onClick'])
     expect(contextChanged(next)).toBe(true)
   })

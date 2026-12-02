@@ -1,5 +1,5 @@
-import { ownerComponent } from './components'
 import type { Issue, Rect } from '@quicktrace/protocol'
+import { ownerComponent } from './components'
 import { rate } from './thresholds'
 
 export type IssueInput = Omit<Issue, 'id' | 'severity' | 'firstSeen' | 'lastSeen' | 'count'>

@@ -1,0 +1,131 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden 1`] = `
+"[
+ [
+  "The click on \`button.save\` took **300ms** before the next frame: input delay 10ms, processing 240ms, presentation 50ms.",
+  "**Processing is 80% of it**: the event handlers themselves are the bottleneck.",
+  {
+   "text": "What filled the processing (240ms):",
+   "items": [
+    "crunch() · **200ms** · \`src/lib/data.ts:8\`",
+    "flush (react-dom) · **20ms** · react-dom",
+    "Not accounted for · **20ms** (browser work or scripts too short to be recorded)"
+   ]
+  },
+  {
+   "text": "Where the time went in your code:",
+   "items": [
+    "\`crunch()\` · **80ms** · \`src/lib/data.ts:8\`",
+    "anonymous function · **20ms**"
+   ]
+  },
+  {
+   "text": "Components rendered at the same time:",
+   "items": [
+    "\`<Form>\` · **3ms** · \`src/Form.tsx:1\`",
+    "\`<Row>\` ×400 · **90ms** · \`z/src/Row.tsx:2\`"
+   ]
+  }
+ ],
+ [
+  "The interaction on the page took **300ms** before the next frame: input delay 10ms, processing 40ms, presentation 250ms.",
+  "**Presentation is 83% of it**: the handler was quick, but rendering the update afterwards was slow (large DOM changes, style or layout)."
+ ],
+ [
+  "**1 layout read** via \`offsetHeight\`, averaging 80ms each: **80ms** of synchronous layout in total.",
+  "The element being measured was \`button.save\` inside \`<Form>\`."
+ ],
+ [
+  "**50ms** of layout was forced while \`react-dom\` was running (\`BUTTON.onclick\`).",
+  "That's the framework doing work your code asked for: something read layout during a render, an effect or a callback it ran.",
+  "Your code running at the time: \`arrange()\` (\`src/Board.tsx:13\`). Look there for reads of \`offsetWidth\`, \`getBoundingClientRect()\`, \`scrollTop\` or \`getComputedStyle()\` after a DOM change.",
+  {
+   "text": "Where the time went in your code:",
+   "items": [
+    "\`crunch()\` · **80ms** · \`src/lib/data.ts:8\`",
+    "anonymous function · **20ms**"
+   ]
+  },
+  {
+   "text": "Components rendered at the same time:",
+   "items": [
+    "\`<Form>\` · **3ms** · \`src/Form.tsx:1\`",
+    "\`<Row>\` ×400 · **90ms** · \`z/src/Row.tsx:2\`"
+   ]
+  }
+ ],
+ [
+  "The main thread was busy for **170ms** in one frame (120ms over the 50ms budget): 150ms running scripts, 20ms on style and layout.",
+  {
+   "text": "Where the time went in your code:",
+   "items": [
+    "\`crunch()\` · **80ms** · \`src/lib/data.ts:8\`",
+    "anonymous function · **20ms**"
+   ]
+  },
+  {
+   "text": "Components rendered at the same time:",
+   "items": [
+    "\`<Form>\` · **3ms** · \`src/Form.tsx:1\`",
+    "\`<Row>\` ×400 · **90ms** · \`z/src/Row.tsx:2\`"
+   ]
+  }
+ ],
+ [
+  "The main thread was busy for **170ms** in one frame (120ms over the 50ms budget): 150ms running scripts."
+ ],
+ [
+  "The first render of \`<Form>\` (\`src/Form.tsx:1\`) mounted **401 components** in **95ms**.",
+  "The costliest part was \`<Row>\` ×400: 90ms, defined at \`z/src/Row.tsx:2\`.",
+  "This was a **cascading update**: it rendered in the same task as the previous one (a state update in \`useLayoutEffect\`, a ref callback or \`componentDidMount\`), so the browser waited for both before painting.",
+  "React ran it at **immediate** priority, so it blocked input until it finished. Wrapping it in \`startTransition\` would let React interrupt it.",
+  "\`<Row>\` is compiled by React Compiler, so it's already memoised: the cost is its own work or a prop that changes every render, not missing \`memo\`.",
+  "**400 components re-rendered only because their parent did**: their props, state and context didn't change. Those renders can be skipped."
+ ],
+ [
+  "Mounting \`<Form>\` (\`src/Form.tsx:1\`) rendered **401 components** in **95ms**.",
+  "The costliest part was \`<Row>\` ×400: 90ms, defined at \`z/src/Row.tsx:2\`.",
+  "This was a **cascading update**: it rendered in the same task as the previous one (a state update in \`useLayoutEffect\`, a ref callback or \`componentDidMount\`), so the browser waited for both before painting.",
+  "React ran it at **immediate** priority, so it blocked input until it finished. Wrapping it in \`startTransition\` would let React interrupt it.",
+  "\`<Row>\` is compiled by React Compiler, so it's already memoised: the cost is its own work or a prop that changes every render, not missing \`memo\`.",
+  "**400 components re-rendered only because their parent did**: their props, state and context didn't change. Those renders can be skipped."
+ ],
+ [
+  "A state change in \`<Form>\` (\`src/Form.tsx:1\`) re-rendered **401 components** in **95ms**.",
+  "The costliest part was \`<Row>\` ×400: 90ms, defined at \`z/src/Row.tsx:2\`.",
+  "This was a **cascading update**: it rendered in the same task as the previous one (a state update in \`useLayoutEffect\`, a ref callback or \`componentDidMount\`), so the browser waited for both before painting.",
+  "React ran it at **immediate** priority, so it blocked input until it finished. Wrapping it in \`startTransition\` would let React interrupt it.",
+  "\`<Row>\` is compiled by React Compiler, so it's already memoised: the cost is its own work or a prop that changes every render, not missing \`memo\`.",
+  "**400 components re-rendered only because their parent did**: their props, state and context didn't change. Those renders can be skipped."
+ ],
+ [
+  "One update rendered **3 components** in **95ms**."
+ ],
+ [
+  "\`button.save\` in \`<Form>\` moved **30px up**, along with 2 other elements, 400ms after the page started loading."
+ ],
+ [
+  "Content moved **30px down**, along with 1 other element, 400ms after the page started loading.",
+  "Something above it changed size or was inserted after it had already been painted."
+ ],
+ [
+  "The largest element (\`button.save\`) finished painting at **4.20s**.",
+  "The server took 300ms to send the first byte.",
+  "Downloading its image took 2000ms (\`hero.png\`)."
+ ],
+ [
+  "\`hero.png\` is **2.9MB** and took 900ms to download.",
+  "It was compressed on the wire (1.0MB transferred, 2.9MB decoded).",
+  "It's used by \`button.save\` at \`c/src/Form.tsx:4\`."
+ ],
+ [
+  "The image is **2400×1600** but displayed at **240×160** on a 2× screen: 100× more pixels than needed, 400KB downloaded.",
+  "A **480px-wide** version would look identical here.",
+  "It's rendered at \`c/src/Form.tsx:4\`."
+ ],
+ [
+  "\`slow.css\` held back the first paint for **1200ms** (4KB). Nothing could be shown until it finished loading."
+ ]
+]"
+`;

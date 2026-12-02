@@ -26,7 +26,11 @@ function Grid() {
     <table>
       <tbody>
         {GRID.map((row, r) => (
-          <tr key={r}>{row.map((label) => <Cell key={label} label={label} />)}</tr>
+          <tr key={r}>
+            {row.map((label) => (
+              <Cell key={label} label={label} />
+            ))}
+          </tr>
         ))}
       </tbody>
     </table>
@@ -41,7 +45,11 @@ function BuggyTicker() {
       <table>
         <tbody>
           {GRID.map((row, r) => (
-            <tr key={r}>{row.map((label) => <Cell key={label} label={label} />)}</tr>
+            <tr key={r}>
+              {row.map((label) => (
+                <Cell key={label} label={label} />
+              ))}
+            </tr>
           ))}
         </tbody>
       </table>
@@ -51,6 +59,12 @@ function BuggyTicker() {
 
 /** Bug: a clock's state lives in the parent of a 4,500-cell grid, re-rendering it 4× a second. */
 export function Ticker() {
-  if (FIXED) return <main><Clock /><Grid /></main>
+  if (FIXED)
+    return (
+      <main>
+        <Clock />
+        <Grid />
+      </main>
+    )
   return <BuggyTicker />
 }

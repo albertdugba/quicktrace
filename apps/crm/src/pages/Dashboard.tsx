@@ -1,9 +1,18 @@
-import { ArrowDownRight, ArrowUpRight, Calendar, Mail, MessageSquare, Phone, StickyNote, TrendingUp } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Calendar,
+  Mail,
+  MessageSquare,
+  Phone,
+  StickyNote,
+  TrendingUp,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BarChart, LineChart, Sparkline } from '../components/charts'
 import { Avatar, Badge, Card, PageHeader } from '../components/ui'
-import { activity, deals, money, relativeDate, STAGES, type Activity } from '../lib/data'
+import { type Activity, activity, deals, money, relativeDate, STAGES } from '../lib/data'
 import { useApp } from '../lib/state'
 
 interface Kpi {
@@ -49,14 +58,23 @@ export function Dashboard() {
   }, [])
 
   const revenue = weeklyRevenue()
-  const byStage = STAGES.map((s) => ({ label: s, value: deals.filter((d) => d.stage === s).reduce((sum, d) => sum + d.value, 0) }))
-  const topDeals = [...deals].filter((d) => d.stage !== 'Won').sort((a, b) => b.value - a.value).slice(0, 6)
+  const byStage = STAGES.map((s) => ({
+    label: s,
+    value: deals.filter((d) => d.stage === s).reduce((sum, d) => sum + d.value, 0),
+  }))
+  const topDeals = [...deals]
+    .filter((d) => d.stage !== 'Won')
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 6)
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
   return (
     <div className="page">
-      <PageHeader title={`${greeting}, ${user.name.split(' ')[0]}`} description="Here’s what’s happening across your pipeline today." />
+      <PageHeader
+        title={`${greeting}, ${user.name.split(' ')[0]}`}
+        description="Here’s what’s happening across your pipeline today."
+      />
 
       {/* KPIs arrive late and push everything below down: no reserved space. */}
       {kpis && (

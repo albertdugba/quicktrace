@@ -6,7 +6,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const here = (p) => new URL(p, import.meta.url)
 const logos = { 'web.dev': 'webdev', MDN: 'mdn', Chrome: 'chrome', React: 'react' }
 const body = Object.entries(logos)
-  .map(([source, file]) => `  ${JSON.stringify(source)}: 'data:image/webp;base64,${readFileSync(here(`./${file}.webp`)).toString('base64')}',`)
+  .map(
+    ([source, file]) =>
+      `  ${JSON.stringify(source)}: 'data:image/webp;base64,${readFileSync(here(`./${file}.webp`)).toString('base64')}',`,
+  )
   .join('\n')
 writeFileSync(
   here('../../src/logo-images.ts'),

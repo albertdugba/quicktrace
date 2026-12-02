@@ -9,7 +9,12 @@ export function Landing() {
     const t = setTimeout(() => setReady(true), 3000) // @bug
     return () => clearTimeout(t)
   }, [ready])
-  if (!ready) return <main><div className="skeleton" /></main>
+  if (!ready)
+    return (
+      <main>
+        <div className="skeleton" />
+      </main>
+    )
   return (
     <main>
       <h1 className="huge">Ship faster with fewer regressions in every release</h1> {/* @bug */}

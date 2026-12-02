@@ -39,8 +39,8 @@ export function componentOf(el: Element): string | undefined {
  * The prefix (`app-`, `x-`) is dropped: `<app-order-list>` → `OrderList`.
  */
 export function hostComponentOf(el: Element): string | undefined {
-  for (let n: Element | null = el; n; n = n.parentElement) {
-    const tag = n.tagName.toLowerCase()
+  for (let ancestor: Element | null = el; ancestor; ancestor = ancestor.parentElement) {
+    const tag = ancestor.tagName.toLowerCase()
     if (!tag.includes('-') || tag === HOST_TAG) continue
     const parts = tag.split('-')
     return (parts.length > 1 ? parts.slice(1) : parts).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('')
@@ -75,7 +75,24 @@ export function selectorFor(el: Element): string {
   return parts.join(' > ')
 }
 
-const TEXT_TAGS = new Set(['button', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'label', 'li', 'summary', 'option', 'td', 'th'])
+const TEXT_TAGS = new Set([
+  'button',
+  'a',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'p',
+  'span',
+  'label',
+  'li',
+  'summary',
+  'option',
+  'td',
+  'th',
+])
 
 export function labelFor(el: Element): string {
   const tag = el.tagName.toLowerCase()

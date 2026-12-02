@@ -1,4 +1,6 @@
 import type { ScriptAttribution, SourceLocation } from '@quicktrace/protocol'
+import { isQuicktraceSource, libraryOf, libraryOfSource, toProjectPath } from './sourcemap/source-path'
+import { lineOf, type Segment, segmentsForLine } from './sourcemap/vlq'
 
 /**
  * Maps a position in a served (transformed) module back to the original file
@@ -31,30 +33,16 @@ declare global {
   var __QUICKTRACE_CONFIG__: { root?: string; mode?: string } | undefined
 }
 
-/** Library name for dependency code, e.g. `/node_modules/.vite/deps/preact.js` → `preact`. */
-export function libraryOf(url: string): string | undefined {
-  // Vite's pre-bundled deps, in the default cache dir or a custom one (cacheDir).
-  const deps = /\/(?:\.vite[^/]*|node_modules\/\.[^/]+)\/deps\/([^/?]+?)(?:\.js)?(?:\?|$)/.exec(url)
-  if (deps) return deps[1]!.replace(/_/g, '/').replace(/^(@[^/]+\/[^/]+|[^/]+).*$/, '$1').replace(/\.js$/, '')
-  const nm = /\/node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(url)
-  return nm?.[1]
-}
+export { libraryOf, libraryOfSource, toProjectPath } from './sourcemap/source-path'
 
-/**
- * The package a source-mapped file belongs to, for bundled dev servers (Angular,
- * webpack) where everything ships in one chunk URL. Handles pnpm's
- * node_modules/.pnpm/<pkg>@<v>/node_modules/<pkg>/ layout by taking the last one.
- */
-export function libraryOfSource(file: string): string | undefined {
-  const m = /.*node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(file)
-  return m?.[1]
-}
-
-export function toProjectPath(path: string): string {
-  let p = path.replace(/^\/@fs/, '')
-  const root = globalThis.__QUICKTRACE_CONFIG__?.root
-  if (root && p.startsWith(root + '/')) p = p.slice(root.length + 1)
-  return p.replace(/^\/+/, '')
+/** One fetch per script URL, shared by every lookup. */
+function loadCached(url: string): Promise<Loaded | null> {
+  let entry = cache.get(url)
+  if (!entry) {
+    entry = load(url)
+    cache.set(url, entry)
+  }
+  return entry
 }
 
 async function load(url: string): Promise<Loaded | null> {
@@ -81,81 +69,10 @@ async function load(url: string): Promise<Loaded | null> {
   }
 }
 
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-const B64_INDEX = new Int8Array(128).fill(-1)
-for (let i = 0; i < B64.length; i++) B64_INDEX[B64.charCodeAt(i)] = i
-
-type Segment = [genCol: number, source: number, line: number, col: number, name: number]
-
-/** Decodes VLQ mappings up to and including `targetLine`; returns that line's segments. */
-function segmentsForLine(mappings: string, targetLine: number): Segment[] {
-  let line = 0
-  let genCol = 0
-  let source = 0
-  let origLine = 0
-  let origCol = 0
-  let name = 0
-  let out: Segment[] = []
-  let fields: number[] = []
-  let value = 0
-  let shift = 0
-
-  const endSegment = () => {
-    if (!fields.length) return
-    genCol += fields[0]!
-    if (fields.length >= 4) {
-      source += fields[1]!
-      origLine += fields[2]!
-      origCol += fields[3]!
-      if (fields.length >= 5) name += fields[4]!
-      if (line === targetLine) out.push([genCol, source, origLine, origCol, fields.length >= 5 ? name : -1])
-    }
-    fields = []
-  }
-
-  for (let i = 0; i < mappings.length; i++) {
-    const ch = mappings.charCodeAt(i)
-    if (ch === 44 /* , */) {
-      endSegment()
-    } else if (ch === 59 /* ; */) {
-      endSegment()
-      if (line === targetLine) return out
-      line++
-      genCol = 0
-      out = []
-    } else {
-      const digit = B64_INDEX[ch]!
-      value += (digit & 31) << shift
-      if (digit & 32) {
-        shift += 5
-      } else {
-        fields.push(value & 1 ? -(value >>> 1) : value >>> 1)
-        value = 0
-        shift = 0
-      }
-    }
-  }
-  endSegment()
-  return line === targetLine ? out : []
-}
-
-function lineOf(lineStarts: number[], pos: number): number {
-  let lo = 0
-  let hi = lineStarts.length - 1
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1
-    if (lineStarts[mid]! <= pos) lo = mid
-    else hi = mid - 1
-  }
-  return lo
-}
-
 /** Resolves a character offset in a served module to its original source location. */
 export async function resolvePosition(url: string, charPosition: number): Promise<SourceLocation | undefined> {
   if (!url || charPosition < 0) return undefined
-  let entry = cache.get(url)
-  if (!entry) cache.set(url, (entry = load(url)))
-  const loaded = await entry
+  const loaded = await loadCached(url)
   if (!loaded) return undefined
 
   const genLine = lineOf(loaded.lineStarts, charPosition)
@@ -181,9 +98,10 @@ export async function resolvePosition(url: string, charPosition: number): Promis
   // Some tools (Vue's SFC compiler) list sources relative to the project root,
   // not to the module. If the module's own path already ends with it, it is it.
   const modulePath = new URL(url).pathname
-  const file = !/^(\.{1,2}\/|\/|[a-z]+:)/i.test(rawSource) && modulePath.endsWith(`/${rawSource}`)
-    ? toProjectPath(modulePath)
-    : toProjectPath(new URL(rawSource, url).pathname)
+  const file =
+    !/^(\.{1,2}\/|\/|[a-z]+:)/i.test(rawSource) && modulePath.endsWith(`/${rawSource}`)
+      ? toProjectPath(modulePath)
+      : toProjectPath(new URL(rawSource, url).pathname)
   const location: SourceLocation = {
     file,
     line: best[2] + 1,
@@ -209,9 +127,11 @@ export async function resolveScripts(scripts: ScriptAttribution[], rawURLs: Map<
       const library = libraryOf(raw)
       if (library) return { ...s, library }
       // Line/column (newer LoAF) is exact; the character offset is the fallback.
-      const source = s.line ? await resolveLineColumn(raw, s.line, s.column ?? 1) : await resolvePosition(raw, s.charPosition)
+      const source = s.line
+        ? await resolveLineColumn(raw, s.line, s.column ?? 1)
+        : await resolvePosition(raw, s.charPosition)
       // Bundled dev servers: the URL is an app chunk, but the source says whose code it is.
-      if (source && OWN_SOURCE.test(source.file)) return { ...s, library: QUICKTRACE_LIBRARY }
+      if (source && isQuicktraceSource(source.file)) return { ...s, library: QUICKTRACE_LIBRARY }
       const lib = source && libraryOfSource(source.file)
       if (lib) return { ...s, library: lib }
       return source ? { ...s, source } : s
@@ -222,25 +142,22 @@ export async function resolveScripts(scripts: ScriptAttribution[], rawURLs: Map<
 /** Library label for scripts that turn out to be Quicktrace itself; collectors skip them. */
 export const QUICKTRACE_LIBRARY = 'quicktrace'
 
-/** Quicktrace's own sources, once source-mapped (it may be bundled into an app chunk). */
-const OWN_SOURCE = /(@quicktrace|quicktrace\/packages|node_modules\/quicktrace\/)/
-
 /** Adds a code snippet to an element's build-plugin source location (JS/TS modules only). */
 export async function withElementSnippet<T extends { source?: SourceLocation }>(ref: T): Promise<T> {
   const src = ref.source
   if (!src || src.snippet || !/\.[cm]?[jt]sx?$/.test(src.file)) return ref
-  const url = new URL('/' + src.file, location.origin).href
-  let entry = cache.get(url)
-  if (!entry) cache.set(url, (entry = load(url)))
-  const content = (await entry)?.map?.sourcesContent?.[0]
+  const url = new URL(`/${src.file}`, location.origin).href
+  const content = (await loadCached(url))?.map?.sourcesContent?.[0]
   return content ? { ...ref, source: withSnippet(src, content) } : ref
 }
 
 /** Resolves a 1-based line/column in a served module (as in stack traces) to original source. */
-export async function resolveLineColumn(url: string, line: number, column: number): Promise<SourceLocation | undefined> {
-  let entry = cache.get(url)
-  if (!entry) cache.set(url, (entry = load(url)))
-  const loaded = await entry
+export async function resolveLineColumn(
+  url: string,
+  line: number,
+  column: number,
+): Promise<SourceLocation | undefined> {
+  const loaded = await loadCached(url)
   const start = loaded?.lineStarts[line - 1]
   if (start === undefined) return undefined
   return resolvePosition(url, start + Math.max(0, column - 1))

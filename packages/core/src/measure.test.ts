@@ -1,7 +1,7 @@
+import type { Capabilities } from '@quicktrace/protocol'
 import { describe, expect, it } from 'vitest'
 import { describeConditions } from './conditions'
 import { inpOf } from './routes'
-import type { Capabilities } from '@quicktrace/protocol'
 
 describe('inpOf', () => {
   it('is the worst interaction when there are fewer than 50', () => {
@@ -22,21 +22,36 @@ describe('inpOf', () => {
 describe('describeConditions', () => {
   const base: Capabilities = {
     build: 'development',
-    browser: { name: 'Chrome', eventTiming: true, layoutShift: true, longAnimationFrames: true, softNavigations: false },
+    browser: {
+      name: 'Chrome',
+      eventTiming: true,
+      layoutShift: true,
+      longAnimationFrames: true,
+      softNavigations: false,
+    },
     profiler: { active: true, sampleIntervalMs: 10 },
   }
   it('warns about React dev builds and StrictMode', () => {
-    const lines = describeConditions({ ...base, react: { version: '19.3.1', build: 'development', timings: true, strictMode: true, compiler: false } })
+    const lines = describeConditions({
+      ...base,
+      react: { version: '19.3.1', build: 'development', timings: true, strictMode: true, compiler: false },
+    })
     expect(lines[0]).toContain('React 19.3.1 development build')
     expect(lines.join(' ')).toContain('StrictMode')
     expect(lines.join(' ')).toContain('every 10ms')
   })
   it('says what a browser cannot measure', () => {
-    const lines = describeConditions({ ...base, browser: { ...base.browser, name: 'Safari', layoutShift: false, longAnimationFrames: false } })
+    const lines = describeConditions({
+      ...base,
+      browser: { ...base.browser, name: 'Safari', layoutShift: false, longAnimationFrames: false },
+    })
     expect(lines.join(' ')).toContain("Safari: layout shifts (CLS), long frames can't be measured")
   })
   it('explains missing render times in production', () => {
-    const lines = describeConditions({ ...base, react: { build: 'production', timings: false, strictMode: false, compiler: false } })
+    const lines = describeConditions({
+      ...base,
+      react: { build: 'production', timings: false, strictMode: false, compiler: false },
+    })
     expect(lines[0]).toContain('only render counts')
   })
 })

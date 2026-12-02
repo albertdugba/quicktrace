@@ -27,7 +27,13 @@ const PAGES = [
  */
 function fuzzy(text: string, query: string): number {
   if (!query) return 0
-  const pattern = new RegExp(query.split('').map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*?'), 'i')
+  const pattern = new RegExp(
+    query
+      .split('')
+      .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('.*?'),
+    'i',
+  )
   const m = pattern.exec(text)
   if (!m) return -1
   return 100 - m.index - (m[0].length - query.length) * 2
@@ -41,11 +47,25 @@ function search(query: string): Result[] {
   }
   for (const c of contacts) {
     const score = Math.max(fuzzy(c.name, query), fuzzy(c.company, query) - 10, fuzzy(c.email, query) - 20)
-    if (score >= 0) results.push({ kind: 'contact', label: c.name, hint: `${c.title} · ${c.company}`, to: `/contacts/${c.id}`, score })
+    if (score >= 0)
+      results.push({
+        kind: 'contact',
+        label: c.name,
+        hint: `${c.title} · ${c.company}`,
+        to: `/contacts/${c.id}`,
+        score,
+      })
   }
   for (const d of deals) {
     const score = fuzzy(`${d.company} ${d.title}`, query)
-    if (score >= 0) results.push({ kind: 'deal', label: `${d.company}: ${d.title}`, hint: `${d.stage} · ${money(d.value)}`, to: '/deals', score })
+    if (score >= 0)
+      results.push({
+        kind: 'deal',
+        label: `${d.company}: ${d.title}`,
+        hint: `${d.stage} · ${money(d.value)}`,
+        to: '/deals',
+        score,
+      })
   }
   return results.sort((a, b) => b.score - a.score).slice(0, 40)
 }
@@ -66,7 +86,9 @@ export function CommandPalette() {
   }, [paletteOpen])
 
   if (!paletteOpen) return null
-  const results = query ? search(query) : PAGES.map(([label, to]) => ({ kind: 'page' as const, label, hint: 'Page', to, score: 0 }))
+  const results = query
+    ? search(query)
+    : PAGES.map(([label, to]) => ({ kind: 'page' as const, label, hint: 'Page', to, score: 0 }))
 
   const go = (r: Result) => {
     setPaletteOpen(false)
@@ -96,7 +118,11 @@ export function CommandPalette() {
             const Icon = r.kind === 'contact' ? User : r.kind === 'deal' ? KanbanSquare : FileText
             return (
               <li key={r.to + r.label}>
-                <button className={i === active ? 'active' : ''} onMouseEnter={() => setActive(i)} onClick={() => go(r)}>
+                <button
+                  className={i === active ? 'active' : ''}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => go(r)}
+                >
                   <Icon size={15} strokeWidth={1.8} />
                   <span className="label">{r.label}</span>
                   <span className="hint">{r.hint}</span>

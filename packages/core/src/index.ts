@@ -1,34 +1,34 @@
 import type { Capabilities, VitalsSnapshot } from '@quicktrace/protocol'
 import { detectCapabilities } from './capabilities'
 import { collectAssets } from './collectors/assets'
-import { collectFrames } from './collectors/frames'
 import type { RenderSource } from './collectors/context'
+import { collectFrames } from './collectors/frames'
 import { collectLayoutShifts, collectLCP } from './collectors/layout'
 import { collectReflows, type ReflowCapture } from './collectors/reflow'
-import { createSampler } from './profiler'
-import { routes as routeTracker, type RouteTracker } from './routes'
 import { collectVitals } from './collectors/vitals'
+import { type ElementWatch, watchElement } from './element'
+import { createSampler } from './profiler'
+import { type RouteTracker, routes as routeTracker } from './routes'
 import { IssueStore } from './store'
-import { drawOnTrack } from './track'
-import { watchElement, type ElementWatch } from './element'
 import { resolveThresholds, type Thresholds } from './thresholds'
+import { drawOnTrack } from './track'
 
-export { IssueStore, type Evidence, type IssueInput, type StoreEvent } from './store'
-export { DEFAULT_THRESHOLDS, rate, resolveThresholds, type Thresholds } from './thresholds'
-export { EXPLAIN, type Explanation } from './explain'
-export { DOCS, METRIC_DOCS, docsFor, type DocLink, type MetricDoc } from './docs'
-export { diagnose, type Finding } from './diagnose'
-export { describeConditions } from './conditions'
-export { insightFor } from './insights'
-export { formatIssueForAI, formatSource, formatValue, primaryLocation } from './format'
-export { buildFixes, type Fix } from './fixes'
-export { COMPONENT_ATTR, HOST_TAG, SOURCE_ATTR, componentOf, elementRef, isOwnNode, selectorFor, sourceOf } from './dom'
-export { resolvePosition, resolveLineColumn, withElementSnippet } from './sourcemap'
-export { captureStack, firstAppFrame, parseStack, resolveFrames } from './stack'
-export type { RenderSource, RenderWatch } from './collectors/context'
-export type { ElementReport, ElementWatch } from './element'
-export { inpOf, routeKey, type RouteStats, type RouteTracker } from './routes'
 export type * from '@quicktrace/protocol'
+export type { RenderSource, RenderWatch } from './collectors/context'
+export { describeConditions } from './conditions'
+export { diagnose, type Finding } from './diagnose'
+export { DOCS, type DocLink, docsFor, METRIC_DOCS, type MetricDoc } from './docs'
+export { COMPONENT_ATTR, componentOf, elementRef, HOST_TAG, isOwnNode, SOURCE_ATTR, selectorFor, sourceOf } from './dom'
+export type { ElementReport, ElementWatch } from './element'
+export { EXPLAIN, type Explanation } from './explain'
+export { buildFixes, type Fix } from './fixes'
+export { formatIssueForAI, formatSource, formatValue, primaryLocation } from './format'
+export { insightFor } from './insights'
+export { inpOf, type RouteStats, type RouteTracker, routeKey } from './routes'
+export { resolveLineColumn, resolvePosition, withElementSnippet } from './sourcemap'
+export { captureStack, firstAppFrame, parseStack, resolveFrames } from './stack'
+export { type Evidence, type IssueInput, IssueStore, type StoreEvent } from './store'
+export { DEFAULT_THRESHOLDS, rate, resolveThresholds, type Thresholds } from './thresholds'
 
 export interface StartOptions {
   thresholds?: Partial<Thresholds>
@@ -86,7 +86,7 @@ export function start(options: StartOptions = {}): Quicktrace {
   const vitalListeners = new Set<(s: VitalsSnapshot) => void>()
   collectVitals((snapshot) => {
     vitals = { ...snapshot }
-    vitalListeners.forEach((l) => l(vitals))
+    for (const listener of vitalListeners) listener(vitals)
   })
 
   let caps = detectCapabilities(sampler)
@@ -118,7 +118,7 @@ export function start(options: StartOptions = {}): Quicktrace {
     capabilities: () => caps,
     setCapabilities(patch) {
       caps = { ...caps, ...patch }
-      capListeners.forEach((l) => l(caps))
+      for (const listener of capListeners) listener(caps)
     },
     onCapabilities(listener) {
       capListeners.add(listener)
@@ -126,7 +126,7 @@ export function start(options: StartOptions = {}): Quicktrace {
     },
     routes: tracker,
     stop() {
-      stops.forEach((s) => s())
+      for (const stop of stops) stop()
       delete window.__QUICKTRACE__
     },
   }

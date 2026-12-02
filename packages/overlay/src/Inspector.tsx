@@ -1,12 +1,5 @@
 /** @jsxImportSource preact */
-import {
-  HOST_TAG,
-  componentOf,
-  formatValue,
-  sourceOf,
-  type Issue,
-  type Quicktrace,
-} from '@quicktrace/core'
+import { componentOf, formatValue, HOST_TAG, type Issue, type Quicktrace, sourceOf } from '@quicktrace/core'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { openInEditor, shortFile } from './actions'
 import type { HighlightLayer } from './highlights'
@@ -133,7 +126,7 @@ export function Inspector({
         Inspecting. Hover any element
         <span class="qt-vsep" />
         <kbd>Esc</kbd>
-        <button class="btn-icon" onClick={onExit} aria-label="Exit inspect mode">
+        <button type="button" class="btn-icon" onClick={onExit} aria-label="Exit inspect mode">
           <Icon.close />
         </button>
       </div>
@@ -182,9 +175,7 @@ function InspectCard({ hover }: { hover: Hover }) {
             <div class="qt-ic-issue">
               <span class={`dot ${issue.severity}`} />
               <span class="t">{issue.title}</span>
-              <span class="v num">
-                {formatValue(issue.value, issue.unit)}
-              </span>
+              <span class="v num">{formatValue(issue.value, issue.unit)}</span>
             </div>
           ))
         ) : (

@@ -105,7 +105,7 @@ export class HighlightLayer {
         ctx.setLineDash([4, 3])
         ctx.lineWidth = 1.5
         ctx.strokeStyle = color
-        ctx.fillStyle = color + '0f'
+        ctx.fillStyle = `${color}0f`
         ctx.beginPath()
         ctx.roundRect(r.x, r.y, r.width, r.height, 6)
         ctx.fill()
@@ -126,7 +126,7 @@ export class HighlightLayer {
     ctx.save()
     ctx.lineWidth = 1.5
     ctx.strokeStyle = ACCENT
-    ctx.fillStyle = ACCENT + '1f'
+    ctx.fillStyle = `${ACCENT}1f`
     ctx.beginPath()
     ctx.roundRect(r.x, r.y, r.width, r.height, 4)
     ctx.fill()
@@ -141,7 +141,6 @@ export class HighlightLayer {
     const elements = this.store.elementsFor(issue.id)
     const shifts = this.store.shiftsFor(issue.id)
     const { ctx } = this
-    // A short "lock-on" animation when an issue is first focused.
     const t = Math.min(1, (now - this.start) / 260)
     const grow = (1 - t) ** 3 * 10
     ctx.globalAlpha = alpha
@@ -162,7 +161,11 @@ export class HighlightLayer {
       }
       const first = shifts[0]!
       this.tag(
-        { ...first.current, x: first.current.x + first.scrollX - scrollX, y: first.current.y + first.scrollY - scrollY },
+        {
+          ...first.current,
+          x: first.current.x + first.scrollX - scrollX,
+          y: first.current.y + first.scrollY - scrollY,
+        },
         `Shifted · ${formatValue(issue.value, issue.unit)}`,
         color,
       )
@@ -188,7 +191,7 @@ export class HighlightLayer {
     const huge = r.width * r.height > innerWidth * innerHeight * 0.4
     ctx.fillStyle = color + (dashed || huge ? '08' : '1c')
     if (dashed) ctx.setLineDash([5, 4])
-    ctx.shadowColor = color + '66'
+    ctx.shadowColor = `${color}66`
     ctx.shadowBlur = dashed ? 0 : 12
     ctx.beginPath()
     ctx.roundRect(r.x - grow, r.y - grow, r.width + grow * 2, r.height + grow * 2, 6)

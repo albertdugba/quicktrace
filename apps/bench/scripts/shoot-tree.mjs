@@ -1,6 +1,8 @@
 /** Screenshots of the issue tree in the CRM demo, grouped by kind and by component. */
-import { chromium } from '@playwright/test'
+
 import { mkdirSync } from 'node:fs'
+import { chromium } from '@playwright/test'
+
 const out = process.argv[2] ?? 'results/panel'
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ channel: 'chromium' })
@@ -16,7 +18,10 @@ for (const scheme of ['light', 'dark']) {
   await page.waitForTimeout(1200)
   await page.getByRole('link', { name: 'Inbox' }).click()
   await page.waitForTimeout(800)
-  for (const m of await page.locator('button.mail').all().then((l) => l.slice(1, 3))) {
+  for (const m of await page
+    .locator('button.mail')
+    .all()
+    .then((l) => l.slice(1, 3))) {
     await m.click()
     await page.waitForTimeout(400)
   }

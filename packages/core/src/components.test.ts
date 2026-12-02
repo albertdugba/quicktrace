@@ -7,7 +7,12 @@ describe('component attribution from code locations', () => {
   afterEach(() => delete g.__QT_SPANS__)
 
   it('finds the component whose definition contains a line', () => {
-    g.__QT_SPANS__ = { 'src/Poller.tsx': [['Poller', 12, 30], ['Row', 32, 40]] }
+    g.__QT_SPANS__ = {
+      'src/Poller.tsx': [
+        ['Poller', 12, 30],
+        ['Row', 32, 40],
+      ],
+    }
     expect(componentAt('src/Poller.tsx', 20)).toBe('Poller')
     expect(componentAt('src/Poller.tsx', 35)).toBe('Row')
     expect(componentAt('src/Poller.tsx', 6)).toBeUndefined() // module-level helper
@@ -26,14 +31,17 @@ describe('component attribution from code locations', () => {
   })
 
   it('returns nothing without the bundler plugin', () => {
-    expect(ownerComponent({ callSite: { functionName: 'f', source: { file: 'a.ts', line: 1, column: 1 } } })).toBeUndefined()
+    expect(
+      ownerComponent({ callSite: { functionName: 'f', source: { file: 'a.ts', line: 1, column: 1 } } }),
+    ).toBeUndefined()
   })
 })
 
 describe('component names from custom-element hosts', () => {
   it('names the nearest custom element, without its prefix', async () => {
     const { hostComponentOf } = await import('./dom')
-    const el = (tag: string, parent?: Element): Element => ({ tagName: tag.toUpperCase(), parentElement: parent ?? null }) as unknown as Element
+    const el = (tag: string, parent?: Element): Element =>
+      ({ tagName: tag.toUpperCase(), parentElement: parent ?? null }) as unknown as Element
     const host = el('app-order-list')
     expect(hostComponentOf(el('input', el('div', host)))).toBe('OrderList')
     expect(hostComponentOf(el('div'))).toBeUndefined()

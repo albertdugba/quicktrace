@@ -1,6 +1,6 @@
+import { resolve } from 'node:path'
 import quicktrace from '@quicktrace/unplugin/vite'
 import react from '@vitejs/plugin-react'
-import { resolve } from 'node:path'
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite'
 
 /**
@@ -48,10 +48,22 @@ export default defineConfig({
   define: { 'import.meta.env.VITE_BENCH_TOOL': JSON.stringify(tool) },
   resolve: { conditions: ['source', ...defaultClientConditions] },
   // Serve react-scan untransformed-by-prebundle so the hook above applies.
-  optimizeDeps: tool === 'reactscan' ? { exclude: ['react-scan'], include: ['react-scan > bippy', 'react-scan > preact', 'react-scan > @preact/signals'] } : undefined,
+  optimizeDeps:
+    tool === 'reactscan'
+      ? {
+          exclude: ['react-scan'],
+          include: ['react-scan > bippy', 'react-scan > preact', 'react-scan > @preact/signals'],
+        }
+      : undefined,
   cacheDir: `node_modules/.vite-${tool}`,
   server: { port, strictPort: true },
   build: {
-    rollupOptions: { input: { main: resolve(import.meta.dirname, 'index.html'), blocking: resolve(import.meta.dirname, 'blocking.html'), unblocked: resolve(import.meta.dirname, 'unblocked.html') } },
+    rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        blocking: resolve(import.meta.dirname, 'blocking.html'),
+        unblocked: resolve(import.meta.dirname, 'unblocked.html'),
+      },
+    },
   },
 })

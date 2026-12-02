@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-import type { Corner } from './App'
+import type { Corner } from './app/types'
 
 export interface PanelSize {
   w?: number
@@ -22,7 +22,15 @@ type Axis = 'x' | 'y' | 'xy'
  * screen, plus their shared corner. Drag to resize, arrow keys for 16px steps,
  * double-click to go back to the default size.
  */
-export function Resizers({ corner, size, onSize }: { corner: Corner; size: PanelSize; onSize: (size: PanelSize, done: boolean) => void }) {
+export function Resizers({
+  corner,
+  size,
+  onSize,
+}: {
+  corner: Corner
+  size: PanelSize
+  onSize: (size: PanelSize, done: boolean) => void
+}) {
   const [v, h] = corner.split('-') as ['top' | 'bottom', 'left' | 'right']
   const edgeX = h === 'left' ? 'right' : 'left'
   const edgeY = v === 'bottom' ? 'top' : 'bottom'
@@ -111,7 +119,12 @@ export function Resizers({ corner, size, onSize }: { corner: Corner; size: Panel
         aria-label="Resize height (double-click to reset)"
         {...common('y')}
       />
-      <div class={`qt-resize grip ${edgeY}-${edgeX}`} role="separator" aria-label="Resize (double-click to reset)" {...common('xy')} />
+      <div
+        class={`qt-resize grip ${edgeY}-${edgeX}`}
+        role="separator"
+        aria-label="Resize (double-click to reset)"
+        {...common('xy')}
+      />
     </>
   )
 }

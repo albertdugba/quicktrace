@@ -30,7 +30,9 @@ export function Inbox() {
   const [filter, setFilter] = useState<'all' | 'unread' | 'starred'>('all')
   const toast = useToast()
 
-  const list = messages.filter((m) => (filter === 'unread' ? m.unread && !readIds.has(m.id) : filter === 'starred' ? m.starred : true))
+  const list = messages.filter((m) =>
+    filter === 'unread' ? m.unread && !readIds.has(m.id) : filter === 'starred' ? m.starred : true,
+  )
   const open = messages.find((m) => m.id === openId)
 
   const select = (id: number) => {
@@ -55,7 +57,10 @@ export function Inbox() {
           <ul>
             {list.map((m) => (
               <li key={m.id}>
-                <button className={`mail${m.id === openId ? ' active' : ''}${m.unread && !readIds.has(m.id) ? ' unread' : ''}`} onClick={() => select(m.id)}>
+                <button
+                  className={`mail${m.id === openId ? ' active' : ''}${m.unread && !readIds.has(m.id) ? ' unread' : ''}`}
+                  onClick={() => select(m.id)}
+                >
                   <Avatar name={m.from} size={32} />
                   <div>
                     <header>

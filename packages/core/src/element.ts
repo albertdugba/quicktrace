@@ -23,6 +23,8 @@ export interface ElementReport {
     /** Since watching started. */
     count: number
     worst: number
+    /** The configured slow-interaction budget the counts are measured against. */
+    budget: number
     overBudget: number
     latest: Array<{ name: string; duration: number; at: number }>
     /** Before watching started, on this page load. */
@@ -62,13 +64,18 @@ function shape(el: Element): { nodes: number; depth: number } {
   return { nodes, depth }
 }
 
-export function watchElement(el: Element, deps: { store: IssueStore; thresholds: Thresholds; renderSources: RenderSource[] }): ElementWatch {
+export function watchElement(
+  el: Element,
+  deps: { store: IssueStore; thresholds: Thresholds; renderSources: RenderSource[] },
+): ElementWatch {
   const since = performance.now()
   const watches: RenderWatch[] = deps.renderSources.flatMap((s) => (s.watch ? [s.watch(el)] : []))
   const budget = deps.thresholds['slow-interaction'].needsImprovement
 
   return {
-    stop: () => watches.forEach((w) => w.stop()),
+    stop: () => {
+      for (const watch of watches) watch.stop()
+    },
     report() {
       const ref = elementRef(el)
       const rect = el.getBoundingClientRect()
@@ -90,8 +97,12 @@ export function watchElement(el: Element, deps: { store: IssueStore; thresholds:
         interactions: {
           count: now.length,
           worst: Math.max(0, ...now.map((i) => i.duration)),
+          budget,
           overBudget: now.filter((i) => i.duration >= budget).length,
-          latest: now.slice(-5).reverse().map((i) => ({ name: i.name, duration: i.duration, at: i.start })),
+          latest: now
+            .slice(-5)
+            .reverse()
+            .map((i) => ({ name: i.name, duration: i.duration, at: i.start })),
           earlier: { count: before.length, worst: Math.max(0, ...before.map((i) => i.duration)) },
         },
         renders: {

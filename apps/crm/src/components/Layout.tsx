@@ -1,4 +1,16 @@
-import { Bell, BarChart3, ChevronsLeft, Inbox, KanbanSquare, LayoutDashboard, Moon, Search, Settings, Sun, Users } from 'lucide-react'
+import {
+  BarChart3,
+  Bell,
+  ChevronsLeft,
+  Inbox,
+  KanbanSquare,
+  LayoutDashboard,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  Users,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useApp, useTheme } from '../lib/state'
@@ -24,7 +36,13 @@ function Sidebar() {
       </div>
       <nav>
         {NAV.map(({ to, label, icon: Icon, end, badge }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} title={label}>
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+            title={label}
+          >
             <Icon size={16} strokeWidth={1.8} />
             {!sidebarCollapsed && <span>{label}</span>}
             {!sidebarCollapsed && badge && unreadMessages > 0 && <span className="count">{unreadMessages}</span>}
@@ -32,7 +50,11 @@ function Sidebar() {
         ))}
       </nav>
       <button className="nav-item collapse" onClick={toggleSidebar} aria-label="Collapse sidebar">
-        <ChevronsLeft size={16} strokeWidth={1.8} style={{ transform: sidebarCollapsed ? 'rotate(180deg)' : undefined }} />
+        <ChevronsLeft
+          size={16}
+          strokeWidth={1.8}
+          style={{ transform: sidebarCollapsed ? 'rotate(180deg)' : undefined }}
+        />
         {!sidebarCollapsed && <span>Collapse</span>}
       </button>
     </aside>
@@ -89,8 +111,14 @@ function Topbar() {
         <kbd>⌘K</kbd>
       </button>
       <span className="spacer" />
-      <span className="clock">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-      <button className="icon-btn" onClick={toggle} aria-label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <span className="clock">
+        {now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+      </span>
+      <button
+        className="icon-btn"
+        onClick={toggle}
+        aria-label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
         {resolved === 'dark' ? <Sun size={16} strokeWidth={1.8} /> : <Moon size={16} strokeWidth={1.8} />}
       </button>
       <Notifications />

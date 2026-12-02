@@ -4,7 +4,10 @@
   "description": "Find performance problems while you build: slow interactions, layout shifts, long frames, forced reflows and heavy assets, highlighted on the page and ready to hand to your AI agent.",
   "license": "MIT",
   "type": "module",
-  "sideEffects": ["./dist/auto.js", "./src/auto.ts"],
+  "sideEffects": [
+    "./dist/auto.js",
+    "./src/auto.ts"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",
@@ -17,8 +20,18 @@
       "default": "./dist/auto.js"
     }
   },
-  "files": ["dist"],
-  "keywords": ["performance", "web-vitals", "inp", "cls", "devtools", "ai", "mcp"],
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "performance",
+    "web-vitals",
+    "inp",
+    "cls",
+    "devtools",
+    "ai",
+    "mcp"
+  ],
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p ."

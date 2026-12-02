@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, Download, Plus, Search, Tag, Trash2 } from 'lucide-
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar, Badge, PageHeader } from '../components/ui'
-import { contacts, money, relativeDate, type Contact, type ContactStatus } from '../lib/data'
+import { type Contact, type ContactStatus, contacts, money, relativeDate } from '../lib/data'
 import { useToast } from '../lib/state'
 
 type SortKey = 'name' | 'company' | 'value' | 'lastContacted'
@@ -24,9 +24,23 @@ function matches(c: Contact, q: string) {
   return [c.name, c.company, c.email, c.city, c.title, ...c.tags].some((field) => normalise(field).includes(needle))
 }
 
-const STATUS_TONE: Record<ContactStatus, 'green' | 'blue' | 'neutral'> = { Customer: 'green', Lead: 'blue', Churned: 'neutral' }
+const STATUS_TONE: Record<ContactStatus, 'green' | 'blue' | 'neutral'> = {
+  Customer: 'green',
+  Lead: 'blue',
+  Churned: 'neutral',
+}
 
-function Row({ c, selected, onToggle, onOpen }: { c: Contact; selected: boolean; onToggle: (id: number) => void; onOpen: (id: number) => void }) {
+function Row({
+  c,
+  selected,
+  onToggle,
+  onOpen,
+}: {
+  c: Contact
+  selected: boolean
+  onToggle: (id: number) => void
+  onOpen: (id: number) => void
+}) {
   return (
     <tr className={selected ? 'selected' : ''} onClick={() => onOpen(c.id)}>
       <td onClick={(e) => e.stopPropagation()}>
@@ -88,7 +102,10 @@ export function Contacts() {
 
   const header = (key: SortKey, label: string) => (
     <th>
-      <button className="th-sort" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : 1 }))}>
+      <button
+        className="th-sort"
+        onClick={() => setSort((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : 1 }))}
+      >
         {label}
         {sort.key === key && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
       </button>
@@ -115,7 +132,11 @@ export function Contacts() {
       <div className="toolbar">
         <label className="search">
           <Search size={15} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, company, email, tag…" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, company, email, tag…"
+          />
         </label>
         <div className="segmented">
           {(['all', 'Lead', 'Customer', 'Churned'] as const).map((s) => (
@@ -154,7 +175,13 @@ export function Contacts() {
           </thead>
           <tbody>
             {rows.map((c) => (
-              <Row key={c.id} c={c} selected={selected.has(c.id)} onToggle={toggle} onOpen={(id) => navigate(`/contacts/${id}`)} />
+              <Row
+                key={c.id}
+                c={c}
+                selected={selected.has(c.id)}
+                onToggle={toggle}
+                onOpen={(id) => navigate(`/contacts/${id}`)}
+              />
             ))}
           </tbody>
         </table>

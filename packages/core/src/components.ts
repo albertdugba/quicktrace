@@ -10,14 +10,30 @@ function spans(): Spans | undefined {
 /** The component whose definition contains this line, if any. */
 export function componentAt(file: string, line: number): string | undefined {
   // A Vue SFC is one component, named after its file.
-  if (file.endsWith('.vue')) return file.split('/').pop()!.replace(/\.vue$/, '').replace(/(^|[-_])(\w)/g, (_, __, c: string) => c.toUpperCase())
-  const all = spans()
-  if (!all) return undefined
-  const list = all[file] ?? Object.entries(all).find(([f]) => f.endsWith(file) || file.endsWith(f))?.[1]
+  if (file.endsWith('.vue'))
+    return file
+      .split('/')
+      .pop()!
+      .replace(/\.vue$/, '')
+      .replace(/(^|[-_])(\w)/g, (_, __, c: string) => c.toUpperCase())
+  const spansByFile = spans()
+  if (!spansByFile) return undefined
+  const componentSpans =
+    spansByFile[file] ??
+    Object.entries(spansByFile).find(
+      ([candidateFile]) => candidateFile.endsWith(file) || file.endsWith(candidateFile),
+    )?.[1]
   // Innermost span wins (a component defined inside another module-level one is rare, but cheap to handle).
-  let best: [string, number, number] | undefined
-  for (const s of list ?? []) if (line >= s[1] && line <= s[2] && (!best || s[2] - s[1] < best[2] - best[1])) best = s
-  return best?.[0]
+  let innermostSpan: [string, number, number] | undefined
+  for (const span of componentSpans ?? []) {
+    if (
+      line >= span[1] &&
+      line <= span[2] &&
+      (!innermostSpan || span[2] - span[1] < innermostSpan[2] - innermostSpan[1])
+    )
+      innermostSpan = span
+  }
+  return innermostSpan?.[0]
 }
 
 /**
@@ -37,10 +53,14 @@ export function ownerComponent(issue: Pick<Issue, 'callSite' | 'profile' | 'scri
     if (name) return name
   }
   // Class components without build annotations (Angular): `Board.arrange` belongs to Board.
-  const names = [issue.callSite?.functionName, ...(issue.profile ?? []).filter((p) => !p.library).map((p) => p.functionName), ...(issue.stack ?? []).filter((f) => !f.library).map((f) => f.functionName)]
-  for (const n of names) {
-    const m = n && /^_*([A-Z][A-Za-z0-9]*)\.[A-Za-z_$][\w$]*$/.exec(n)
-    if (m) return m[1]
+  const names = [
+    issue.callSite?.functionName,
+    ...(issue.profile ?? []).filter((p) => !p.library).map((p) => p.functionName),
+    ...(issue.stack ?? []).filter((f) => !f.library).map((f) => f.functionName),
+  ]
+  for (const functionName of names) {
+    const componentMethod = functionName && /^_*([A-Z][A-Za-z0-9]*)\.[A-Za-z_$][\w$]*$/.exec(functionName)
+    if (componentMethod) return componentMethod[1]
   }
   return undefined
 }

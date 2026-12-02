@@ -1,6 +1,6 @@
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { Component, type ElementRef, viewChild } from '@angular/core'
 
-const WORDS = 'depot route trailer manifest pallet dock driver shift'.split(' ');
+const WORDS = 'depot route trailer manifest pallet dock driver shift'.split(' ')
 
 @Component({
   selector: 'app-board',
@@ -16,16 +16,16 @@ const WORDS = 'depot route trailer manifest pallet dock driver shift'.split(' ')
   `,
 })
 export class Board {
-  protected readonly tiles = Array.from({ length: 900 }, (_, i) => `${WORDS.slice(0, 2 + (i % 7)).join(' ')} #${i}`);
-  private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
+  protected readonly tiles = Array.from({ length: 900 }, (_, i) => `${WORDS.slice(0, 2 + (i % 7)).join(' ')} #${i}`)
+  private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid')
 
   /** Bug: writes a style, then reads layout, for every tile: one forced layout per tile. */
   arrange() {
-    let tallest = 0;
+    let tallest = 0
     for (const tile of Array.from(this.grid().nativeElement.children) as HTMLElement[]) {
-      tile.style.height = '';
-      tallest = Math.max(tallest, tile.offsetHeight);
-      tile.style.height = `${tallest}px`;
+      tile.style.height = ''
+      tallest = Math.max(tallest, tile.offsetHeight)
+      tile.style.height = `${tallest}px`
     }
   }
 }

@@ -32,7 +32,10 @@ function aggregate(range: Range, region: Region) {
       .sort((a, b) => a - b)
     return { label: p, value: sorted[Math.floor(sorted.length / 2)] ?? 0 }
   })
-  const byRegion = (['EMEA', 'Americas', 'APAC'] as const).map((r) => ({ label: r, value: rows.filter((t) => t.region === r).reduce((s, t) => s + t.amount, 0) }))
+  const byRegion = (['EMEA', 'Americas', 'APAC'] as const).map((r) => ({
+    label: r,
+    value: rows.filter((t) => t.region === r).reduce((s, t) => s + t.amount, 0),
+  }))
   const total = rows.reduce((s, t) => s + t.amount, 0)
   return { series, medians, byRegion, total, orders: rows.length, buckets }
 }
@@ -41,7 +44,11 @@ export function Reports() {
   const [range, setRange] = useState<Range>(90)
   const [region, setRegion] = useState<Region>('All')
   const data = aggregate(range, region)
-  const labels = Array.from({ length: data.buckets }, (_, i) => (range === 365 ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]! : `${i + 1}`))
+  const labels = Array.from({ length: data.buckets }, (_, i) =>
+    range === 365
+      ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]!
+      : `${i + 1}`,
+  )
 
   return (
     <div className="page">
@@ -88,7 +95,11 @@ export function Reports() {
         <LineChart
           labels={labels}
           height={220}
-          series={(['Scale', 'Growth', 'Starter'] as const).map((p) => ({ name: p, values: data.series[p], color: PRODUCT_COLORS[p] }))}
+          series={(['Scale', 'Growth', 'Starter'] as const).map((p) => ({
+            name: p,
+            values: data.series[p],
+            color: PRODUCT_COLORS[p],
+          }))}
         />
         <div className="legend">
           {(['Scale', 'Growth', 'Starter'] as const).map((p) => (
@@ -103,7 +114,12 @@ export function Reports() {
       <div className="grid-2">
         <Card title="By region">
           <div className="donut-row">
-            <Donut parts={data.byRegion.map((r, i) => ({ ...r, color: ['var(--accent)', 'var(--chart-2)', 'var(--chart-3)'][i]! }))} />
+            <Donut
+              parts={data.byRegion.map((r, i) => ({
+                ...r,
+                color: ['var(--accent)', 'var(--chart-2)', 'var(--chart-3)'][i]!,
+              }))}
+            />
             <ul className="legend vertical">
               {data.byRegion.map((r, i) => (
                 <li key={r.label}>

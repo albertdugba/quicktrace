@@ -1,3 +1,7 @@
+import { inpOf } from './routes/inp'
+import { routeKey } from './routes/route-key'
+import { supportsEntry } from './routes/support'
+
 /**
  * Client-side route tracking for SPAs. Issues and per-page metrics are keyed
  * by route, so moving from /people to /people/42/edit starts a fresh tally.
@@ -40,24 +44,7 @@ type Listener = (route: string, previous: string | undefined) => void
 // navigationId (already in the DOM types) links later entries to them.
 type SoftNavigationEntry = PerformanceEntry
 
-/** Like loaf's supports(), but safe to call before observers are created. */
-function supportsEntry(type: string): boolean {
-  return typeof PerformanceObserver !== 'undefined' && !!PerformanceObserver.supportedEntryTypes?.includes(type)
-}
-
-const ID_SEGMENT = /^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-z]{16,}|[0-9a-f]{12,})$/i
-
-/** INP from the longest interactions (sorted, longest first) and the total count. */
-export function inpOf(longest: number[], count: number): number {
-  if (!longest.length) return 0
-  return longest[Math.min(longest.length - 1, Math.min(9, Math.floor(count / 50)))]!
-}
-
-export function routeKey(pathname: string): string {
-  const segments = pathname.split('/').map((s) => (s && ID_SEGMENT.test(s) && /\d/.test(s) ? ':id' : s))
-  const key = segments.join('/').replace(/\/+$/, '')
-  return key || '/'
-}
+export { inpOf, routeKey }
 
 export class RouteTracker {
   private stats = new Map<string, RouteStats>()
@@ -198,7 +185,7 @@ export class RouteTracker {
   }
 
   stop() {
-    this.restore.forEach((r) => r())
+    for (const undo of this.restore) undo()
   }
 
   private statsTimer: ReturnType<typeof setTimeout> | undefined
@@ -227,7 +214,17 @@ export class RouteTracker {
       s.visits++
       s.lastVisit = now
     } else {
-      this.stats.set(route, { route, visits: 1, worstInteraction: 0, inp: 0, interactions: 0, longest: [], cls: 0, firstSeen: now, lastVisit: now })
+      this.stats.set(route, {
+        route,
+        visits: 1,
+        worstInteraction: 0,
+        inp: 0,
+        interactions: 0,
+        longest: [],
+        cls: 0,
+        firstSeen: now,
+        lastVisit: now,
+      })
     }
     for (const l of this.listeners) l(route, previous)
   }

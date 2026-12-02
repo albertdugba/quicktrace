@@ -43,7 +43,8 @@ export function collectAssets(ctx: CollectorContext): () => void {
     const devBundle =
       /\/node_modules\/|\/\.vite\/deps\/|\/@vite\/|\/@react-refresh/.test(entry.name) ||
       // Bundling dev servers (Angular CLI, webpack) serve unminified chunks from localhost.
-      (globalThis.__QUICKTRACE_CONFIG__?.mode === 'development' || /^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname))
+      globalThis.__QUICKTRACE_CONFIG__?.mode === 'development' ||
+      /^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)
     if (type && bytes && !((type === 'script' || type === 'stylesheet') && devBundle)) {
       const img = type === 'image' ? findImage(entry.name) : undefined
       ctx.store.report(

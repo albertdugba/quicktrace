@@ -1,11 +1,11 @@
 import { elementRef, isOwnNode, toRect } from '../dom'
 import type { LayoutShiftEntry, LCPEntry } from '../loaf'
 import { supports } from '../loaf'
-import { withElementSnippet } from '../sourcemap'
-import { routes } from '../routes'
 import { recent } from '../recent'
-import { navIdOf } from './frames'
+import { routes } from '../routes'
+import { withElementSnippet } from '../sourcemap'
 import type { CollectorContext } from './context'
+import { navIdOf } from './entry'
 
 /** Element labels start with their component (`<News> div.card`); drop it when the title names it. */
 const bare = (label: string) => label.replace(/^<[^>]+>\s*/, '')
@@ -20,7 +20,8 @@ export function collectLayoutShifts(ctx: CollectorContext): () => void {
   const inserted: Array<{ el: Element; at: number }> = []
   const mo = new MutationObserver((records) => {
     const now = performance.now()
-    for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && !isOwnNode(n)) inserted.push({ el: n, at: now })
+    for (const r of records)
+      for (const n of r.addedNodes) if (n instanceof Element && !isOwnNode(n)) inserted.push({ el: n, at: now })
     while (inserted.length && (inserted.length > 200 || now - inserted[0]!.at > 2000)) inserted.shift()
   })
   mo.observe(document.documentElement, { childList: true, subtree: true })
@@ -44,7 +45,10 @@ export function collectLayoutShifts(ctx: CollectorContext): () => void {
       const sources = entry.sources.filter(
         // <body>/<html> "moving" is a viewport change, not something to fix.
         (s): s is typeof s & { node: Element } =>
-          s.node instanceof Element && s.node !== document.body && s.node !== document.documentElement && !isOwnNode(s.node),
+          s.node instanceof Element &&
+          s.node !== document.body &&
+          s.node !== document.documentElement &&
+          !isOwnNode(s.node),
       )
       if (!sources.length) continue
       recent.addShift({ start: entry.startTime, value: entry.value, nodes: sources.map((s) => new WeakRef(s.node)) })
@@ -66,33 +70,40 @@ export function collectLayoutShifts(ctx: CollectorContext): () => void {
       }
 
       const culpritEl = culpritFor(ranked[0]!.node, ranked[0]!.currentRect, entry.startTime)
-      void Promise.all([withElementSnippet(refs[0]!), culpritEl ? withElementSnippet(elementRef(culpritEl)) : undefined]).then(([main, culprit]) => ctx.store.report(
-        {
-          fingerprint: `layout-shift|${main.selector}`,
-          kind: 'layout-shift',
-          title: culprit
-            ? culprit.component && culprit.component !== main.component
-              ? `<${culprit.component}> inserted above ${main.component ? `<${main.component}>` : main.label} shifted the layout`
-              : `${bare(culprit.label)} inserted above ${bare(main.label)}${main.component ? ` in <${main.component}>` : ''} shifted the layout`
-            : `Layout shift moved ${main.component ? `<${main.component}>` : main.label}`,
-          culprit,
-          callSite: culprit?.source ? { functionName: culprit.component ?? culprit.label, source: culprit.source } : undefined,
-          value: Number(entry.value.toFixed(4)),
-          unit: 'score',
-          threshold: ctx.thresholds['layout-shift'],
-          page: routes().routeAt(entry.startTime, navIdOf(entry)),
-          element: main,
-          relatedElements: refs.slice(1),
-          at: { start: entry.startTime, end: entry.startTime + 2 },
-          details: {
-            movedElements: refs.length,
-            verticalMovePx: dy,
-            atMs: Math.round(entry.startTime),
-            ...(culprit ? { cause: 'inserted-above' } : {}),
+      void Promise.all([
+        withElementSnippet(refs[0]!),
+        culpritEl ? withElementSnippet(elementRef(culpritEl)) : undefined,
+      ]).then(([main, culprit]) =>
+        ctx.store.report(
+          {
+            fingerprint: `layout-shift|${main.selector}`,
+            kind: 'layout-shift',
+            title: culprit
+              ? culprit.component && culprit.component !== main.component
+                ? `<${culprit.component}> inserted above ${main.component ? `<${main.component}>` : main.label} shifted the layout`
+                : `${bare(culprit.label)} inserted above ${bare(main.label)}${main.component ? ` in <${main.component}>` : ''} shifted the layout`
+              : `Layout shift moved ${main.component ? `<${main.component}>` : main.label}`,
+            culprit,
+            callSite: culprit?.source
+              ? { functionName: culprit.component ?? culprit.label, source: culprit.source }
+              : undefined,
+            value: Number(entry.value.toFixed(4)),
+            unit: 'score',
+            threshold: ctx.thresholds['layout-shift'],
+            page: routes().routeAt(entry.startTime, navIdOf(entry)),
+            element: main,
+            relatedElements: refs.slice(1),
+            at: { start: entry.startTime, end: entry.startTime + 2 },
+            details: {
+              movedElements: refs.length,
+              verticalMovePx: dy,
+              atMs: Math.round(entry.startTime),
+              ...(culprit ? { cause: 'inserted-above' } : {}),
+            },
           },
-        },
-        evidence,
-      ))
+          evidence,
+        ),
+      )
     }
   })
   po.observe({ type: 'layout-shift', buffered: true })

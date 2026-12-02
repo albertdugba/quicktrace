@@ -2,7 +2,7 @@
 import type { DocLink, MetricDoc } from '@quicktrace/core'
 import { Icon } from './icons'
 import { SOURCE_LOGOS } from './logo-images'
-import { useTip } from './Tooltip'
+import { useTip } from './tooltip'
 
 /** The linked site's own logo, as a small rounded tile. */
 export function SourceMark({ source }: { source: DocLink['source'] }) {
@@ -57,7 +57,7 @@ export function MetricTip({ doc }: { doc: MetricDoc }) {
       <p class="qt-tip-text">{doc.description}</p>
       <div class="qt-tip-thresholds num">
         {levels.map((level, i) => (
-          <span aria-label={`${names[i]}: ${doc.thresholds[i]}`}>
+          <span role="img" aria-label={`${names[i]}: ${doc.thresholds[i]}`}>
             <span class={`dot ${level}`} />
             {doc.thresholds[i]}
           </span>

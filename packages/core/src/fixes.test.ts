@@ -50,8 +50,23 @@ describe('buildFixes', () => {
 
   it('merges a heavy image with it being oversized and estimates the bytes saved', () => {
     const url = 'http://localhost/harbor-hero.png'
-    const heavy = issue({ kind: 'heavy-resource', value: 3_400_000, unit: 'bytes', resourceURL: url, details: { type: 'image' }, threshold: { needsImprovement: 250_000, poor: 1_000_000 } })
-    const over = issue({ kind: 'oversized-image', value: 15, unit: 'ratio', severity: 'poor', resourceURL: url, details: { displayedSize: '420×210', devicePixelRatio: 1 }, threshold: { needsImprovement: 2, poor: 4 } })
+    const heavy = issue({
+      kind: 'heavy-resource',
+      value: 3_400_000,
+      unit: 'bytes',
+      resourceURL: url,
+      details: { type: 'image' },
+      threshold: { needsImprovement: 250_000, poor: 1_000_000 },
+    })
+    const over = issue({
+      kind: 'oversized-image',
+      value: 15,
+      unit: 'ratio',
+      severity: 'poor',
+      resourceURL: url,
+      details: { displayedSize: '420×210', devicePixelRatio: 1 },
+      threshold: { needsImprovement: 2, poor: 4 },
+    })
     const [fix] = buildFixes([over, heavy])
     expect(fix!.primary).toBe(heavy)
     expect(fix!.issues).toHaveLength(2)
@@ -62,8 +77,20 @@ describe('buildFixes', () => {
   })
 
   it('orders poor fixes before needs-improvement ones', () => {
-    const minor = issue({ kind: 'layout-shift', value: 0.06, unit: 'score', severity: 'needs-improvement', threshold: { needsImprovement: 0.05, poor: 0.1 }, details: { verticalMovePx: 40 } })
-    const major = issue({ kind: 'long-frame', value: 160, threshold: { needsImprovement: 50, poor: 150 }, details: { frameDuration: 210 } })
+    const minor = issue({
+      kind: 'layout-shift',
+      value: 0.06,
+      unit: 'score',
+      severity: 'needs-improvement',
+      threshold: { needsImprovement: 0.05, poor: 0.1 },
+      details: { verticalMovePx: 40 },
+    })
+    const major = issue({
+      kind: 'long-frame',
+      value: 160,
+      threshold: { needsImprovement: 50, poor: 150 },
+      details: { frameDuration: 210 },
+    })
     expect(buildFixes([minor, major]).map((f) => f.primary)).toEqual([major, minor])
   })
 })
@@ -71,7 +98,14 @@ describe('buildFixes', () => {
 describe('buildFixes across pages', () => {
   it('groups the same function on two pages into one fix', () => {
     const at = (page: string) =>
-      issue({ kind: 'long-frame', page, value: 150, threshold: { needsImprovement: 50, poor: 150 }, details: { frameDuration: 200 }, callSite: { functionName: 'crunch', source: loc('src/Analytics.vue', 8) } })
+      issue({
+        kind: 'long-frame',
+        page,
+        value: 150,
+        threshold: { needsImprovement: 50, poor: 150 },
+        details: { frameDuration: 200 },
+        callSite: { functionName: 'crunch', source: loc('src/Analytics.vue', 8) },
+      })
     const fixes = buildFixes([at('/analytics'), at('/')])
     expect(fixes).toHaveLength(1)
     expect(fixes[0]!.issues).toHaveLength(2)

@@ -2,10 +2,12 @@ import type { Capabilities, Issue, ScriptAttribution, SourceLocation } from '@qu
 import { describeConditions } from './conditions'
 import { diagnose } from './diagnose'
 import { docsFor } from './docs'
-import { insightFor } from './insights'
 import { formatValue } from './format-value'
+import { insightFor } from './insights'
+import { primaryLocation } from './primary-location'
 
 export { formatValue }
+
 import { EXPLAIN } from './explain'
 
 export function formatSource(source: SourceLocation): string {
@@ -31,7 +33,9 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
     '',
     `- **Kind:** ${ex.label} (\`${issue.kind}\`)${(() => {
       const insight = insightFor(issue)
-      return insight.source === 'chrome' ? `, Chrome DevTools insight \`${insight.name}\`` : `, Quicktrace \`${insight.name}\``
+      return insight.source === 'chrome'
+        ? `, Chrome DevTools insight \`${insight.name}\``
+        : `, Quicktrace \`${insight.name}\``
     })()}`,
     `- **Measured:** ${formatValue(issue.value, issue.unit)} — ${issue.severity} (budget ${budget}, poor at ${formatValue(issue.threshold.poor, issue.unit)})`,
     `- **Page:** \`${issue.page}\``,
@@ -50,13 +54,16 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
   const primary = primaryLocation(issue)
   const component = issue.element?.component ?? issue.component
   if (component) lines.push(`- **Component:** \`<${component}>\``)
-  if (primary) lines.push(`- **Source:** \`${formatSource(primary)}\`${primary.functionName ? ` (in \`${primary.functionName}\`)` : ''}`)
+  if (primary)
+    lines.push(
+      `- **Source:** \`${formatSource(primary)}\`${primary.functionName ? ` (in \`${primary.functionName}\`)` : ''}`,
+    )
   if (issue.element) lines.push(`- **Element:** \`${issue.element.selector}\` (${issue.element.label})`)
   if (issue.resourceURL) lines.push(`- **Resource:** \`${issue.resourceURL}\``)
 
   if (primary?.snippet) {
     const ext = primary.file.split('.').pop() ?? ''
-    lines.push('', `### Code (${primary.file}, line ${primary.line})`, '```' + ext)
+    lines.push('', `### Code (${primary.file}, line ${primary.line})`, `\`\`\`${ext}`)
     primary.snippet.lines.forEach((text, i) => {
       const n = primary.snippet!.startLine + i
       lines.push(`${n === primary.line ? '>' : ' '} ${String(n).padStart(4)} | ${text}`)
@@ -66,14 +73,19 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
 
   if (issue.stack?.length) {
     lines.push('', '### Call stack (innermost first)')
-    for (const f of issue.stack) lines.push(`- \`${f.functionName || '(anonymous)'}\` ${f.library ? `(${f.library})` : f.source ? `— ${formatSource(f.source)}` : ''}`)
+    for (const f of issue.stack)
+      lines.push(
+        `- \`${f.functionName || '(anonymous)'}\` ${f.library ? `(${f.library})` : f.source ? `— ${formatSource(f.source)}` : ''}`,
+      )
   }
 
   if (issue.profile?.length) {
     lines.push('', '### Hottest functions while it happened (CPU samples)')
     lines.push('| total | self | function | location |', '|---|---|---|---|')
     for (const p of issue.profile) {
-      lines.push(`| ${p.totalMs}ms | ${p.selfMs}ms | \`${p.functionName}\` | ${p.library ? `${p.library} (dependency)` : p.source ? formatSource(p.source) : '?'} |`)
+      lines.push(
+        `| ${p.totalMs}ms | ${p.selfMs}ms | \`${p.functionName}\` | ${p.library ? `${p.library} (dependency)` : p.source ? formatSource(p.source) : '?'} |`,
+      )
     }
   }
 
@@ -81,7 +93,9 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
     lines.push('', '### Components rendered while it happened')
     lines.push('| component | renders | time | why | source |', '|---|---|---|---|---|')
     for (const r of issue.renders) {
-      lines.push(`| \`<${r.component}>\`${r.isTrigger ? ' (trigger)' : ''} | ${r.count} | ${r.selfMs}ms | ${r.reasons.join(', ') || '-'} | ${r.source ? formatSource(r.source) : '-'} |`)
+      lines.push(
+        `| \`<${r.component}>\`${r.isTrigger ? ' (trigger)' : ''} | ${r.count} | ${r.selfMs}ms | ${r.reasons.join(', ') || '-'} | ${r.source ? formatSource(r.source) : '-'} |`,
+      )
     }
   }
 
@@ -111,7 +125,8 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
 
   lines.push('', '### Why it matters', ex.why, '', '### Typical fixes', ...ex.fixes.map((f) => `- ${f}`))
   const refs = docsFor(issue.kind, String(issue.details.type ?? ''))
-  if (refs.length) lines.push('', '### References', ...refs.map((d) => `- [${d.title}](${d.url}) (${d.source}): ${d.summary}`))
+  if (refs.length)
+    lines.push('', '### References', ...refs.map((d) => `- [${d.title}](${d.url}) (${d.source}): ${d.summary}`))
   lines.push(
     '',
     '### Task',
@@ -125,15 +140,4 @@ export function formatIssueForAI(issue: Issue, conditions?: Capabilities): strin
  * The best single place in the code to look: the app script that did the work,
  * otherwise the element's source from the build plugin.
  */
-export function primaryLocation(issue: Issue): SourceLocation | undefined {
-  if (issue.callSite?.source) return issue.callSite.source
-  // CPU samples beat the script entry point: a timer callback that calls
-  // parseFeed() should point at parseFeed, where the time was actually spent.
-  const hot = issue.profile?.filter((p) => p.source && !p.library && p.selfMs > 0).sort((a, b) => b.selfMs - a.selfMs)[0]
-  if (hot?.source) return { ...hot.source, functionName: hot.source.functionName ?? hot.functionName }
-  if (issue.culprit?.source) return issue.culprit.source
-  const appScript = issue.scripts?.find((s) => s.source && !s.library)
-  if (appScript?.source) return appScript.source
-  const trigger = issue.renders?.find((r) => r.isTrigger && r.source)
-  return trigger?.source ?? issue.element?.source
-}
+export { primaryLocation } from './primary-location'

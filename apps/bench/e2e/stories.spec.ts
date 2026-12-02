@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { expect, test } from '@playwright/test'
 import { PORTS } from '../playwright.config'
 import { CASES } from './cases'
 

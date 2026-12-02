@@ -13,7 +13,9 @@ export function ContactDetail() {
   const contact = contacts.find((c) => c.id === Number(id))
   const [loaded, setLoaded] = useState(false)
   const [tab, setTab] = useState<'overview' | 'activity' | 'notes'>('overview')
-  const [notes, setNotes] = useState('Met at **SaaStr**. Interested in the *Scale* plan.\n\n- Needs SSO\n- Budget approved for Q1')
+  const [notes, setNotes] = useState(
+    'Met at **SaaStr**. Interested in the *Scale* plan.\n\n- Needs SSO\n- Budget approved for Q1',
+  )
 
   useEffect(() => {
     setLoaded(false)
@@ -27,7 +29,9 @@ export function ContactDetail() {
   if (!contact) {
     return (
       <div className="page">
-        <p>Contact not found. <Link to="/contacts">Back to contacts</Link></p>
+        <p>
+          Contact not found. <Link to="/contacts">Back to contacts</Link>
+        </p>
       </div>
     )
   }
@@ -46,7 +50,9 @@ export function ContactDetail() {
             {contact.title} at {contact.company}
           </p>
         </div>
-        <Badge tone={contact.status === 'Customer' ? 'green' : contact.status === 'Lead' ? 'blue' : 'neutral'}>{contact.status}</Badge>
+        <Badge tone={contact.status === 'Customer' ? 'green' : contact.status === 'Lead' ? 'blue' : 'neutral'}>
+          {contact.status}
+        </Badge>
       </header>
 
       <div className="tabs">
@@ -62,13 +68,21 @@ export function ContactDetail() {
           <Card title="Details">
             {loaded ? (
               <dl className="details">
-                <dt><Mail size={14} /> Email</dt>
+                <dt>
+                  <Mail size={14} /> Email
+                </dt>
                 <dd>{contact.email}</dd>
-                <dt><Phone size={14} /> Phone</dt>
+                <dt>
+                  <Phone size={14} /> Phone
+                </dt>
                 <dd>+44 20 7946 {String(contact.id).padStart(4, '0')}</dd>
-                <dt><Building2 size={14} /> Company</dt>
+                <dt>
+                  <Building2 size={14} /> Company
+                </dt>
                 <dd>{contact.company}</dd>
-                <dt><MapPin size={14} /> City</dt>
+                <dt>
+                  <MapPin size={14} /> City
+                </dt>
                 <dd>{contact.city}</dd>
               </dl>
             ) : (
