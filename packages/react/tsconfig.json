@@ -1,0 +1,4 @@
+{
+  "extends": "@quicktrace/tsconfig/base.json",
+  "include": ["src"]
+}
