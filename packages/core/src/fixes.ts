@@ -46,11 +46,12 @@ function codeFunction(i: Issue): { name: string; file: string } | undefined {
   return undefined
 }
 
+/** One code change or one file fixes it everywhere, so these group across pages. */
 function rootKey(i: Issue): string {
-  if ((i.kind === 'heavy-resource' || i.kind === 'oversized-image') && i.resourceURL) return `res|${i.page}|${i.resourceURL.split('?')[0]}`
+  if ((i.kind === 'heavy-resource' || i.kind === 'oversized-image') && i.resourceURL) return `res|${i.resourceURL.split('?')[0]}`
   if (CODE_KINDS.includes(i.kind)) {
     const fn = codeFunction(i)
-    if (fn) return `fn|${i.page}|${fn.file}|${method(fn.name)}`
+    if (fn) return `fn|${fn.file}|${method(fn.name)}`
   }
   return `one|${i.id}`
 }

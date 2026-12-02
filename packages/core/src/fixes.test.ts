@@ -67,3 +67,13 @@ describe('buildFixes', () => {
     expect(buildFixes([minor, major]).map((f) => f.primary)).toEqual([major, minor])
   })
 })
+
+describe('buildFixes across pages', () => {
+  it('groups the same function on two pages into one fix', () => {
+    const at = (page: string) =>
+      issue({ kind: 'long-frame', page, value: 150, threshold: { needsImprovement: 50, poor: 150 }, details: { frameDuration: 200 }, callSite: { functionName: 'crunch', source: loc('src/Analytics.vue', 8) } })
+    const fixes = buildFixes([at('/analytics'), at('/')])
+    expect(fixes).toHaveLength(1)
+    expect(fixes[0]!.issues).toHaveLength(2)
+  })
+})
