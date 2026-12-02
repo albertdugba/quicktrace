@@ -1,0 +1,20 @@
+{
+  "name": "vue-harbor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@quicktrace/tsconfig": "workspace:*",
+    "@quicktrace/unplugin": "workspace:*",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "quicktrace": "workspace:*",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
+  }
+}
