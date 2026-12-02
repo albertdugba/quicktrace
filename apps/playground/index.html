@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quicktrace playground</title>
+    <!-- Demo: render-blocking stylesheet (served after 700ms) -->
+    <link rel="stylesheet" href="/blocking.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <span class="brand">Quicktrace playground</span>
+      <a href="/mascot.html">Mascot moods</a>
+      <span class="spacer"></span>
+      <button id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode"></button>
+    </nav>
+    <main id="app">
+      <header class="intro">
+        <h1>Quicktrace playground</h1>
+        <p>Every card below does something slow on purpose. Use them, then open the mascot in the corner.</p>
+      </header>
+
+      <section class="hero">
+        <!-- Demo: 1600×1000 noise PNG shown at 320px wide, no width/height -->
+        <img src="/heavy-hero.png" alt="Oversized hero image" class="hero-img" />
+        <div>
+          <h2>Heavy, oversized hero</h2>
+          <p>A multi-megabyte image displayed far smaller than its real size. It is also the LCP element.</p>
+        </div>
+      </section>
+
+      <div id="component-demos" class="grid"></div>
+
+      <div class="grid" style="margin-top: 16px">
+        <article class="card">
+          <h2>Layout thrashing</h2>
+          <p>Reads and writes layout in a loop across 400 boxes, forcing a reflow each time.</p>
+          <button id="resize-boxes">Resize boxes</button>
+          <div id="boxes" class="boxes"></div>
+        </article>
+
+        <article class="card">
+          <h2>Late banner</h2>
+          <p>A promo banner is inserted above the content shortly after load, pushing everything down.</p>
+          <button id="show-promo">Insert another banner</button>
+        </article>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

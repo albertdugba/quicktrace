@@ -1,0 +1,20 @@
+{
+  "name": "playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@quicktrace/tsconfig": "workspace:*",
+    "@quicktrace/unplugin": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "quicktrace": "workspace:*"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  }
+}

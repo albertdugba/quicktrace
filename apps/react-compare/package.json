@@ -1,0 +1,22 @@
+{
+  "name": "react-compare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@quicktrace/tsconfig": "workspace:*",
+    "@quicktrace/unplugin": "workspace:*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react-scan": "^0.5.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
+  }
+}
