@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quicktrace mascot concepts</title>
+<style>
+  :root {
+    --ink: #1d1c1a; --bone: #ece7de; --paper: #ffffff; --paper-2: #f8f7f4; --line: #e3dfd7; --text: #1b1a18; --muted: #8a857c;
+    --teal: #3cc5b8; --amber: #f0a93b; --red: #ff6b6b;
+    --wing: #d3cdc2; --rim: transparent;
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; color: var(--text); background: var(--paper-2);
+  }
+  body { margin: 0; padding: 40px 48px 64px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 28px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .card .pitch { margin: 4px 0 14px; color: var(--muted); font-size: 13px; min-height: 40px; }
+  .hero { display: grid; place-items: center; height: 200px; border-radius: 12px; background: var(--paper-2); }
+  .label { margin: 16px 0 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mood { display: grid; justify-items: center; gap: 4px; padding: 10px 0 8px; border-radius: 10px; background: var(--paper-2); font-size: 11px; color: var(--muted); }
+  .peeks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stage { position: relative; height: 150px; border-radius: 12px; overflow: hidden; }
+  .stage.light { background: #f1efe9; --panel: #ffffff; --panel-line: #dedad2; --panel-bar: #ece9e3; }
+  .stage.dark { background: #121110; --panel: #1d1c1a; --panel-line: #34322e; --panel-bar: #2a2825; --ink: #3a3834; --bone: #ece7de; --wing: rgba(236,231,222,.42); --rim: rgba(255,248,235,.24); }
+  .stage .critter { position: absolute; left: 34px; top: 22px; width: 96px; height: 96px; z-index: 0; }
+  .stage .panel { position: absolute; left: 14px; right: 14px; top: 84px; bottom: -10px; z-index: 1; border-radius: 10px; background: var(--panel); border: 1px solid var(--panel-line); }
+  .stage .panel::before { content: ""; position: absolute; left: 12px; top: 14px; width: 46%; height: 7px; border-radius: 4px; background: var(--panel-bar); }
+  .stage .panel::after { content: ""; position: absolute; left: 12px; top: 30px; width: 70%; height: 7px; border-radius: 4px; background: var(--panel-bar); }
+  /* The status light spills onto the panel edge for the flyers. */
+  .stage .spill { position: absolute; left: 30px; top: 83px; width: 110px; height: 2px; z-index: 2; border-radius: 2px; background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0.9; }
+  .sizes { display: flex; align-items: center; gap: 14px; }
+  .chip { display: grid; place-items: center; border-radius: 10px; }
+  .chip.light { background: #fff; border: 1px solid var(--line); }
+  .chip.dark { background: #1d1c1a; --ink: #3a3834; --wing: rgba(236,231,222,.42); --rim: rgba(255,248,235,.24); }
+  .chip.s64 { width: 76px; height: 76px; }
+  .chip.s32 { width: 44px; height: 44px; }
+  .note { margin-top: 14px; font-size: 12.5px; color: var(--text); }
+  .note b { font-weight: 600; }
+  svg { display: block; overflow: visible; }
+
+  /* Status colour per mood: one variable drives every character's light. */
+  .clear { --glow: var(--teal); }
+  .warn { --glow: var(--amber); }
+  .poor { --glow: var(--red); }
+  .sleep { --glow: #8a857c; }
+  .bl .lid { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0%; }
+  .eye-closed { display: none; }
+  .sleep .eye-open { display: none; }
+  .sleep .eye-closed { display: inline; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Firefly */
+    .ff .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 50%; }
+    .ff .wing { animation: flutter 0.16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 20% 80%; }
+    .ff .wing.w2 { animation-delay: 0.08s; }
+    .ff .halo { animation: glow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .poor .ff .halo { animation-duration: 0.9s; }
+    .sleep .ff .halo, .sleep .ff .wing { animation: none; }
+    .sleep .ff .bob { animation-duration: 6s; }
+    /* Tracer blob */
+    .bl .squish { animation: squish 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .bl .lid { animation: blink 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+    .bl .trail { animation: trail 1.4s linear infinite; }
+    .bl .pupil { animation: look 6s ease-in-out infinite; }
+    .poor .bl .squish { animation: jitter 0.5s ease-in-out infinite; }
+    .sleep .bl .squish { animation-duration: 7s; }
+    .sleep .bl .trail, .sleep .bl .pupil { animation: none; }
+    /* Hummingbird */
+    .hb .bob { animation: hover 1.3s ease-in-out infinite; }
+    .hb .wing { animation: whirr 0.09s linear infinite alternate; transform-box: fill-box; transform-origin: 30% 100%; }
+    .hb .tail { animation: sway 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 100% 50%; }
+    .hb .gorget { animation: shimmer 2.6s ease-in-out infinite; }
+    .poor .hb .gorget { animation-duration: 0.8s; }
+    .sleep .hb .bob, .sleep .hb .wing, .sleep .hb .gorget { animation: none; }
+  }
+  @keyframes bob { 50% { transform: translateY(-2.5px); } }
+  @keyframes flutter { from { transform: rotate(-6deg) scaleY(0.92); } to { transform: rotate(8deg) scaleY(1.05); } }
+  @keyframes glow { 0%, 100% { opacity: 0.16; transform: scale(0.94); } 50% { opacity: 0.34; transform: scale(1.06); } }
+  @keyframes squish { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+  @keyframes jitter { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px) rotate(-1deg); } 75% { transform: translateX(1px) rotate(1deg); } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+  @keyframes trail { to { stroke-dashoffset: -12; } }
+  @keyframes look { 0%, 40%, 100% { transform: translate(0, 0); } 50%, 80% { transform: translate(-2px, 0.5px); } }
+  @keyframes hover { 50% { transform: translateY(-2px); } }
+  @keyframes whirr { from { transform: scaleY(1) rotate(-3deg); } to { transform: scaleY(0.55) rotate(5deg); } }
+  @keyframes sway { 50% { transform: rotate(5deg); } }
+  @keyframes shimmer { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; filter: brightness(1.15); } }
+</style>
+</head>
+<body>
+<h1>Mascot concepts</h1>
+<p class="lead">Flat SVG, drawn in code, in the Quicktrace palette. One status colour drives each character's light: teal clear, amber needs work, red poor, grey asleep.</p>
+
+<div class="grid">
+  <section class="card">
+    <h2>Firefly</h2>
+    <p class="pitch">Its lantern is the status light. Quicktrace "lights up" slow code; the glow spills onto the panel edge.</p>
+    <div class="hero clear" data-c="firefly" data-size="150">
+    <svg width="150" height="150" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+    <div class="label">Moods</div>
+    <div class="moods" data-c="firefly"><div class="mood clear">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Clear</span></div><div class="mood warn">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Needs work</span></div><div class="mood poor">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Poor</span></div><div class="mood sleep">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Asleep</span></div></div>
+    <div class="label">Over the panel</div>
+    <div class="peeks" data-c="firefly" data-flyer="">
+      <div class="stage light clear">
+        <div class="critter" style="top:4px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        <div class="spill"></div>
+      </div>
+      <div class="stage dark warn">
+        <div class="critter" style="top:4px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        <div class="spill"></div>
+      </div></div>
+    <div class="label">Dock sizes</div>
+    <div class="sizes" data-c="firefly"><div class="chip light s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip light s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip dark s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip dark s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="ff">
+      <g class="bob">
+        <circle class="halo" cx="37" cy="66" r="25" fill="var(--glow)" opacity=".2"></circle>
+        <ellipse class="wing w1" cx="48" cy="33" rx="15" ry="8" transform="rotate(-28 48 33)" fill="var(--wing)" opacity=".9"></ellipse>
+        <ellipse class="wing w2" cx="55" cy="31" rx="13" ry="7" transform="rotate(-62 55 31)" fill="var(--wing)" opacity=".65"></ellipse>
+        <ellipse cx="37" cy="65" rx="15" ry="12.5" fill="var(--glow)"></ellipse>
+        <ellipse cx="34.5" cy="61.5" rx="6.5" ry="4.2" fill="#fff" opacity=".5"></ellipse>
+        <path d="M30 56 q7 -3 14 0" stroke="var(--ink)" stroke-width="2.2" fill="none" opacity=".35" stroke-linecap="round"></path>
+        <ellipse cx="54" cy="51" rx="14" ry="12" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></ellipse>
+        <circle cx="68" cy="41" r="12.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path d="M71 30 Q74 19 82 15" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <path d="M65 30 Q63 20 67 13" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+        <circle cx="82" cy="15" r="2.3" fill="var(--glow)"></circle><circle cx="67" cy="13" r="2.3" fill="var(--glow)"></circle>
+        
+  <g class="eye-open"><circle cx="72" cy="40" r="4.8" fill="var(--bone)"></circle><circle class="pupil" cx="73.2" cy="40.4" r="2.3" fill="var(--ink)"></circle><circle cx="74.235" cy="39.08" r="0.736" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M67.2 40 q4.8 3.84 9.6 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="63.5" cy="39" r="3.6" fill="var(--bone)"></circle><circle class="pupil" cx="64.4" cy="39.4" r="1.8" fill="var(--ink)"></circle><circle cx="65.21000000000001" cy="38.28" r="0.5760000000000001" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M59.9 39 q3.6 2.8800000000000003 7.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 62 l-2 7 M56 62 l1 7" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"></path>
+      </g>
+    </svg></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Tracer</h2>
+    <p class="pitch">An ownable blob with one lens-eye; the iris is the status. It peeks over the edge, a dotted trace behind it.</p>
+    <div class="hero clear" data-c="blob" data-size="150">
+    <svg width="150" height="150" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div>
+    <div class="label">Moods</div>
+    <div class="moods" data-c="blob"><div class="mood clear">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg><span>Clear</span></div><div class="mood warn">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg><span>Needs work</span></div><div class="mood poor">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg><span>Poor</span></div><div class="mood sleep">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg><span>Asleep</span></div></div>
+    <div class="label">Over the panel</div>
+    <div class="peeks" data-c="blob">
+      <div class="stage light clear">
+        <div class="critter" style="top:26px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        
+      </div>
+      <div class="stage dark warn">
+        <div class="critter" style="top:26px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        
+      </div></div>
+    <div class="label">Dock sizes</div>
+    <div class="sizes" data-c="blob"><div class="chip light s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div><div class="chip light s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div><div class="chip dark s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div><div class="chip dark s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="bl">
+      <path class="trail" d="M4 76 H30" stroke="var(--glow)" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="4" cy="76" r="3" fill="var(--glow)"></circle>
+      <g class="squish">
+        <path d="M28 70 C26 44 42 24 62 24 C82 24 94 40 94 58 C94 76 82 84 62 84 C44 84 29 82 28 70 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <path d="M40 30 C46 27 52 26 58 26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".12" fill="none"></path>
+        <g class="eye-open">
+          <circle cx="66" cy="50" r="16" fill="var(--bone)"></circle>
+          <circle cx="68" cy="51" r="9.5" fill="var(--glow)"></circle>
+          <circle class="pupil" cx="69.5" cy="52" r="4.6" fill="var(--ink)"></circle>
+          <circle cx="72.6" cy="47.8" r="2" fill="#fff"></circle>
+          <rect class="lid" x="50" y="34" width="32" height="32" rx="16" fill="var(--ink)"></rect>
+        </g>
+        <path class="eye-closed" d="M52 52 q14 10 28 0" stroke="var(--bone)" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        <rect x="42" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+        <rect x="68" y="80" width="9" height="7" rx="3.5" fill="var(--ink)"></rect>
+      </g>
+    </svg></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Hummingbird</h2>
+    <p class="pitch">Fast, precise, hovers. Its throat patch carries the status colour; wings whirr while it measures.</p>
+    <div class="hero clear" data-c="hummingbird" data-size="150">
+    <svg width="150" height="150" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+    <div class="label">Moods</div>
+    <div class="moods" data-c="hummingbird"><div class="mood clear">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Clear</span></div><div class="mood warn">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Needs work</span></div><div class="mood poor">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Poor</span></div><div class="mood sleep">
+    <svg width="56" height="56" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg><span>Asleep</span></div></div>
+    <div class="label">Over the panel</div>
+    <div class="peeks" data-c="hummingbird" data-flyer="">
+      <div class="stage light clear">
+        <div class="critter" style="top:4px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        <div class="spill"></div>
+      </div>
+      <div class="stage dark warn">
+        <div class="critter" style="top:4px">
+    <svg width="96" height="96" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+        <div class="panel"></div>
+        <div class="spill"></div>
+      </div></div>
+    <div class="label">Dock sizes</div>
+    <div class="sizes" data-c="hummingbird"><div class="chip light s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip light s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip dark s64 clear">
+    <svg width="64" height="64" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div><div class="chip dark s32 poor">
+    <svg width="32" height="32" viewBox="0 0 100 100" class="hb">
+      <g class="bob">
+        <path class="wing" d="M55 45 C50 29 42 15 31 6 C42 9 55 22 61 41 Z" fill="var(--wing)" opacity=".95"></path>
+        <path class="wing" d="M51 46 C41 35 30 27 18 23 C31 22 45 30 57 43 Z" fill="var(--wing)" opacity=".7"></path>
+        <path class="tail" d="M35 59 L11 69 L20 60 L9 51 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"></path>
+        <path d="M30 58 C38 48 50 44 62 45 C70 46 73 52 71 57 C67 64 57 67 47 66 C39 65 33 62 30 58 Z" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></path>
+        <circle cx="71" cy="43" r="9.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.2"></circle>
+        <path class="gorget" d="M62 48 C66 56 74 56 80 49 C79 59 70 62 62 57 Z" fill="var(--glow)"></path>
+        <path d="M80 42 L99 39.5" stroke="var(--bone)" stroke-width="2.2" stroke-linecap="round"></path>
+        
+  <g class="eye-open"><circle cx="74" cy="41" r="3.1" fill="var(--bone)"></circle><circle class="pupil" cx="74.7" cy="41.4" r="1.6" fill="var(--ink)"></circle><circle cx="75.42" cy="40.36" r="0.512" fill="#fff"></circle></g>
+  <path class="eye-closed" d="M70.9 41 q3.1 2.4800000000000004 6.2 0" stroke="var(--bone)" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+        <path d="M48 66 l-1 4.5 M54 66 l0 4.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"></path>
+      </g>
+    </svg></div></div>
+  </section>
+</div>
+
+
+
+
+</body></html>

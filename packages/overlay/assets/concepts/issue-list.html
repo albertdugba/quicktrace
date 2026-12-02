@@ -1,0 +1,227 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Quicktrace issue list: three directions</title><style>
+:root { font:14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; background:#f1efe9; color:#1b1a18; }
+body { margin:0; padding:36px 40px 56px; }
+h1 { margin:0 0 4px; font-size:22px; font-weight:600; letter-spacing:-.02em; }
+.lead { margin:0 0 26px; color:#8a857c; max-width:820px; }
+.cols { display:grid; grid-template-columns:repeat(3, 360px); gap:24px; }
+.col h2 { margin:0 0 2px; font-size:15px; font-weight:600; }
+.col .why { margin:0 0 12px; font-size:12.5px; color:#8a857c; min-height:38px; }
+.panel { width:360px; border-radius:12px; overflow:hidden; margin-bottom:16px; font-size:12.5px;
+  background:var(--bg); color:var(--text); border:1px solid var(--edge); box-shadow:0 12px 30px -12px rgb(0 0 0 / .25); }
+.light { --bg:#fff; --bg2:#f8f7f4; --text:#1b1a18; --t2:#5f5a52; --t3:#959087; --edge:#dedad2; --line:#ebe8e2; --hover:rgb(40 30 10 / .035);
+  --accent:#0d8478; --poor:#d93f3f; --warn:#c2770a; --q:#ecebe7; --mid:#b9b4ab; --code:rgb(40 30 10 / .06); --comp:#0b7a6f; }
+.dark { --bg:#1d1c1a; --bg2:#181715; --text:#f1ede6; --t2:#b3ada3; --t3:#858077; --edge:#34322e; --line:#2f2d2a; --hover:rgb(255 248 235 / .05);
+  --accent:#3cc5b8; --poor:#ff6b6b; --warn:#f0a93b; --q:#2f2d2a; --mid:#5c5852; --code:rgb(255 248 235 / .08); --comp:#5fd4c6; }
+.hdr { padding:14px 14px 12px; border-bottom:1px solid var(--line); }
+.hdr .big { font-size:14px; font-weight:600; letter-spacing:-.01em; }
+.hdr .sub { margin-top:2px; font-size:12px; color:var(--t3); }
+.hdr .sub b { color:var(--accent); font-weight:600; }
+code { font:500 11.5px "SF Mono", Menlo, monospace; padding:0 3px; border-radius:4px; background:var(--code); }
+.ki { display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:8px; color:var(--k); background:color-mix(in srgb, var(--k) 12%, transparent); }
+
+/* 1. Fix first */
+.sect { display:flex; justify-content:space-between; padding:10px 14px 4px; font-size:11px; font-weight:600; color:var(--t3); }
+.sect span { font-weight:500; }
+.fx { position:relative; display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:center; margin:2px 6px; padding:8px 8px; border-radius:10px; }
+.fx:hover, .fx.sel { background:var(--hover); }
+.fx.sel { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+.fx .tx, .st .tx { display:flex; flex-direction:column; min-width:0; }
+.fx .t, .st .t { font-weight:550; line-height:1.35; }
+.fx .s, .st .s { margin-top:1px; font-size:11.5px; color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fx .pay { display:flex; flex-direction:column; align-items:flex-end; }
+.fx .pay b { font-weight:650; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.fx .pay i { font-style:normal; font-size:10.5px; color:var(--t3); }
+.fx .merged { margin-top:3px; font-size:9.5px; font-weight:600; padding:1px 6px; border-radius:99px; color:var(--t2); background:var(--bg2); border:1px solid var(--line); }
+.fx.poor .ki { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--poor) 0%, transparent); }
+
+/* 2. Mini stories */
+.st { display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; margin:2px 6px; padding:9px 8px; border-radius:10px; }
+.st:hover { background:var(--hover); }
+.st.sel { background:color-mix(in srgb, var(--accent) 8%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.st .v { font-weight:650; font-variant-numeric:tabular-nums; }
+.st.poor .v { color:var(--poor); } .st.warn .v { color:var(--warn); }
+.st .mini { --bad:var(--poor); } .st.warn .mini { --bad:var(--warn); }
+.m-q { fill:var(--q); } .m-mid { fill:var(--mid); } .m-bad { fill:var(--bad); }
+.m-tick { stroke:rgb(255 255 255 / .45); stroke-width:1; }
+.m-budget { stroke:var(--t2); stroke-width:1.4; stroke-dasharray:2 2; }
+.m-frame { fill:none; stroke:var(--mid); stroke-width:1; }
+.m-arrow { stroke:var(--t3); stroke-width:1.6; stroke-linecap:round; }
+
+/* 3. Timeline */
+.tlwrap { padding:10px 14px 6px; border-bottom:1px solid var(--line); }
+.tl-axis { stroke:var(--line); stroke-width:2; }
+.tl-poor { fill:var(--poor); } .tl-warn { fill:var(--warn); }
+.tl-route { fill:var(--q); }
+.tl-rl { font:500 10px Inter, system-ui; fill:var(--t3); }
+.tl-now { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:3 2; }
+.ev { display:grid; grid-template-columns:30px 24px 1fr auto; gap:8px; align-items:center; margin:2px 6px; padding:6px 8px; border-radius:9px; }
+.ev .ki { width:24px; height:24px; border-radius:7px; }
+.ev .tm { font:500 11px "SF Mono", Menlo, monospace; color:var(--t3); }
+.ev .t { font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ev .v { font-weight:650; font-variant-numeric:tabular-nums; }
+.ev.poor .v { color:var(--poor); } .ev.warn .v { color:var(--warn); }
+.ev.sel { background:color-mix(in srgb, var(--accent) 8%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+</style></head><body>
+<h1>The issue list: three directions</h1>
+<p class="lead">Same real issues from the Vue demo in each. Pick the one you want in the panel (or mix: e.g. fix-first rows with mini stories).</p>
+<div class="cols">
+<section class="col"><h2>1 · Fix first</h2><p class="why">Rows are actions with their payoff. Issues with one root cause merge into one fix. Answers “what do I do?”</p><div class="panel light"><div class="hdr"><div class="big">5 fixes would speed up this app</div><div class="sub">Biggest win: <b>−780ms</b> on every "Arrange tiles" click</div></div><div class="sect">Fix first <span>3</span></div><div class="fx poor sel">
+  <span class="ki" style="--k:#e45ca0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+  <span class="tx"><span class="t">Batch the layout reads in <code>arrange()</code></span><span class="s">Board.vue:13 · makes "Arrange tiles" take 832ms</span></span>
+  <span class="pay"><b>−780ms</b><i>per click</i><span class="merged">fixes 2 issues</span></span>
+</div><div class="fx poor">
+  <span class="ki" style="--k:#12a594"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+  <span class="tx"><span class="t">Resize and compress <code>harbor-hero.png</code></span><span class="s">Dashboard.vue:19 · 3.4MB, shown 15× smaller</span></span>
+  <span class="pay"><b>−3.2MB</b><i>≈16s on 4G</i><span class="merged">fixes 2 issues</span></span>
+</div><div class="fx poor">
+  <span class="ki" style="--k:#e5940f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+  <span class="tx"><span class="t">Take <code>crunch()</code> off the main thread</span><span class="s">Analytics.vue:8 · blocks the page every second</span></span>
+  <span class="pay"><b>−160ms</b><i>every second</i></span>
+</div><div class="sect">Worth a look <span>2</span></div><div class="fx warn">
+  <span class="ki" style="--k:#f2555a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+  <span class="tx"><span class="t">Cheapen the search in <code>&lt;Orders&gt;</code></span><span class="s">Orders.vue:17 · each keystroke takes 312ms</span></span>
+  <span class="pay"><b>−280ms</b><i>per key</i></span>
+</div><div class="fx warn">
+  <span class="ki" style="--k:#8e7cf0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5" stroke-dasharray="3 2"/></svg></span>
+  <span class="tx"><span class="t">Reserve space for the banner</span><span class="s">Dashboard.vue:12 · content jumps 216px</span></span>
+  <span class="pay"><b>CLS −0.09</b></span>
+</div></div><div class="panel dark"><div class="hdr"><div class="big">5 fixes would speed up this app</div><div class="sub">Biggest win: <b>−780ms</b> on every "Arrange tiles" click</div></div><div class="sect">Fix first <span>3</span></div><div class="fx poor sel">
+  <span class="ki" style="--k:#e45ca0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+  <span class="tx"><span class="t">Batch the layout reads in <code>arrange()</code></span><span class="s">Board.vue:13 · makes "Arrange tiles" take 832ms</span></span>
+  <span class="pay"><b>−780ms</b><i>per click</i><span class="merged">fixes 2 issues</span></span>
+</div><div class="fx poor">
+  <span class="ki" style="--k:#12a594"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+  <span class="tx"><span class="t">Resize and compress <code>harbor-hero.png</code></span><span class="s">Dashboard.vue:19 · 3.4MB, shown 15× smaller</span></span>
+  <span class="pay"><b>−3.2MB</b><i>≈16s on 4G</i><span class="merged">fixes 2 issues</span></span>
+</div><div class="fx poor">
+  <span class="ki" style="--k:#e5940f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+  <span class="tx"><span class="t">Take <code>crunch()</code> off the main thread</span><span class="s">Analytics.vue:8 · blocks the page every second</span></span>
+  <span class="pay"><b>−160ms</b><i>every second</i></span>
+</div><div class="sect">Worth a look <span>2</span></div><div class="fx warn">
+  <span class="ki" style="--k:#f2555a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+  <span class="tx"><span class="t">Cheapen the search in <code>&lt;Orders&gt;</code></span><span class="s">Orders.vue:17 · each keystroke takes 312ms</span></span>
+  <span class="pay"><b>−280ms</b><i>per key</i></span>
+</div><div class="fx warn">
+  <span class="ki" style="--k:#8e7cf0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5" stroke-dasharray="3 2"/></svg></span>
+  <span class="tx"><span class="t">Reserve space for the banner</span><span class="s">Dashboard.vue:12 · content jumps 216px</span></span>
+  <span class="pay"><b>CLS −0.09</b></span>
+</div></div></section>
+<section class="col"><h2>2 · Mini stories</h2><p class="why">Plain-language headlines, each with a tiny to-scale picture of what happened. Answers “what’s wrong?” at a glance.</p><div class="panel light"><div class="hdr"><div class="big">7 things are slowing this app</div><div class="sub">Worst first. Each picture is drawn to scale.</div></div><div class="st poor sel">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="9" width="3" height="10" rx="1" class="m-mid"/><rect x="6" y="9" width="40" height="10" rx="1.5" class="m-bad"/><rect x="47" y="9" width="8" height="10" rx="1.5" class="m-q"/><path d="M18 5v18" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">Clicking “Arrange tiles” freezes the page</span><span class="s">arrange() · Board.vue:13</span></span>
+  <span class="v">832ms</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="7.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="14" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="19.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="26" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="31.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="38" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="43.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="50" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="55.5" y="8" width="5" height="12" rx="1" class="m-bad"/></svg></span>
+  <span class="tx"><span class="t">Layout recalculated 900 times in a loop</span><span class="s">arrange() · Board.vue:13</span></span>
+  <span class="v">787ms</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="11" width="60" height="6" rx="3" class="m-q"/><rect x="2" y="11" width="9" height="6" rx="3" class="m-mid"/><rect x="12" y="11" width="50" height="6" rx="3" class="m-bad"/><path d="M11 7v14" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">The hero image weighs 3.4MB</span><span class="s">harbor-hero.png · Dashboard.vue:19</span></span>
+  <span class="v">3.4MB</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="6" y="2" width="48" height="24" rx="2" class="m-q"/><rect x="6" y="2" width="12" height="6" rx="1" class="m-bad"/></svg></span>
+  <span class="tx"><span class="t">…and it’s 15× bigger than shown</span><span class="s">harbor-hero.png · Dashboard.vue:19</span></span>
+  <span class="v">15×</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="1" y="6" width="5.5" height="16" rx="1.2" class="m-q"/><rect x="8" y="6" width="5.5" height="16" rx="1.2" class="m-q"/><rect x="15" y="6" width="34" height="16" rx="1.5" class="m-bad"/><path d="M21 6v16M27 6v16M33 6v16M39 6v16M45 6v16" class="m-tick"/><rect x=51 y=6 width=5.5 height=16 rx=1.2 class=m-q /><rect x=58 y=6 width=5.5 height=16 rx=1.2 class=m-q /></svg></span>
+  <span class="tx"><span class="t">crunch() blocks the page every second</span><span class="s">Analytics.vue:8</span></span>
+  <span class="v">159ms</span>
+</div><div class="st warn">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="9" width="3" height="10" rx="1" class="m-mid"/><rect x="6" y="9" width="40" height="10" rx="1.5" class="m-bad"/><rect x="47" y="9" width="8" height="10" rx="1.5" class="m-q"/><path d="M18 5v18" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">Typing in search lags</span><span class="s">&lt;Orders&gt; · Orders.vue:17</span></span>
+  <span class="v">312ms</span>
+</div><div class="st warn">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="3" width="26" height="22" rx="2" class="m-frame"/><rect x="5" y="7" width="20" height="5" rx="1" class="m-mid"/><path d="M31 14h4" class="m-arrow"/><rect x="38" y="3" width="24" height="22" rx="2" class="m-frame"/><rect x="41" y="6" width="18" height="6" rx="1" class="m-bad"/><rect x="41" y="14" width="18" height="5" rx="1" class="m-mid"/></svg></span>
+  <span class="tx"><span class="t">A late banner pushes content down</span><span class="s">&lt;Dashboard&gt; · Dashboard.vue:12</span></span>
+  <span class="v">0.086</span>
+</div></div><div class="panel dark"><div class="hdr"><div class="big">7 things are slowing this app</div><div class="sub">Worst first. Each picture is drawn to scale.</div></div><div class="st poor sel">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="9" width="3" height="10" rx="1" class="m-mid"/><rect x="6" y="9" width="40" height="10" rx="1.5" class="m-bad"/><rect x="47" y="9" width="8" height="10" rx="1.5" class="m-q"/><path d="M18 5v18" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">Clicking “Arrange tiles” freezes the page</span><span class="s">arrange() · Board.vue:13</span></span>
+  <span class="v">832ms</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="7.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="14" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="19.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="26" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="31.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="38" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="43.5" y="8" width="5" height="12" rx="1" class="m-bad"/><rect x="50" y="8" width="5" height="12" rx="1" class="m-q"/><rect x="55.5" y="8" width="5" height="12" rx="1" class="m-bad"/></svg></span>
+  <span class="tx"><span class="t">Layout recalculated 900 times in a loop</span><span class="s">arrange() · Board.vue:13</span></span>
+  <span class="v">787ms</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="11" width="60" height="6" rx="3" class="m-q"/><rect x="2" y="11" width="9" height="6" rx="3" class="m-mid"/><rect x="12" y="11" width="50" height="6" rx="3" class="m-bad"/><path d="M11 7v14" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">The hero image weighs 3.4MB</span><span class="s">harbor-hero.png · Dashboard.vue:19</span></span>
+  <span class="v">3.4MB</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="6" y="2" width="48" height="24" rx="2" class="m-q"/><rect x="6" y="2" width="12" height="6" rx="1" class="m-bad"/></svg></span>
+  <span class="tx"><span class="t">…and it’s 15× bigger than shown</span><span class="s">harbor-hero.png · Dashboard.vue:19</span></span>
+  <span class="v">15×</span>
+</div><div class="st poor">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="1" y="6" width="5.5" height="16" rx="1.2" class="m-q"/><rect x="8" y="6" width="5.5" height="16" rx="1.2" class="m-q"/><rect x="15" y="6" width="34" height="16" rx="1.5" class="m-bad"/><path d="M21 6v16M27 6v16M33 6v16M39 6v16M45 6v16" class="m-tick"/><rect x=51 y=6 width=5.5 height=16 rx=1.2 class=m-q /><rect x=58 y=6 width=5.5 height=16 rx=1.2 class=m-q /></svg></span>
+  <span class="tx"><span class="t">crunch() blocks the page every second</span><span class="s">Analytics.vue:8</span></span>
+  <span class="v">159ms</span>
+</div><div class="st warn">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="9" width="3" height="10" rx="1" class="m-mid"/><rect x="6" y="9" width="40" height="10" rx="1.5" class="m-bad"/><rect x="47" y="9" width="8" height="10" rx="1.5" class="m-q"/><path d="M18 5v18" class="m-budget"/></svg></span>
+  <span class="tx"><span class="t">Typing in search lags</span><span class="s">&lt;Orders&gt; · Orders.vue:17</span></span>
+  <span class="v">312ms</span>
+</div><div class="st warn">
+  <span class="mini"><svg width="64" height="28" viewBox="0 0 64 28"><rect x="2" y="3" width="26" height="22" rx="2" class="m-frame"/><rect x="5" y="7" width="20" height="5" rx="1" class="m-mid"/><path d="M31 14h4" class="m-arrow"/><rect x="38" y="3" width="24" height="22" rx="2" class="m-frame"/><rect x="41" y="6" width="18" height="6" rx="1" class="m-bad"/><rect x="41" y="14" width="18" height="5" rx="1" class="m-mid"/></svg></span>
+  <span class="tx"><span class="t">A late banner pushes content down</span><span class="s">&lt;Dashboard&gt; · Dashboard.vue:12</span></span>
+  <span class="v">0.086</span>
+</div></div></section>
+<section class="col"><h2>3 · Session timeline</h2><p class="why">When each problem happened during your visit, across pages, like a flight recorder. Answers “when, and doing what?”</p><div class="panel light"><div class="hdr"><div class="big">Your visit, as Quicktrace saw it</div><div class="sub">20 seconds · 4 pages · 6 problems</div></div><div class="tlwrap"><svg class="tl" width="320" height="56" viewBox="0 0 320 56"><path d="M8 16 H312" class="tl-axis"/><circle cx="8.0" cy="16" r="6" class="tl-poor"/><circle cx="21.68" cy="16" r="5" class="tl-warn"/><circle cx="29.279999999999998" cy="16" r="6" class="tl-poor"/><circle cx="102.24" cy="16" r="5" class="tl-warn"/><circle cx="187.36" cy="16" r="6" class="tl-poor"/><rect x="266.4" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="281.6" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="296.8" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="8.0" y="30" width="66.4" height="4" rx="2" class="tl-route"/><text x="8.0" y="48" class="tl-rl">/</text><rect x="76.4" y="30" width="74.0" height="4" rx="2" class="tl-route"/><text x="76.4" y="48" class="tl-rl">/orders</text><rect x="152.4" y="30" width="81.6" height="4" rx="2" class="tl-route"/><text x="152.4" y="48" class="tl-rl">/board</text><rect x="236.0" y="30" width="74.0" height="4" rx="2" class="tl-route"/><text x="236.0" y="48" class="tl-rl">/analytics</text><path d="M187.36 4 v24" class="tl-now"/></svg></div><div class="ev poor">
+  <span class="tm">0:00</span>
+  <span class="ki" style="--k:#3e93f0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg></span>
+  <span class="t">Page loaded; hero painted late</span>
+  <span class="v">3.1s</span>
+</div><div class="ev warn">
+  <span class="tm">0:00</span>
+  <span class="ki" style="--k:#8e7cf0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5" stroke-dasharray="3 2"/></svg></span>
+  <span class="t">Banner pushed content down</span>
+  <span class="v">0.086</span>
+</div><div class="ev poor">
+  <span class="tm">0:01</span>
+  <span class="ki" style="--k:#12a594"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+  <span class="t">harbor-hero.png arrived, 3.4MB</span>
+  <span class="v">3.4MB</span>
+</div><div class="ev warn">
+  <span class="tm">0:06</span>
+  <span class="ki" style="--k:#f2555a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+  <span class="t">Typed in search: lag</span>
+  <span class="v">312ms</span>
+</div><div class="ev poor sel">
+  <span class="tm">0:11</span>
+  <span class="ki" style="--k:#f2555a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1"/><path d="M9.04 9.38a.5.5 0 0 1 .64-.64l10.8 4.33a.5.5 0 0 1-.04.94l-4.1 1.27a1 1 0 0 0-.65.65l-1.27 4.1a.5.5 0 0 1-.94.04z"/></svg></span>
+  <span class="t">Clicked “Arrange tiles”: froze</span>
+  <span class="v">832ms</span>
+</div><div class="ev poor">
+  <span class="tm">0:17</span>
+  <span class="ki" style="--k:#e5940f"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+  <span class="t">crunch() blocking, every second</span>
+  <span class="v">159ms</span>
+</div></div><div class="panel dark"><div class="hdr"><div class="big">Your visit, as Quicktrace saw it</div><div class="sub">20 seconds · 4 pages · 6 problems</div></div><div class="tlwrap"><svg class="tl" width="320" height="56" viewBox="0 0 320 56"><path d="M8 16 H312" class="tl-axis"/><circle cx="8.0" cy="16" r="6" class="tl-poor"/><circle cx="21.68" cy="16" r="5" class="tl-warn"/><circle cx="29.279999999999998" cy="16" r="6" class="tl-poor"/><circle cx="102.24" cy="16" r="5" class="tl-warn"/><circle cx="187.36" cy="16" r="6" class="tl-poor"/><rect x="266.4" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="281.6" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="296.8" y="10" width="4" height="12" rx="1.5" class="tl-poor"/><rect x="8.0" y="30" width="66.4" height="4" rx="2" class="tl-route"/><text x="8.0" y="48" class="tl-rl">/</text><rect x="76.4" y="30" width="74.0" height="4" rx="2" class="tl-route"/><text x="76.4" y="48" class="tl-rl">/orders</text><rect x="152.4" y="30" width="81.6" height="4" rx="2" class="tl-route"/><text x="152.4" y="48" class="tl-rl">/board</text><rect x="236.0" y="30" width="74.0" height="4" rx="2" class="tl-route"/><text x="236.0" y="48" class="tl-rl">/analytics</text><path d="M187.36 4 v24" class="tl-now"/></svg></div><div class="ev poor">
+  <span class="tm">0:00</span>
+  <span class="ki" style="--k:#3e93f0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg></span>
+  <span class="t">Page loaded; hero painted late</span>
+  <span class="v">3.1s</span>
+</div><div class="ev warn">
+  <span class="tm">0:00</span>
+  <span class="ki" style="--k:#8e7cf0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5" stroke-dasharray="3 2"/></svg></span>
+  <span class="t">Banner pushed content down</span>
+  <span class="v">0.086</span>
+</div><div class="ev poor">
+  <span class="tm">0:01</span>
+  <span class="ki" style="--k:#12a594"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+  <span class="t">harbor-hero.png arrived, 3.4MB</span>
+  <span class="v">3.4MB</span>
+</div><div class="ev warn">
+  <span class="tm">0:06</span>
+  <span class="ki" style="--k:#f2555a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>
+  <span class="t">Typed in search: lag</span>
+  <span class="v">312ms</span>
+</div><div class="ev poor sel">
+  <span class="tm">0:11</span>
+  <span class="ki" style="--k:#f2555a"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1"/><path d="M9.04 9.38a.5.5 0 0 1 .64-.64l10.8 4.33a.5.5 0 0 1-.04.94l-4.1 1.27a1 1 0 0 0-.65.65l-1.27 4.1a.5.5 0 0 1-.94.04z"/></svg></span>
+  <span class="t">Clicked “Arrange tiles”: froze</span>
+  <span class="v">832ms</span>
+</div><div class="ev poor">
+  <span class="tm">0:17</span>
+  <span class="ki" style="--k:#e5940f"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+  <span class="t">crunch() blocking, every second</span>
+  <span class="v">159ms</span>
+</div></div></section>
+</div></body></html>
