@@ -1,0 +1,5 @@
+{
+  "name": "@quicktrace/tsconfig",
+  "private": true,
+  "files": ["base.json"]
+}
