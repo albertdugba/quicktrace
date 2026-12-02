@@ -1,0 +1,33 @@
+{
+  "name": "@quicktrace/overlay",
+  "version": "0.0.0",
+  "description": "The Quicktrace mascot, issue panel and on-page highlights.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@quicktrace/core": "workspace:*",
+    "@quicktrace/protocol": "workspace:*",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@quicktrace/tsconfig": "workspace:*",
+    "tsdown": "^0.23.7",
+    "typescript": "^6.0.3"
+  }
+}
