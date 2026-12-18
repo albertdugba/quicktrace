@@ -6,7 +6,9 @@
   "type": "module",
   "sideEffects": [
     "./dist/auto.js",
-    "./src/auto.ts"
+    "./src/auto.ts",
+    "./dist/panel.js",
+    "./src/panel.ts"
   ],
   "exports": {
     ".": {
@@ -18,6 +20,11 @@
       "source": "./src/auto.ts",
       "types": "./dist/auto.d.ts",
       "default": "./dist/auto.js"
+    },
+    "./panel": {
+      "source": "./src/panel.ts",
+      "types": "./dist/panel.d.ts",
+      "default": "./dist/panel.js"
     }
   },
   "files": [

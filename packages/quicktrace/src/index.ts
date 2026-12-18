@@ -15,7 +15,7 @@ export interface InitOptions extends StartOptions, OverlayOptions {
 export function init(options: InitOptions = {}): Quicktrace {
   const qt = start(options)
   if (options.overlay !== false && !disabledByURL()) {
-    const mountOverlay = () => import('@quicktrace/overlay').then((m) => m.mount(qt, options))
+    const mountOverlay = () => import('@quicktrace/overlay').then((overlay) => overlay.mount(qt, options))
     if ('requestIdleCallback' in window) requestIdleCallback(mountOverlay, { timeout: 3000 })
     else setTimeout(mountOverlay, 1000)
   }
@@ -41,6 +41,7 @@ export function setTheme(theme: Theme): void {
   ;(window as { __QUICKTRACE_THEME__?: Theme }).__QUICKTRACE_THEME__ = theme
   const host = document.querySelector('quicktrace-root')
   if (!host) return
+
   if (theme === 'system') host.removeAttribute('data-theme')
   else host.setAttribute('data-theme', theme)
 }
