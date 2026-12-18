@@ -36,7 +36,8 @@ export const visitShell = /* css */ `
 .qt-vcard .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-2); }
 .qt-vcard b { flex: none; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
 .qt-vcard.poor b { color: var(--poor); }
-.qt-vcard .pending { flex: none; font-size: 12px; color: var(--text-3); }
+/* The pending text gives way before the vital's name does. */
+.qt-vcard .pending { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-3); }
 .qt-vcard .metric { flex: none; font: 10.5px var(--mono); color: var(--text-3); }
 /* Better or worse than your last visit: colour only on the arrow's direction, the number stays readable. */
 .qt-vcard .change { flex: none; font-size: 11px; font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default; }

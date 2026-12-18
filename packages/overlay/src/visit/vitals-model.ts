@@ -41,6 +41,9 @@ function measured(value: number, needsImprovement: number, poor: number): Pick<F
   }
 }
 
+// Short, so the card's name keeps its room in a narrow panel; the tip explains the metric in full.
+const lcpPending = (isSettled: boolean) => (isSettled ? 'Not reported' : 'Waiting…')
+
 /** Responsiveness, visual stability and loading for a route (or all routes), rated against web.dev's budgets. */
 export function friendlyVitals(
   route: string,
@@ -52,6 +55,9 @@ export function friendlyVitals(
   const inp = Math.max(0, ...list.map((stats) => stats.inp))
   const cls = Math.max(0, ...list.map((stats) => stats.cls))
   const lcp = list.find((stats) => stats.lcp !== undefined)?.lcp ?? (route === 'all' ? vitals.lcp?.value : undefined)
+  // The browser stops looking for the largest paint at the first input, so after one it will never arrive.
+  // It may never report one at all, for instance when the page loaded in a background tab.
+  const isLcpSettled = list.some((stats) => stats.interactions > 0)
 
   return [
     {
@@ -68,7 +74,7 @@ export function friendlyVitals(
       name: 'Visual stability',
       metric: 'CLS',
       meaning: 'How much the page jumps around',
-      text: capabilities.browser.layoutShift ? cls.toFixed(2) : 'Not measured in this browser',
+      text: capabilities.browser.layoutShift ? cls.toFixed(2) : 'Not measured',
       value: capabilities.browser.layoutShift ? cls : undefined,
       ...(capabilities.browser.layoutShift ? measured(cls, 0.1, 0.25) : {}),
     },
@@ -77,7 +83,7 @@ export function friendlyVitals(
       name: 'Loading',
       metric: 'LCP',
       meaning: 'How soon the main content shows up',
-      text: lcp ? formatDuration(lcp) : 'Waiting for the main content',
+      text: lcp ? formatDuration(lcp) : lcpPending(isLcpSettled),
       value: lcp,
       ...(lcp ? measured(lcp, 2500, 4000) : {}),
     },
