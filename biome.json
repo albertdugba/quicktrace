@@ -13,6 +13,7 @@
       "!**/.angular",
       "!**/.turbo",
       "!apps/bench/results",
+      "!apps/bench/test-results",
       "!apps/bench/RESULTS.md",
       "!packages/overlay/src/logo-images.ts",
       "!packages/overlay/assets/concepts",
@@ -41,6 +42,7 @@
       "preset": "recommended",
       "style": {
         "noNonNullAssertion": "off",
+        "noNestedTernary": "error",
         "useConst": "error",
         "useTemplate": "error"
       },

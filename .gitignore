@@ -5,3 +5,4 @@ dist
 .DS_Store
 .quicktrace
 *.embedded.webp
+apps/bench/test-results
