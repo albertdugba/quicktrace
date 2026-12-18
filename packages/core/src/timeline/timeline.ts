@@ -1,5 +1,5 @@
 import { gesture } from '../collectors/frames/events'
-import { componentOf, elementRef, isOwnNode } from '../dom'
+import { isOwnNode } from '../dom'
 import { supports } from '../loaf'
 import { recent } from '../recent'
 import { addLoad, type LoadSpan, type ResourceLike, toLoadSpan } from './loads'
@@ -11,7 +11,7 @@ export interface TimelineInteraction {
   start: number
   duration: number
   gesture: string
-  /** `button "Save settings"`, or `element` when the node is gone. */
+  /** `button "Save settings"`, as the target read when it was used. */
   label: string
   selector?: string
   component?: string
@@ -110,14 +110,8 @@ export function createTimeline(): Timeline {
 }
 
 function toInteraction(interaction: (typeof recent.interactions)[number]): TimelineInteraction {
-  const target = interaction.target.deref()
-  const base = { start: interaction.start, duration: interaction.duration, gesture: gesture(interaction.name) }
-
-  if (!target?.isConnected) return { ...base, label: 'element' }
-
-  const ref = elementRef(target)
-
-  return { ...base, label: ref.label, selector: ref.selector, component: componentOf(target) }
+  const { start, duration, label, selector, component } = interaction
+  return { start, duration, gesture: gesture(interaction.name), label, selector, component }
 }
 
 function observe(type: string, onEntries: (entries: PerformanceEntryList) => void): PerformanceObserver | undefined {

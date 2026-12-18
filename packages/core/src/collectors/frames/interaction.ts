@@ -73,12 +73,21 @@ export async function reportInteraction({
   const target = targetOf(entry)
   if (!target || isOwnNode(target)) return []
 
-  recent.addInteraction({ start, duration, name: entry.name, target: new WeakRef(target) })
+  const targetRef = elementRef(target)
+  recent.addInteraction({
+    start,
+    duration,
+    name: entry.name,
+    target: new WeakRef(target),
+    label: targetRef.label,
+    selector: targetRef.selector,
+    component: targetRef.component,
+  })
 
   // The frame(s) in which this event was processed, not later queued work.
   const handlerFrames = frames.filter((frame) => overlaps(frame, entry.processingStart, entry.processingEnd + 1))
   const timing = { entry, start, end }
-  const ref = await withElementSnippet(elementRef(target))
+  const ref = await withElementSnippet(targetRef)
   const evidence = await gatherEvidence(context, timing, handlerFrames, frames, trace)
   const action = gesture(entry.name)
 

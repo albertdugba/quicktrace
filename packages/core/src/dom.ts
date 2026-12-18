@@ -105,7 +105,9 @@ const TEXT_TAGS = new Set([
 export function labelFor(element: Element): string {
   const tag = element.tagName.toLowerCase()
   const component = componentOf(element)
+  const fieldName = FIELD_TAGS.has(tag) ? fieldNameOf(element) : undefined
 
+  if (fieldName) return `${tag} "${fieldName.slice(0, 40)}"`
   if (!TEXT_TAGS.has(tag) && tag !== 'img') {
     // Containers: their text is everything inside, which makes a useless label.
     const cls = [...element.classList].filter((className) => !className.startsWith('qt-'))[0]
@@ -121,6 +123,15 @@ export function labelFor(element: Element): string {
   }
 
   return text ? `${tag} "${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"` : tag
+}
+
+const FIELD_TAGS = new Set(['input', 'textarea', 'select'])
+
+// Fields have no text of their own; these are what a person would call them.
+function fieldNameOf(element: Element): string | undefined {
+  const name =
+    element.getAttribute('aria-label') ?? element.getAttribute('placeholder') ?? element.getAttribute('name') ?? ''
+  return name.trim() || undefined
 }
 
 function elementName(tag: string, id: string, className: string | undefined): string {

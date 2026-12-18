@@ -9,6 +9,10 @@ export interface RecentInteraction {
   duration: number
   name: string
   target: WeakRef<Element>
+  /** How the target read when it was used: React often replaces the node before anyone asks. */
+  label: string
+  selector: string
+  component?: string
 }
 
 export interface RecentShift {
