@@ -24,6 +24,9 @@ export const panelShell = /* css */ `
 @keyframes qt-panel-in { from { opacity: 0; transform: translateY(var(--dy, 6px)) scale(0.97); } }
 @keyframes qt-panel-out { to { opacity: 0; transform: translateY(var(--dy, 6px)) scale(0.98); } }
 
+/* The panel in its own frame: the page keeps the box, shadow and animation; the frame fills it. */
+.qt-panel-iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+
 .qt-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; }
 
 /* Resize handles: they straddle the free edges, so they never cover the header's buttons. */
@@ -78,6 +81,8 @@ export const panelShell = /* css */ `
 .qt-menu .counts > span { display: inline-flex; align-items: center; gap: 4px; }
 .qt-menu hr { border: 0; height: 1px; background: var(--border); margin: 4px -4px; }
 .qt-menu-label { padding: 6px 8px 4px 28px; font-size: 11px; color: var(--text-3); }
+.qt-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 6px; }
+.qt-menu-row .qt-seg { margin-top: 2px; }
 .qt-menu-keys { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px 4px 28px; font-size: 11.5px; color: var(--text-3); }
 .qt-menu-keys span { display: inline-flex; align-items: center; gap: 6px; }
 

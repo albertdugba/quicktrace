@@ -1,4 +1,4 @@
-/** The Tracer: a flat SVG blob with one lens-eye; its iris and trace are the status light. */
+/** The Tracer: a flat SVG sheriff's head; the star on its hat and its trace are the status light. */
 export const mascot = /* css */ `
 .qt-mascot-art { position: relative; display: block; flex: none; }
 .qt-mascot-art svg { display: block; overflow: visible; }
@@ -7,16 +7,17 @@ export const mascot = /* css */ `
 .qt-tracer.light-poor { --tr-status: var(--poor); }
 .qt-tracer.mood-sleeping { --tr-status: var(--text-3); }
 
-.qt-tr-shell, .qt-tr-foot { fill: var(--tr-ink); }
-.qt-tr-shell { stroke: var(--tr-rim); stroke-width: 1.2; }
-.qt-tr-shine { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: 0.12; }
+.qt-tr-shell { fill: var(--tr-ink); stroke: var(--tr-rim); stroke-width: 1.2; }
+.qt-tr-stache { fill: var(--tr-bone); opacity: 0.9; }
+.qt-tr-crown, .qt-tr-brim { fill: var(--tr-brass); stroke: var(--tr-ink-solid); stroke-width: 1.4; stroke-linejoin: round; }
+.qt-tr-band { fill: var(--tr-ink); }
+.qt-tr-badge { fill: var(--tr-status); stroke: var(--tr-ink-solid); stroke-width: 1.2; stroke-linejoin: round; transition: fill 300ms ease; }
 .qt-tr-sclera { fill: var(--tr-bone); }
-.qt-tr-iris { fill: var(--tr-status); transition: fill 300ms ease; }
 .qt-tr-pupil { fill: var(--tr-ink-solid); }
 .qt-tr-glint { fill: #fff; }
 .qt-tr-lid { fill: var(--tr-ink); transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0%; }
-.qt-tr-closed, .qt-tr-happy { fill: none; stroke: var(--tr-bone); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.qt-tr-happy { stroke-width: 3.4; }
+.qt-tr-closed, .qt-tr-happy { fill: none; stroke: var(--tr-bone); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.qt-tr-happy { stroke-width: 2.8; }
 .qt-tr-trail circle { fill: var(--tr-status); transition: fill 300ms ease; }
 .qt-tr-dash { fill: none; stroke: var(--tr-status); stroke-width: 3; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0.85; transition: stroke 300ms ease; }
 
@@ -31,9 +32,13 @@ export const mascot = /* css */ `
 .mood-alert .qt-body { animation: qt-hop 700ms var(--ease) 1, qt-breathe 4.2s ease-in-out 700ms infinite; }
 .mood-severe .qt-body { animation: qt-shudder 600ms ease-in-out 1, qt-breathe 3s ease-in-out 600ms infinite; }
 .mood-severe .qt-tr-look { animation: qt-dart 0.9s ease-in-out infinite; }
-/* Inspecting: the lens zooms in. */
+/* Inspecting: the eyes narrow on a suspect and the hat tips down. */
 .qt-tr-eye { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease-spring); }
-.mood-inspecting .qt-tr-eye { transform: scale(1.12); }
+.mood-inspecting .qt-tr-eye { transform: scaleY(0.6); }
+.qt-tr-hat { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 300ms var(--ease-spring); }
+.mood-inspecting .qt-tr-hat { transform: translateY(4%) rotate(-4deg); }
+/* Celebrating: the hat lifts in a tip. */
+.mood-celebrating .qt-tr-hat { animation: qt-tip 900ms var(--ease-spring) 2; }
 .mood-inspecting .qt-tr-look { animation: none; }
 /* Celebrating: a happy eye and a bounce. Sleeping: eye closed, slow breathing. */
 .mood-celebrating .qt-tr-eye, .mood-sleeping .qt-tr-eye { opacity: 0; }
@@ -42,6 +47,7 @@ export const mascot = /* css */ `
 .mood-sleeping .qt-tr-closed { opacity: 1; }
 .mood-sleeping .qt-body { animation: qt-doze 4.8s ease-in-out infinite; }
 .mood-sleeping .qt-tr-dash { opacity: 0.4; }
+.mood-sleeping .qt-tr-hat { transform: translateY(9%) rotate(-5deg); }
 
 /* Effects, flat and in the palette. */
 .qt-fx { opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
@@ -72,5 +78,6 @@ export const mascot = /* css */ `
 @keyframes qt-twinkle { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 40% { opacity: 1; transform: scale(1.15) rotate(25deg); } 100% { opacity: 0; transform: scale(0.6) rotate(60deg); } }
 @keyframes qt-cheer { 30% { transform: translateY(-14%) scale(1.04, 0.98); } 60% { transform: translateY(0) scale(1.04, 0.96); } }
 @keyframes qt-zzz { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(40%, -120%) scale(1.1); } }
+@keyframes qt-tip { 35% { transform: translateY(-18%) rotate(-8deg); } 70% { transform: none; } }
 @keyframes qt-doze { 0%, 100% { transform: translateY(0.5px) scale(1, 1); } 50% { transform: translateY(1.5px) scale(1.02, 0.97); } }
 `

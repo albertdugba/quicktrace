@@ -4,15 +4,18 @@ import type { Fix } from '@quicktrace/core'
 import { shortFile } from '../actions'
 import { Mini } from '../mini'
 import { InlineText } from './inline-text'
-import { fileName } from './tree-model'
+import { fileName } from './issue-names'
 import type { PanelProps } from './types'
 
+type FixListProps = PanelProps & { fixes: Fix[]; onKey: (event: KeyboardEvent) => void }
+
 /** The default list: what to do, most worth doing first, each with a tiny picture of the problem. */
-export function FixList(props: PanelProps & { fixes: Fix[]; onKey: (e: KeyboardEvent) => void }) {
+export function FixList(props: FixListProps) {
   const { fixes } = props
-  const first = fixes.filter((f) => f.severity === 'poor')
-  const later = fixes.filter((f) => f.severity !== 'poor')
+  const first = fixes.filter((fix) => fix.severity === 'poor')
+  const later = fixes.filter((fix) => fix.severity !== 'poor')
   const top = fixes[0]
+
   return (
     <div
       class="qt-tree qt-fixes"
@@ -39,7 +42,9 @@ export function FixList(props: PanelProps & { fixes: Fix[]; onKey: (e: KeyboardE
   )
 }
 
-function FixSection(props: PanelProps & { title: string; fixes: Fix[] }) {
+type FixSectionProps = PanelProps & { title: string; fixes: Fix[] }
+
+function FixSection(props: FixSectionProps) {
   return (
     <>
       <div class="qt-fixsect">
@@ -53,19 +58,16 @@ function FixSection(props: PanelProps & { title: string; fixes: Fix[] }) {
   )
 }
 
-function FixRow({ fix, selected, onSelect, onHover, scope }: PanelProps & { fix: Fix }) {
-  const on = !!selected && fix.issues.some((i) => i.id === selected.id)
-  const where = fix.where
-    ? `${shortFile(fix.where.file)}:${fix.where.line}`
-    : fix.primary.resourceURL
-      ? fileName(fix.primary.resourceURL)
-      : undefined
+/** One fix: what to do, where, why, and what it buys. */
+export function FixRow({ fix, selected, onSelect, onHover, scope }: PanelProps & { fix: Fix }) {
+  const isSelected = !!selected && fix.issues.some((issue) => issue.id === selected.id)
+  const where = fixLocation(fix)
   return (
     <button
       type="button"
-      class={`qt-fix ${fix.severity}${on ? ' selected' : ''}`}
+      class={`qt-fix ${fix.severity}${isSelected ? ' selected' : ''}`}
       role="option"
-      aria-selected={on}
+      aria-selected={isSelected}
       onClick={() => onSelect(fix.primary)}
       onMouseEnter={() => onHover(fix.primary)}
       title={fix.primary.title}
@@ -92,4 +94,10 @@ function FixRow({ fix, selected, onSelect, onHover, scope }: PanelProps & { fix:
       </span>
     </button>
   )
+}
+
+function fixLocation(fix: Fix): string | undefined {
+  if (fix.where) return `${shortFile(fix.where.file)}:${fix.where.line}`
+  if (fix.primary.resourceURL) return fileName(fix.primary.resourceURL)
+  return undefined
 }

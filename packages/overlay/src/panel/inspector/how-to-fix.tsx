@@ -4,10 +4,16 @@ import { DocRow } from '../../docs'
 import { InlineText } from '../inline-text'
 import { Section } from '../parts'
 
-export function HowToFix({ issue }: { issue: Issue }) {
+interface HowToFixProps {
+  issue: Issue
+  title?: string
+  badge?: string
+}
+
+export function HowToFix({ issue, title = 'How to fix', badge }: HowToFixProps) {
   const explanation = EXPLAIN[issue.kind]
   return (
-    <Section title="How to fix">
+    <Section title={title} badge={badge}>
       <div class="qt-advice">
         <p>{explanation.why}</p>
         <ul>

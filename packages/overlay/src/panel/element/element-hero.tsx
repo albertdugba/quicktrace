@@ -4,12 +4,12 @@ import { SourceLink } from '../parts'
 import { Breadcrumb } from './breadcrumb'
 
 interface Props {
-  el: Element
+  element: Element
   report: ElementReport
-  onPick: (el: Element) => void
+  onPick: (element: Element) => void
 }
 
-export function ElementHero({ el, report, onPick }: Props) {
+export function ElementHero({ element, report, onPick }: Props) {
   const name = report.component ? `<${report.component}>` : report.label
   const elapsedSeconds = Math.max(0, Math.round((performance.now() - report.since) / 1000))
 
@@ -21,9 +21,9 @@ export function ElementHero({ el, report, onPick }: Props) {
         <span>
           {report.width}×{report.height}
         </span>
-        {report.source && <SourceLink loc={report.source} />}
+        {report.source && <SourceLink location={report.source} />}
       </div>
-      <Breadcrumb el={el} onPick={onPick} />
+      <Breadcrumb element={element} onPick={onPick} />
       <div class={`qt-live${report.connected ? '' : ' gone'}`}>
         <i />
         {report.connected

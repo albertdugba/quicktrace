@@ -1,78 +1,55 @@
 /** @jsxImportSource preact */
-
 import { useState } from 'preact/hooks'
-import type { Corner } from './../app'
-import { useFloating } from './../floating'
-import { Icon } from './../icons'
+import { useFloating } from '../floating'
+import { Icon } from '../icons'
+import { ActionItem, CheckItem, CornerPicker, MenuShortcuts, ThemePicker } from './more-menu/menu-parts'
 import type { PanelProps } from './types'
 import { usePopover } from './use-popover'
 
-const CORNERS: Corner[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+const MENU_PLACEMENT = { placement: 'bottom-end', gap: 6, fitHeight: true, maxHeight: 420 } as const
 
+/** The panel's settings menu: live flashes, panel style, clearing, theme, dock position and shortcuts. */
 export function MoreMenu(props: PanelProps) {
-  const { open, setOpen, ref } = usePopover()
-  const [btn, setBtn] = useState<HTMLButtonElement | null>(null)
+  const { open: isOpen, setOpen, ref } = usePopover()
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
   const [menu, setMenu] = useState<HTMLDivElement | null>(null)
-  useFloating(open ? btn : null, menu, { placement: 'bottom-end', gap: 6, fitHeight: true, maxHeight: 420 })
+
+  useFloating(isOpen ? trigger : null, menu, MENU_PLACEMENT)
+
+  const isClassic = props.panelStyle === 'classic'
+  const clearIssues = () => {
+    props.onClear()
+    setOpen(false)
+  }
+
   return (
     <div class="qt-anchor" ref={ref}>
       <button
         type="button"
-        ref={setBtn}
+        ref={setTrigger}
         class="btn-icon"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen(!isOpen)}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={isOpen}
         aria-label="More"
       >
         <Icon.more />
       </button>
-      {open && (
+
+      {isOpen && (
         <div ref={setMenu} class="qt-menu surface" role="menu">
-          <button
-            type="button"
-            onClick={() => props.onLive(!props.live)}
-            role="menuitemcheckbox"
-            aria-checked={props.live}
-          >
-            <span class="tick">{props.live && <Icon.check2 />}</span>
-            <span class="label">Flash issues on the page</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              props.onClear()
-              setOpen(false)
-            }}
-          >
-            <span class="tick" />
-            <span class="label">Clear issues</span>
-          </button>
+          <CheckItem isChecked={props.live} onToggle={() => props.onLive(!props.live)}>
+            Flash issues on the page
+          </CheckItem>
+          <CheckItem isChecked={isClassic} onToggle={() => props.onPanelStyle(isClassic ? 'visit' : 'classic')}>
+            Use the classic panel
+          </CheckItem>
+          <ActionItem onClick={clearIssues}>Clear issues</ActionItem>
           <hr />
-          <div class="qt-menu-label">Position</div>
-          <div class="qt-corners" role="group" aria-label="Dock position">
-            {CORNERS.map((c) => (
-              <button
-                type="button"
-                key={c}
-                class={`corner ${c}`}
-                aria-pressed={props.corner === c}
-                aria-label={c.replace('-', ' ')}
-                onClick={() => props.onCorner(c)}
-              >
-                <i />
-              </button>
-            ))}
-          </div>
+          <ThemePicker theme={props.theme} onTheme={props.onTheme} />
+          <CornerPicker corner={props.corner} onCorner={props.onCorner} />
           <hr />
-          <div class="qt-menu-keys">
-            <span>
-              Toggle <kbd>⌥⇧Q</kbd>
-            </span>
-            <span>
-              Inspect <kbd>⌥⇧C</kbd>
-            </span>
-          </div>
+          <MenuShortcuts />
         </div>
       )}
     </div>

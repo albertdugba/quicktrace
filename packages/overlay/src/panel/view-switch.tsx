@@ -7,15 +7,13 @@ const VIEWS: Array<[GroupBy, string]> = [
   ['component', 'Component'],
 ]
 
-export function ViewSwitch({
-  label,
-  view,
-  onChange,
-}: {
+interface ViewSwitchProps {
   label: string
   view: GroupBy
   onChange: (view: GroupBy) => void
-}) {
+}
+
+export function ViewSwitch({ label, view, onChange }: ViewSwitchProps) {
   return (
     <div class="qt-treehead">
       <span class="num">{label}</span>

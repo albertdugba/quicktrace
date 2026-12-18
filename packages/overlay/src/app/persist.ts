@@ -1,4 +1,5 @@
 import type { PanelSize } from '../resize'
+import type { Theme } from '../theme'
 import type { Corner } from './types'
 
 const STORAGE_KEY = 'quicktrace:ui'
@@ -7,7 +8,12 @@ export interface Persisted {
   corner?: Corner
   live?: boolean
   size?: PanelSize
+  panelStyle?: PanelStyle
+  theme?: Theme
 }
+
+/** The timeline panel, or the list-first panel it replaces (kept while the new one settles). */
+export type PanelStyle = 'visit' | 'classic'
 
 export function load(): Persisted {
   try {

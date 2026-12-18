@@ -3,6 +3,13 @@ import { useLayoutEffect } from 'preact/hooks'
 
 export type { Placement }
 
+interface UseFloatingOptions {
+  placement?: Placement
+  gap?: number
+  fitHeight?: boolean
+  maxHeight?: number
+}
+
 /**
  * Keeps a floating element (tooltip, hover card, menu) attached to its anchor
  * with Floating UI: offset from it, flipped to the other side when there's no
@@ -14,12 +21,7 @@ export type { Placement }
 export function useFloating(
   anchor: Element | null,
   floating: HTMLElement | null,
-  {
-    placement = 'top',
-    gap = 8,
-    fitHeight = false,
-    maxHeight = Infinity,
-  }: { placement?: Placement; gap?: number; fitHeight?: boolean; maxHeight?: number } = {},
+  { placement = 'top', gap = 8, fitHeight = false, maxHeight = Infinity }: UseFloatingOptions = {},
 ) {
   useLayoutEffect(() => {
     if (!anchor || !floating) return

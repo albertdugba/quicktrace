@@ -10,11 +10,11 @@ export const inspector = /* css */ `
 
 /* Inspector */
 .qt-inspector { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.qt-ihead { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 14px; flex: none; border-bottom: 1px solid var(--border); }
+.qt-ihead { display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 6px 0 14px; flex: none; border-bottom: 1px solid var(--border); }
 .stack .qt-ihead { padding-left: 4px; }
 .qt-ihead .iname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--text); }
 .qt-ihead .iname.comp { color: var(--comp); }
-.tb-copy { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: 6px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 550; color: var(--accent-text); background: var(--accent); transition: filter 100ms ease, transform 100ms ease; }
+.tb-copy { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: 6px; padding: 0 11px; border-radius: 8px; font-size: 12px; font-weight: 550; color: var(--accent-text); background: var(--accent); transition: filter 100ms ease, transform 100ms ease; }
 .tb-copy:active { transform: scale(0.97); }
 .tb-copy:hover { filter: brightness(1.08); }
 .tb-copy svg { width: 13px; height: 13px; }
@@ -61,8 +61,16 @@ export const inspector = /* css */ `
 .qt-story h4 { text-transform: none; }
 
 /* Warm, product-like inspector: the answer first, raw data last. */
-.qt-ihead .ikind { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550; color: var(--text); }
-.qt-ihead .ikind svg { width: 15px; height: 15px; color: var(--k); }
+.qt-ihead .ikind { min-width: 0; overflow: hidden; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550; color: var(--text); }
+.qt-ihead .ikind svg { flex: none; width: 15px; height: 15px; color: var(--k); }
+
+/* Narrow inspector: the header keeps one line, so Copy prompt drops its label and keeps its icon. */
+.qt-pane.inspector { container-type: inline-size; }
+@container (max-width: 400px) {
+  .tb-copy { padding: 0 8px; }
+  .tb-copy .label { display: none; }
+  .qt-hero { padding-inline: 14px; }
+}
 .qt-hero { padding: 18px 16px 16px; }
 .qt-hero h3 { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; text-wrap: balance; }
 .qt-measure { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; flex-wrap: wrap; }

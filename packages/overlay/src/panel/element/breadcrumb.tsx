@@ -4,10 +4,10 @@ import { COMPONENT_ATTR } from '@quicktrace/core'
 const MAX_DEPTH = 6
 
 /** The element's parents, closest last, like React DevTools' owner path. */
-export function ancestry(el: Element, depth = MAX_DEPTH): Element[] {
+export function ancestry(element: Element, depth = MAX_DEPTH): Element[] {
   const chain: Element[] = []
   for (
-    let node: Element | null = el;
+    let node: Element | null = element;
     node && node !== document.body && chain.length < depth;
     node = node.parentElement
   ) {
@@ -29,20 +29,25 @@ export function componentRootOf(node: Element): string | undefined {
   return component && component !== parentComponent ? component : undefined
 }
 
+interface BreadcrumbProps {
+  element: Element
+  onPick: (element: Element) => void
+}
+
 /** A click widens the measurement to a parent; component roots are marked. */
-export function Breadcrumb({ el, onPick }: { el: Element; onPick: (el: Element) => void }) {
+export function Breadcrumb({ element, onPick }: BreadcrumbProps) {
   return (
     <nav class="qt-crumbs" aria-label="Select a parent element">
-      {ancestry(el).map((node, index) => {
+      {ancestry(element).map((node, index) => {
         const root = componentRootOf(node)
         return (
           <span key={shortLabel(node) + index}>
             {index > 0 && <span class="sep">›</span>}
             <button
               type="button"
-              class={`crumb${node === el ? ' on' : ''}`}
+              class={`crumb${node === element ? ' on' : ''}`}
               onClick={() => onPick(node)}
-              disabled={node === el}
+              disabled={node === element}
               title={root ? `Root of <${root}>` : undefined}
             >
               {root && <span class="comp">&lt;{root}&gt;</span>}

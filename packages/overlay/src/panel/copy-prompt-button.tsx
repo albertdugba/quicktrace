@@ -2,12 +2,23 @@
 import { Icon } from '../icons'
 import { useCopy } from './use-copy'
 
-export function CopyPromptButton({ prompt, hint }: { prompt: () => string; hint: string }) {
+interface CopyPromptButtonProps {
+  prompt: () => string
+  hint: string
+}
+
+export function CopyPromptButton({ prompt, hint }: CopyPromptButtonProps) {
   const { copied, copy } = useCopy()
   return (
-    <button type="button" class={`tb-copy${copied ? ' done' : ''}`} onClick={() => copy(prompt())} data-tip={hint}>
+    <button
+      type="button"
+      class={`tb-copy${copied ? ' done' : ''}`}
+      onClick={() => copy(prompt())}
+      data-tip={hint}
+      aria-label={copied ? 'Copied' : 'Copy prompt'}
+    >
       {copied ? <Icon.check /> : <Icon.copy />}
-      {copied ? 'Copied' : 'Copy prompt'}
+      <span class="label">{copied ? 'Copied' : 'Copy prompt'}</span>
     </button>
   )
 }

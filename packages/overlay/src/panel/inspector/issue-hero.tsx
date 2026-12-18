@@ -1,8 +1,8 @@
 /** @jsxImportSource preact */
 import { formatValue, type Issue } from '@quicktrace/core'
+import { treeName } from '../issue-names'
 import { Value } from '../parts'
 import { overBudgetLabel } from '../text'
-import { treeName } from '../tree-model'
 
 /** Headline, value against its budget, and where it happened. */
 export function IssueHero({ issue }: { issue: Issue }) {

@@ -1,58 +1,105 @@
 /** @jsxImportSource preact */
-
 import type { Issue } from '@quicktrace/core'
-import { ms, num } from './measure'
-import { Code, type Seg, Steps, type Tone, Track } from './primitives'
+import { formatDuration, numeric } from './measure'
+import { Code, Steps, type Tone, Track, type TrackSegment } from './primitives'
+
+/** An interaction's three phases, in milliseconds. */
+interface InteractionPhases {
+  delay: number
+  work: number
+  paint: number
+}
+
+/** The function that did most of the handler work, and how long it took. */
+interface TopHandler {
+  label: string
+  duration: number
+}
+
+// The top handler gets its own block only when it was at least a quarter of the work.
+const OWN_BLOCK_SHARE = 0.25
+
+function eventVerb(event: string) {
+  if (event.startsWith('key')) return 'Pressed a key'
+  if (event.startsWith('pointer') || event === 'click') return 'Clicked'
+  return `Fired ${event}`
+}
+
+const phasesOf = (issue: Issue): InteractionPhases => ({
+  delay: numeric(issue, 'inputDelay'),
+  work: numeric(issue, 'processing'),
+  paint: numeric(issue, 'presentationDelay'),
+})
+
+/** Frame data often names the framework's dispatcher; CPU samples name your code, so they win. */
+function topHandler(issue: Issue, work: number): TopHandler | undefined {
+  const hot = issue.profile
+    ?.filter((frame) => !frame.library && frame.selfMs > 0)
+    .sort((left, right) => right.selfMs - left.selfMs)[0]
+  if (hot) return { label: `${hot.functionName}()`, duration: Math.min(work, hot.selfMs) }
+
+  const processing = issue.phases?.find((phase) => phase.name === 'Processing')
+  const appPart = processing?.parts.filter((part) => !part.library).sort((left, right) => right.ms - left.ms)[0]
+
+  return appPart && { label: appPart.label, duration: appPart.ms }
+}
+
+/** Split processing into its biggest part and the rest, so the culprit has its own block. */
+function trackSegments({ delay, work, paint }: InteractionPhases, top: TopHandler | undefined): TrackSegment[] {
+  const workTone: Tone = work >= paint ? 'bad' : 'mid'
+  const handlers: TrackSegment[] =
+    top && top.duration >= work * OWN_BLOCK_SHARE
+      ? [
+          { duration: top.duration, label: top.label, tone: workTone },
+          { duration: Math.max(0, work - top.duration), label: 'Other handlers', tone: 'mid' },
+        ]
+      : [{ duration: work, label: 'Your handlers', tone: workTone }]
+
+  return [
+    { duration: delay, label: 'Waiting', tone: 'mid' },
+    ...handlers,
+    { duration: paint, label: 'Rendering', tone: paint > work ? 'bad' : 'quiet' },
+  ]
+}
 
 export function InteractionStory({ issue }: { issue: Issue }) {
-  const event = String(issue.details.event ?? 'click')
-  const verb = event.startsWith('key')
-    ? 'Pressed a key'
-    : event.startsWith('pointer') || event === 'click'
-      ? 'Clicked'
-      : `Fired ${event}`
-  const target = issue.element?.label ? (
-    <>
-      {' '}
-      on <Code>{issue.element.label}</Code>
-    </>
-  ) : null
-  const delay = num(issue, 'inputDelay')
-  const work = num(issue, 'processing')
-  const paint = num(issue, 'presentationDelay')
-  const processing = issue.phases?.find((p) => p.name === 'Processing')
-  // Frame data often names the framework's dispatcher; CPU samples name your code.
-  const hot = issue.profile?.filter((p) => !p.library && p.selfMs > 0).sort((a, b) => b.selfMs - a.selfMs)[0]
-  const appPart = processing?.parts.filter((p) => !p.library).sort((a, b) => b.ms - a.ms)[0]
-  const top = hot ? { label: `${hot.functionName}()`, ms: Math.min(work, hot.selfMs) } : appPart
-
-  // Split processing into its biggest part and the rest, so the culprit has its own block.
-  const segs: Seg[] = [
-    { ms: delay, label: 'Waiting', tone: 'mid' },
-    ...(top && top.ms >= work * 0.25
-      ? [
-          { ms: top.ms, label: top.label, tone: (work >= paint ? 'bad' : 'mid') as Tone },
-          { ms: Math.max(0, work - top.ms), label: 'Other handlers', tone: 'mid' as Tone },
-        ]
-      : [{ ms: work, label: 'Your handlers', tone: (work >= paint ? 'bad' : 'mid') as Tone }]),
-    { ms: paint, label: 'Rendering', tone: paint > work ? 'bad' : 'quiet' },
-  ]
+  const verb = eventVerb(String(issue.details.event ?? 'click'))
+  const phases = phasesOf(issue)
+  const { delay, work, paint } = phases
+  const top = topHandler(issue, work)
   const budget = issue.threshold.needsImprovement
+  const overBudget = issue.value - budget
+
   return (
     <>
-      <Track segs={segs} total={Math.max(issue.value, budget) * 1.04} budget={budget} start={verb} end="Next paint" />
+      <Track
+        segments={trackSegments(phases, top)}
+        total={Math.max(issue.value, budget) * 1.04}
+        budget={budget}
+        start={verb}
+        end="Next paint"
+      />
       <Steps
         steps={[
           {
             text: (
               <>
                 {verb}
-                {target}
+                {issue.element?.label && (
+                  <>
+                    {' '}
+                    on <Code>{issue.element.label}</Code>
+                  </>
+                )}
               </>
             ),
             at: '0ms',
           },
-          delay >= 10 && { text: 'The main thread was busy, so the event waited', at: `+${ms(delay)}`, tone: 'mid' },
+          delay >= 10 && {
+            text: 'The main thread was busy, so the event waited',
+            at: `+${formatDuration(delay)}`,
+            tone: 'mid',
+          },
           {
             text: top ? (
               <>
@@ -61,22 +108,21 @@ export function InteractionStory({ issue }: { issue: Issue }) {
             ) : (
               'Your event handlers ran'
             ),
-            at: `+${ms(work)}`,
+            at: `+${formatDuration(work)}`,
             tone: work >= paint ? 'bad' : 'quiet',
           },
           {
             text: 'Style, layout and paint for the next frame',
-            at: `+${ms(paint)}`,
+            at: `+${formatDuration(paint)}`,
             tone: paint > work ? 'bad' : 'quiet',
           },
           {
             text: (
               <>
-                The screen updated{' '}
-                {issue.value > budget ? <strong>{ms(issue.value - budget)} over budget</strong> : null}
+                The screen updated {overBudget > 0 ? <strong>{formatDuration(overBudget)} over budget</strong> : null}
               </>
             ),
-            at: ms(issue.value),
+            at: formatDuration(issue.value),
           },
         ]}
       />

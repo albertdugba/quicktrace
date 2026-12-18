@@ -1,121 +1,89 @@
 /** @jsxImportSource preact */
-
 import type { Issue } from '@quicktrace/core'
-import { culpritFn, ms, num } from './measure'
-import { Code, Steps, Track } from './primitives'
+import { culpritFunction, formatDuration, numeric } from './measure'
+import { Code, Steps, Track, withCulprit } from './primitives'
+import { ReflowSawtooth } from './reflow/reflow-sawtooth'
 
-export function ReflowStory({ issue }: { issue: Issue }) {
-  const reads = num(issue, 'layoutReads')
-  const via = String(issue.details.readVia ?? 'offsetHeight')
+interface ReflowStoryProps {
+  issue: Issue
+  culprit: string | undefined
+}
+
+/** The first API the code read layout through: `offsetHeight`. */
+const firstReadAPI = (issue: Issue) =>
+  String(issue.details.readVia ?? 'offsetHeight')
     .split(',')[0]!
     .trim()
-  const fn = culpritFn(issue)
-  if (!reads) {
-    // Frame-level detection: we know how much of the script was forced layout, not each read.
-    const script = num(issue, 'scriptDuration')
-    return (
-      <>
-        <Track
-          segs={[
-            { ms: issue.value, label: 'Forced layout', tone: 'bad' },
-            { ms: Math.max(0, script - issue.value), label: 'Script', tone: 'quiet' },
-          ]}
-          total={Math.max(script, issue.value)}
-          start={fn ?? 'Script'}
-          end={ms(script)}
-        />
-        <Steps
-          steps={[
-            {
-              text: fn ? (
-                <>
-                  <Code>{fn}</Code> changed the page, then read its layout
-                </>
-              ) : (
-                'A script changed the page, then read its layout'
-              ),
-              at: '0ms',
-            },
-            { text: 'The browser had to stop and calculate layout synchronously', at: ms(issue.value), tone: 'bad' },
-            { text: 'Repeat it once more and Quicktrace will capture the exact line' },
-          ]}
-        />
-      </>
-    )
-  }
-  const cycles = Math.min(7, reads)
+
+/** Frame-level detection: we know how much of the script was forced layout, not each read. */
+function RoughReflowStory({ issue, culprit }: ReflowStoryProps) {
+  const script = numeric(issue, 'scriptDuration')
+
   return (
     <>
-      <div class="qt-saw" role="img" aria-label="Write, read and layout repeating">
-        <div class="row">
-          <span class="row-label">Now</span>
-          <div class="cells">
-            {Array.from({ length: cycles }, (_, i) => (
-              <>
-                <span class="w" style={{ animationDelay: `${i * 70}ms` }}>
-                  W
-                </span>
-                <span class="l" style={{ animationDelay: `${i * 70 + 35}ms` }}>
-                  R
-                </span>
-              </>
-            ))}
-            <span class="more num">× {reads.toLocaleString()}</span>
-          </div>
-        </div>
-        <div class="row">
-          <span class="row-label">Batched</span>
-          <div class="cells">
-            <span class="r">R</span>
-            <span class="r">R</span>
-            <span class="dots">…</span>
-            <span class="w">W</span>
-            <span class="w">W</span>
-            <span class="dots">…</span>
-            <span class="more num">1 layout</span>
-          </div>
-        </div>
-      </div>
-      <div class="qt-saw-legend">
-        <span>
-          <i class="w" /> write style
-        </span>
-        <span>
-          <i class="l" /> read → forced layout
-        </span>
-      </div>
+      <Track
+        segments={[
+          { duration: issue.value, label: 'Forced layout', tone: 'bad' },
+          { duration: Math.max(0, script - issue.value), label: 'Script', tone: 'quiet' },
+        ]}
+        total={Math.max(script, issue.value)}
+        start={culprit ?? 'Script'}
+        end={formatDuration(script)}
+      />
       <Steps
         steps={[
           {
-            text: fn ? (
-              <>
-                <Code>{fn}</Code> changed an element's style
-              </>
-            ) : (
-              "Code changed an element's style"
+            text: withCulprit(
+              culprit,
+              'changed the page, then read its layout',
+              'A script changed the page, then read its layout',
             ),
+            at: '0ms',
           },
           {
-            text: (
-              <>
-                Then read <Code>{via}</Code>, so the browser recalculated layout on the spot
-              </>
-            ),
+            text: 'The browser had to stop and calculate layout synchronously',
+            at: formatDuration(issue.value),
             tone: 'bad',
           },
-          {
-            text: (
-              <>
-                That happened <strong>{reads.toLocaleString()} times</strong>, about{' '}
-                {num(issue, 'avgReadMs').toFixed(2)}ms each
-              </>
-            ),
-            at: ms(issue.value),
-            tone: 'bad',
-          },
-          { text: 'Read everything first, then write: one layout instead of thousands' },
+          { text: 'Repeat it once more and Quicktrace will capture the exact line' },
         ]}
       />
     </>
   )
+}
+
+/** Line-level detection: every slow read was timed, so the count and the API are known. */
+function ExactReflowStory({ issue, culprit, reads }: ReflowStoryProps & { reads: number }) {
+  return (
+    <>
+      <ReflowSawtooth reads={reads} />
+      <Steps
+        steps={[
+          { text: withCulprit(culprit, "changes an element's style", "Code changes an element's style") },
+          {
+            text: (
+              <>
+                then reads <Code>{firstReadAPI(issue)}</Code>, so the browser lays out the page on the spot
+              </>
+            ),
+            tone: 'bad',
+          },
+          {
+            text: `and repeats that ${reads.toLocaleString('en-US')} times in one go`,
+            at: formatDuration(issue.value),
+            tone: 'bad',
+          },
+        ]}
+      />
+    </>
+  )
+}
+
+export function ReflowStory({ issue }: { issue: Issue }) {
+  const reads = numeric(issue, 'layoutReads')
+  const culprit = culpritFunction(issue)
+
+  if (!reads) return <RoughReflowStory issue={issue} culprit={culprit} />
+
+  return <ExactReflowStory issue={issue} culprit={culprit} reads={reads} />
 }

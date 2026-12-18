@@ -22,7 +22,7 @@ export const toolbar = /* css */ `
 .qt-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .qt-pane.inspector { flex: 1; }
 .stack .qt-pane { flex: 1; }
-.qt-divider { flex: none; width: 1px; background: var(--border); position: relative; cursor: ew-resize; touch-action: none; }
+.qt-divider { flex: none; width: 1px; background: var(--divider); position: relative; cursor: ew-resize; touch-action: none; }
 .qt-divider::after { content: ""; position: absolute; inset: 0 -4px; }
 .qt-divider:hover, .qt-divider:active { background: var(--accent); }
 `

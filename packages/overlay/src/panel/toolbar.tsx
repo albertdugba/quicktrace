@@ -2,21 +2,16 @@
 import { Icon } from './../icons'
 import { MoreMenu } from './more-menu'
 import { RoutePicker } from './route-picker'
+import { ClearIssuesButton, CloseButton, InspectButton } from './tool-button'
 import type { PanelProps } from './types'
 
-export function Toolbar(props: PanelProps & { route: string; query: string; onQuery: (q: string) => void }) {
+type ToolbarProps = PanelProps & { route: string; query: string; onQuery: (query: string) => void }
+
+/** The classic panel's top bar: inspect, page scope, filter, clear, menu and close. */
+export function Toolbar(props: ToolbarProps) {
   return (
     <header class="qt-toolbar">
-      <button
-        type="button"
-        class="tb-btn"
-        aria-pressed={props.inspecting}
-        aria-label="Select an element on the page to inspect it"
-        data-tip="Select an element  ⌥⇧C"
-        onClick={props.onInspect}
-      >
-        <Icon.select />
-      </button>
+      <InspectButton {...props} />
       <span class="tb-sep" />
       <RoutePicker {...props} route={props.route} />
       <span class="tb-sep" />
@@ -26,29 +21,13 @@ export function Toolbar(props: PanelProps & { route: string; query: string; onQu
           type="search"
           placeholder="Filter (text or /regex/)"
           value={props.query}
-          onInput={(e) => props.onQuery((e.target as HTMLInputElement).value)}
+          onInput={(event) => props.onQuery((event.target as HTMLInputElement).value)}
           spellcheck={false}
         />
       </label>
-      <button
-        type="button"
-        class="tb-btn"
-        data-tip="Clear all issues"
-        aria-label="Clear all issues"
-        disabled={props.issues.length === 0}
-        onClick={() => {
-          props.onSelect(null)
-          props.onClear()
-        }}
-      >
-        <Icon.eraser />
-      </button>
+      <ClearIssuesButton {...props} />
       <MoreMenu {...props} />
-      <button type="button" class="tb-btn" onClick={props.onClose} aria-label="Close">
-        <Icon.close />
-      </button>
+      <CloseButton onClose={props.onClose} />
     </header>
   )
 }
-
-/* ───────────────────────── Tree ───────────────────────── */

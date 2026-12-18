@@ -12,6 +12,8 @@ export const base = /* css */ `
   ${DARK}
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  /* Every bar that sits beside another (pane heads, tab strips) shares this height, so their rules line up across a splitter. */
+  --bar: 40px;
   --mono: "Geist Mono", "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
   color: var(--text);
   font: 400 13px/1.45 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

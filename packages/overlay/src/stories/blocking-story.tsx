@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 
 import type { Issue } from '@quicktrace/core'
-import { fileOf, ms } from './measure'
+import { fileOf, formatDuration } from './measure'
 import { Code, Steps } from './primitives'
 
 export function BlockingStory({ issue }: { issue: Issue }) {
@@ -19,7 +19,7 @@ export function BlockingStory({ issue }: { issue: Issue }) {
       <div class="qt-track-ends">
         <span>HTML arrives</span>
         <span class="num">
-          {file} arrives · {ms(issue.value)}
+          {file} arrives · {formatDuration(issue.value)}
         </span>
       </div>
       <Steps
@@ -35,7 +35,8 @@ export function BlockingStory({ issue }: { issue: Issue }) {
           {
             text: (
               <>
-                The browser paints nothing until it arrives: <strong>{ms(issue.value)}</strong> of blank screen
+                The browser paints nothing until it arrives: <strong>{formatDuration(issue.value)}</strong> of blank
+                screen
               </>
             ),
             tone: 'bad',

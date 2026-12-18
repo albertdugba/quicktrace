@@ -17,6 +17,7 @@ export function moodOf(signals: MoodSignals): Mood {
   if (signals.isScanning) return 'scanning'
   if (signals.unseen.length > 0) return 'alert'
   if (signals.isAsleep) return 'sleeping'
+
   return 'idle'
 }
 
@@ -26,7 +27,7 @@ export function lightOf(issues: Issue[]): Light {
 }
 
 /** Poor first, then most recently seen. */
-export function byUrgency(a: Issue, b: Issue): number {
+export function byUrgency(left: Issue, right: Issue): number {
   const rank = (issue: Issue) => (issue.severity === 'poor' ? 0 : 1)
-  return rank(a) - rank(b) || b.lastSeen - a.lastSeen
+  return rank(left) - rank(right) || right.lastSeen - left.lastSeen
 }

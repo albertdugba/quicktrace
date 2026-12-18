@@ -1,27 +1,25 @@
 import { type ElementReport, formatValue } from '@quicktrace/core'
 
 /** The element report as a prompt: what was measured, where it lives. */
-export function formatElementForAI(r: ElementReport): string {
+export function formatElementForAI(report: ElementReport): string {
   const lines = [
-    `## Performance of ${r.component ? `\`<${r.component}>\`` : `\`${r.label}\``} (measured by Quicktrace)`,
+    `## Performance of ${report.component ? `\`<${report.component}>\`` : `\`${report.label}\``} (measured by Quicktrace)`,
     '',
-    `- **Element:** \`${r.selector}\`, ${r.width}×${r.height}, ${r.nodes.toLocaleString()} DOM nodes, depth ${r.depth}`,
-    r.source ? `- **Source:** \`${r.source.file}:${r.source.line}\`` : '',
-    `- **Interactions while measured:** ${r.interactions.count ? `${r.interactions.count}, worst ${Math.round(r.interactions.worst)}ms, ${r.interactions.overBudget} over budget` : 'none'}`,
-    `- **Renders inside it:** ${r.renders.count ? `${r.renders.count} in ${r.renders.commits} updates, ${r.renders.ms}ms total` : 'none'}`,
-    ...r.renders.components
+    `- **Element:** \`${report.selector}\`, ${report.width}×${report.height}, ${report.nodes.toLocaleString()} DOM nodes, depth ${report.depth}`,
+    report.source ? `- **Source:** \`${report.source.file}:${report.source.line}\`` : '',
+    `- **Interactions while measured:** ${report.interactions.count ? `${report.interactions.count}, worst ${Math.round(report.interactions.worst)}ms, ${report.interactions.overBudget} over budget` : 'none'}`,
+    `- **Renders inside it:** ${report.renders.count ? `${report.renders.count} in ${report.renders.commits} updates, ${report.renders.ms}ms total` : 'none'}`,
+    ...report.renders.components
       .slice(0, 6)
       .map(
-        (c) =>
-          `  - \`<${c.component}>\` ×${c.count}, ${c.selfMs}ms (${c.reasons.join(', ') || 'no reason recorded'})${c.source ? `, \`${c.source.file}:${c.source.line}\`` : ''}`,
+        (component) =>
+          `  - \`<${component.component}>\` ×${component.count}, ${component.selfMs}ms (${component.reasons.join(', ') || 'no reason recorded'})${component.source ? `, \`${component.source.file}:${component.source.line}\`` : ''}`,
       ),
-    `- **Layout shifts:** ${r.shifts.count ? `${r.shifts.count}, score ${r.shifts.score}` : 'none'}`,
-    `- **Issues:** ${r.issues.length ? r.issues.map((i) => `${i.title} (${formatValue(i.value, i.unit)})`).join('; ') : 'none'}`,
+    `- **Layout shifts:** ${report.shifts.count ? `${report.shifts.count}, score ${report.shifts.score}` : 'none'}`,
+    `- **Issues:** ${report.issues.length ? report.issues.map((issue) => `${issue.title} (${formatValue(issue.value, issue.unit)})`).join('; ') : 'none'}`,
     '',
     '### Task',
     'Review this component for performance: reduce unnecessary renders and slow interactions shown above without changing behaviour. Explain what you changed and why.',
   ]
-  return lines.filter((l) => l !== '').join('\n')
+  return lines.filter((line) => line !== '').join('\n')
 }
-
-/* ───────────────────────── Shared bits ───────────────────────── */

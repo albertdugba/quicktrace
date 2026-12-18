@@ -13,7 +13,7 @@ export const story = /* css */ `
 .qt-track .seg.mid { background: var(--mid); }
 .qt-track .seg.quiet { background: var(--quiet); box-shadow: inset 0 0 0 1px var(--border); }
 .seg-label { position: absolute; inset: 0 6px; display: flex; align-items: center; font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
-.seg.bad > .seg-label, .part.bad > .seg-label { color: #fff; }
+.seg.bad > .seg-label, .part.bad > .seg-label { color: var(--on-poor); font-weight: 600; }
 /* Amber needs dark text to stay readable. */
 .qt-story.needs-improvement .seg.bad > .seg-label, .qt-story.needs-improvement .part.bad > .seg-label { color: #1d2025; }
 .qt-track .budget { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px dashed var(--text-2); }
@@ -61,16 +61,17 @@ export const story = /* css */ `
 .qt-saw .row { display: flex; align-items: center; gap: 8px; }
 .qt-saw .row-label { flex: none; width: 50px; font-size: 10.5px; color: var(--text-3); }
 .qt-saw .cells { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.qt-saw .cells > span:not(.more):not(.dots) { display: grid; place-items: center; width: 16px; height: 18px; border-radius: 3px; font: 600 9px var(--mono); animation: qt-dot-in 260ms var(--ease) both; }
-.qt-saw .w { background: var(--quiet); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-2); }
-.qt-saw .l { background: var(--bad); color: #fff; margin-right: 4px; }
-.qt-saw .r { background: var(--mid); color: var(--text); }
-.qt-saw .dots { padding: 0 2px; color: var(--text-3); font-size: 11px; }
-.qt-saw .more { margin-left: 6px; font-size: 11px; color: var(--text-2); white-space: nowrap; }
-.qt-saw-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 10.5px; color: var(--text-3); }
-.qt-saw-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.qt-saw-legend i.w { background: var(--quiet); box-shadow: inset 0 0 0 1px var(--border-2); }
-.qt-saw-legend i.l { background: var(--bad); }
+.qt-saw .pair, .qt-saw .group { display: inline-flex; gap: 2px; animation: qt-dot-in 260ms var(--ease) both; }
+.qt-saw .pair + .pair { margin-left: 4px; }
+.qt-saw .group + .group { margin-left: 6px; }
+.qt-saw i, .qt-saw-legend i { display: block; width: 7px; height: 14px; border-radius: 2px; }
+.qt-saw i.w, .qt-saw-legend i.w { background: var(--quiet); box-shadow: inset 0 0 0 1px var(--border-2); }
+.qt-saw i.l, .qt-saw-legend i.l { background: var(--bad); }
+.qt-saw i.r, .qt-saw-legend i.r { background: var(--text-3); }
+.qt-saw .more { margin-left: 10px; font-size: 11px; color: var(--text-2); white-space: nowrap; }
+.qt-saw-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 10.5px; color: var(--text-3); }
+.qt-saw-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.qt-saw-legend i { width: 6px; height: 10px; }
 
 /* Layout shift: before / after */
 .qt-shift { display: flex; align-items: center; gap: 10px; }
@@ -79,7 +80,7 @@ export const story = /* css */ `
 .qt-shift .bar { height: 6px; width: 45%; border-radius: 2px; background: var(--active); }
 .qt-shift .block { display: flex; align-items: center; padding: 0 6px; height: 26px; flex: none; border-radius: 3px; background: var(--active); font: 500 10px var(--mono); color: var(--text-2); white-space: nowrap; overflow: hidden; }
 .qt-shift .block.moved { background: var(--mid); color: var(--text); }
-.qt-shift .block.inserted { background: var(--bad); color: #fff; animation: qt-insert 520ms var(--ease) 200ms both; }
+.qt-shift .block.inserted { background: var(--bad); color: var(--on-poor); animation: qt-insert 520ms var(--ease) 200ms both; }
 .qt-shift .block.shifted { box-shadow: 0 -6px 0 -4px color-mix(in srgb, var(--bad) 40%, transparent); }
 @keyframes qt-insert { from { height: 0 !important; opacity: 0; } }
 .qt-shift figcaption { margin-top: 5px; font-size: 10.5px; color: var(--text-3); }

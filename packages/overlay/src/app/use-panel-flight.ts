@@ -23,19 +23,23 @@ export function usePanelFlight(onOpen: () => void) {
   }, [onOpen])
 
   const hide = useCallback(() => {
-    const el = perch.current
+    const element = perch.current
     const to = dock.current?.getBoundingClientRect()
-    const flight = el && to ? fly(el, to, el.getBoundingClientRect(), true) : null
+    const flight =
+      element && to ? fly({ element, from: to, to: element.getBoundingClientRect(), isReturning: true }) : null
+
     setClosing(true)
 
     // Swap back to the docked Tracer only once the flight has landed on it.
     let isDone = false
     const finish = () => {
       if (isDone) return
+
       isDone = true
       setOpen(false)
       setClosing(false)
     }
+
     flight?.finished.then(finish, finish)
     setTimeout(finish, flight ? FLY_BACK_MS * CLOSE_FALLBACK_FLIGHTS : 0)
   }, [])
@@ -43,11 +47,12 @@ export function usePanelFlight(onOpen: () => void) {
   const toggle = () => (isOpen && !isClosing ? hide() : show())
 
   useLayoutEffect(() => {
-    const el = perch.current
+    const element = perch.current
     const from = flightFrom.current
-    if (!isOpen || !el || !from) return
+    if (!isOpen || !element || !from) return
+
     flightFrom.current = null
-    fly(el, from, el.getBoundingClientRect(), false)
+    fly({ element, from, to: element.getBoundingClientRect(), isReturning: false })
   }, [isOpen])
 
   return { isOpen, isClosing, show, hide, toggle, dock, perch }

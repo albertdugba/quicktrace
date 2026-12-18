@@ -11,23 +11,28 @@ export const dock = /* css */ `
 .qt-mascot-btn.away { opacity: 0; pointer-events: none; transform: none; transition: none; }
 
 .qt-bubble {
-  /* The readout is part of the Tracer: the same ink as its body, starting
-     square under it (no inner edge shows), rounded only at the outer end. */
-  pointer-events: auto; position: relative; z-index: 1; margin: 0 0 14px -26px;
-  display: flex; align-items: center; gap: 2px; height: 32px; padding: 3px 4px 3px 30px;
-  border-radius: 0 999px 999px 0; background: var(--tr-ink); color: var(--tr-bone);
+  /* The readout is the sheriff's capsule: the same ink as the head, which sits
+     on its rounded start with the face on the capsule's centre line and the hat
+     rising above it. In the 64px art the head spans x 22–57 and its face's
+     centre is 23px up from the bottom, so the capsule starts at x 20. */
+  pointer-events: auto; position: relative; z-index: 1; margin: 0 0 3px -44px;
+  display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 42px;
+  border-radius: 999px; background: var(--tr-ink); color: var(--tr-bone);
+  box-shadow: 0 0 0 1px var(--tr-rim), var(--float-shadow);
   animation: qt-bubble-in 240ms var(--ease) both; --bubble-from: -14px;
 }
-/* One silhouette: no outline where the body meets its readout. */
+/* One silhouette: no outline where the head meets its capsule, and no trace: the star carries the status. */
 .qt-mascot-btn .qt-tr-shell { stroke: none; }
-.qt-bubble .qt-summary { height: 26px; border-radius: 999px; }
+.qt-mascot-btn .qt-tr-trail { display: none; }
+.qt-bubble .qt-summary { height: 30px; gap: 12px; padding: 0 10px; border-radius: 999px; }
+.qt-bubble .qt-count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .qt-bubble .qt-summary:hover, .qt-bubble .btn-icon:hover { background: rgb(236 231 222 / 0.1); color: var(--tr-bone); }
-.qt-bubble .btn-icon { width: 26px; height: 26px; border-radius: 999px; color: rgb(236 231 222 / 0.7); }
+.qt-bubble .btn-icon { width: 30px; height: 30px; border-radius: 999px; color: rgb(236 231 222 / 0.7); }
 .qt-bubble .btn-icon[aria-pressed="true"] { color: var(--accent); background: rgb(236 231 222 / 0.1); }
-.qt-bubble .qt-summary .route { color: rgb(236 231 222 / 0.55); }
+.qt-bubble .qt-summary .route { color: rgb(236 231 222 / 0.55); font-family: inherit; font-size: 12.5px; }
 .qt-bubble .qt-vsep { background: rgb(236 231 222 / 0.18); }
-.right .qt-bubble { margin: 0 -26px 14px 0; padding: 3px 30px 3px 4px; border-radius: 999px 0 0 999px; --bubble-from: 14px; }
-.top .qt-bubble { margin-bottom: 0; margin-top: 19px; }
+.right .qt-bubble { margin: 0 -44px 3px 0; padding: 0 42px 0 6px; --bubble-from: 14px; }
+.top .qt-bubble { margin-bottom: 0; margin-top: 21px; }
 /* On the right, the Tracer faces its pill and its trace trails outward. */
 .right .qt-mascot-btn .qt-tracer svg, .right .qt-perch .qt-tracer svg { transform: scaleX(-1); }
 @keyframes qt-bubble-in { from { opacity: 0; transform: translateX(var(--bubble-from, -14px)); } }

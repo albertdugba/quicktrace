@@ -14,7 +14,8 @@ function RendersBody({ renders }: { renders: ElementReport['renders'] }) {
   if (!renders.supported) return <p class="qt-hint">Render data needs a framework adapter, like the React one.</p>
   if (!renders.count) return <p class="qt-hint">Nothing inside it has re-rendered since you selected it.</p>
 
-  const slowest = Math.max(0.1, ...renders.components.map((c) => c.selfMs))
+  const slowest = Math.max(0.1, ...renders.components.map((component) => component.selfMs))
+
   return (
     <>
       <div class="qt-stat">
@@ -31,7 +32,7 @@ function RendersBody({ renders }: { renders: ElementReport['renders'] }) {
           count={component.count}
           tag={component.isTrigger ? 'cause' : undefined}
           note={component.reasons.join(', ')}
-          loc={component.source}
+          location={component.source}
           value={`${component.selfMs}ms`}
           share={component.selfMs / slowest}
         />

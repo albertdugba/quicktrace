@@ -5,7 +5,7 @@ export const tree = /* css */ `
 .qt-nothing { margin: auto; }
 
 /* Tree: buckets with a tinted tile, severity pips, an indent guide and budget gauges. */
-.qt-treehead { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 14px; flex: none; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-3); }
+.qt-treehead { display: flex; align-items: center; gap: 8px; height: var(--bar); padding: 0 8px 0 14px; flex: none; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-3); }
 .qt-treehead .by { font-size: 10.5px; }
 .qt-seg { display: inline-flex; padding: 2px; gap: 1px; border-radius: 6px; background: var(--active); }
 .qt-seg button { height: 20px; padding: 0 8px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--text-2); transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease; }
@@ -91,4 +91,5 @@ export const tree = /* css */ `
 .qt-mini .m-frame { fill: none; stroke: color-mix(in srgb, var(--text-3) 55%, transparent); stroke-width: 1; }
 .qt-mini .m-arrow { stroke: var(--text-3); stroke-width: 1.6; stroke-linecap: round; }
 .qt-mini .m-blank { fill: color-mix(in srgb, var(--bad) 16%, transparent); stroke: color-mix(in srgb, var(--bad) 55%, transparent); stroke-width: 1; stroke-dasharray: 2 2; }
+.qt-treehead > .num { white-space: nowrap; }
 `

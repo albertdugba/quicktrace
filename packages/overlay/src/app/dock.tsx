@@ -12,7 +12,7 @@ interface Props {
   sides: Sides
   drag: Point | null
   dockRef: Ref<HTMLButtonElement>
-  dragHandlers: Record<'onPointerDown' | 'onPointerMove' | 'onPointerUp', (e: PointerEvent) => void>
+  dragHandlers: Record<'onPointerDown' | 'onPointerMove' | 'onPointerUp', (event: PointerEvent) => void>
   issues: Issue[]
   routeLabel: string
   toast: RouteToast | null
@@ -28,15 +28,15 @@ interface Props {
 /** The docked Tracer and, beside it, the readout for the page you're on. */
 export function Dock(props: Props) {
   const { sides, drag, isOpen, issues } = props
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return
-    e.preventDefault()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
     props.onToggle()
   }
 
   return (
     <div
-      class={`qt-dock ${sides.h} ${sides.v}${drag ? ' dragging' : ''}`}
+      class={`qt-dock ${sides.horizontal} ${sides.vertical}${drag ? ' dragging' : ''}`}
       style={dockStyle(sides, drag)}
       onPointerEnter={props.onWake}
     >

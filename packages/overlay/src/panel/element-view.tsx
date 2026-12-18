@@ -7,14 +7,16 @@ import { ElementRenders } from './element/element-renders'
 import { useElementReport } from './element/use-element-report'
 import type { PanelProps } from './types'
 
+type ElementViewProps = PanelProps & { element: Element; back: boolean }
+
 /** The element picked in inspect mode, measured live while it's selected. */
-export function ElementView(props: PanelProps & { el: Element; back: boolean }) {
-  const report = useElementReport(props.el, props.watchElement)
+export function ElementView(props: ElementViewProps) {
+  const report = useElementReport(props.element, props.watchElement)
   return (
     <div class="qt-inspector qt-element">
-      <ElementHeader el={props.el} report={report} back={props.back} onStop={props.onFocusClear} />
+      <ElementHeader element={props.element} report={report} back={props.back} onStop={props.onFocusClear} />
       <div class="qt-scroll">
-        <ElementHero el={props.el} report={report} onPick={props.onFocusElement} />
+        <ElementHero element={props.element} report={report} onPick={props.onFocusElement} />
         <ElementInteractions interactions={report.interactions} />
         <ElementRenders renders={report.renders} />
         <ElementLayout report={report} />

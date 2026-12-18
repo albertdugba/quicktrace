@@ -10,8 +10,10 @@ import { RawData } from './inspector/raw-data'
 import { WhereSection } from './inspector/where-section'
 import type { PanelProps } from './types'
 
+type IssueInspectorProps = PanelProps & { issue: Issue; back: boolean }
+
 /** One issue, answer first: headline and value, the story, findings, where, how to fix, then raw data. */
-export function IssueInspector(props: PanelProps & { issue: Issue; back: boolean }) {
+export function IssueInspector(props: IssueInspectorProps) {
   const { issue } = props
   return (
     <div class="qt-inspector">

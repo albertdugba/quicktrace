@@ -10,7 +10,7 @@ export const detail = /* css */ `
 .qt-link svg { flex: none; color: var(--text-3); }
 .qt-link:hover span { text-decoration-color: currentColor; }
 
-.qt-code { margin: 10px 0 0; padding: 6px 0; border-radius: 8px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: thin; font-size: 11.5px; }
+.qt-code { margin: 10px 0 0; padding: 6px 0; border-radius: 8px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--border); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; font-size: 11.5px; }
 .qt-line { display: flex; white-space: pre; line-height: 19px; padding-right: 12px; min-width: max-content; }
 .qt-line .ln { width: 36px; flex: none; padding-right: 12px; text-align: right; color: var(--text-3); user-select: none; }
 .qt-line .tx { color: var(--text-2); }
@@ -26,7 +26,7 @@ export const detail = /* css */ `
 .qt-finding-items li { padding: 6px 10px; font-size: 12px; color: var(--text-2); }
 .qt-finding-items li::before { display: none; }
 .qt-finding-items li + li { border-top: 1px solid var(--border); }
-.qt-findings code, .qt-advice code { font-family: var(--mono); font-size: 11.5px; padding: 1px 4px; border-radius: 4px; background: var(--active); color: var(--text); overflow-wrap: anywhere; }
+.qt-findings code, .qt-advice code { font-family: var(--mono); font-size: 11.5px; padding: 1px 4px; border-radius: 4px; background: var(--active); color: var(--text); overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .qt-advice p { margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; line-height: 1.55; }
 .qt-advice ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.5; }
 .qt-advice li { position: relative; padding-left: 14px; }

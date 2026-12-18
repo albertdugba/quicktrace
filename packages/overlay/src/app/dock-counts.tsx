@@ -14,6 +14,7 @@ export function DockCounts({ issues }: { issues: Issue[] }) {
 
   const poor = issues.filter((issue) => issue.severity === 'poor').length
   const warn = issues.length - poor
+
   return (
     <>
       {poor > 0 && <Count severity="poor" value={poor} />}
@@ -22,7 +23,12 @@ export function DockCounts({ issues }: { issues: Issue[] }) {
   )
 }
 
-function Count({ severity, value }: { severity: string; value: number }) {
+interface CountProps {
+  severity: string
+  value: number
+}
+
+function Count({ severity, value }: CountProps) {
   return (
     <span class="qt-count num">
       <span class={`dot ${severity}`} />

@@ -4,57 +4,41 @@ import { openInEditor } from '../../actions'
 import { Icon } from '../../icons'
 import { CopyPromptButton } from '../copy-prompt-button'
 import { formatElementForAI } from '../element-prompt'
+import { BackButton, ToolButton } from '../tool-button'
 
-interface Props {
-  el: Element
+interface ElementHeaderProps {
+  element: Element
   report: ElementReport
   back: boolean
   onStop: () => void
 }
 
-export function ElementHeader({ el, report, back, onStop }: Props) {
+/** The measured element's header: show it, open its source, stop measuring, copy a prompt. */
+export function ElementHeader({ element, report, back, onStop }: ElementHeaderProps) {
   const source = report.source
+  const reveal = () => element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+
   return (
     <header class="qt-ihead">
-      {back && (
-        <button type="button" class="tb-btn" onClick={onStop} aria-label="Back to the list">
-          <Icon.back />
-        </button>
-      )}
+      {back && <BackButton onBack={onStop} />}
       <span class="ikind" style={{ '--k': 'var(--accent)' }}>
         <Icon.select />
         Element
       </span>
       <span class="spacer" />
-      <button
-        type="button"
-        class="tb-btn"
-        data-tip="Show on page"
-        aria-label="Show on page"
-        onClick={() => el.scrollIntoView({ block: 'center', behavior: 'smooth' })}
-      >
+
+      <ToolButton label="Show on page" tip="Show on page" onClick={reveal}>
         <Icon.eye />
-      </button>
+      </ToolButton>
       {source && (
-        <button
-          type="button"
-          class="tb-btn"
-          data-tip="Open in editor"
-          aria-label="Open in editor"
-          onClick={() => openInEditor(source)}
-        >
+        <ToolButton label="Open in editor" tip="Open in editor" onClick={() => openInEditor(source)}>
           <Icon.code />
-        </button>
+        </ToolButton>
       )}
-      <button
-        type="button"
-        class="tb-btn"
-        data-tip="Stop measuring"
-        aria-label="Stop measuring this element"
-        onClick={onStop}
-      >
+      <ToolButton label="Stop measuring this element" tip="Stop measuring" onClick={onStop}>
         <Icon.close />
-      </button>
+      </ToolButton>
+
       <CopyPromptButton prompt={() => formatElementForAI(report)} hint="Copy what was measured, for Claude or Codex" />
     </header>
   )

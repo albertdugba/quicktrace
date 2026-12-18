@@ -2,8 +2,9 @@
 import { formatValue, type Issue, primaryLocation } from '@quicktrace/core'
 import { IssueIcon } from '../icons'
 import { KIND_COLOR } from '../theme'
+import { shortTitle, treeName, whereOf } from './issue-names'
 import { Value } from './parts'
-import { type GroupBy, gaugeFill, shortTitle, treeName, whereOf } from './tree-model'
+import { type GroupBy, gaugeFill } from './tree-model'
 import type { PanelProps } from './types'
 
 type Props = PanelProps & { issue: Issue; more: number; showPage: boolean; view: GroupBy }
@@ -35,7 +36,7 @@ export function TreeRow({ issue, more, showPage, view, selected, onSelect, onHov
         {more > 0 && <span class="key"> ×{more + 1}</span>}
       </span>
       <span class="where mono">
-        {view === 'kind' ? whereOf(issue) : line ? `:${line}` : ''}
+        {rowLocation(view, issue, line)}
         {showPage && ` ${issue.page}`}
       </span>
       <Gauge issue={issue} />
@@ -44,6 +45,12 @@ export function TreeRow({ issue, more, showPage, view, selected, onSelect, onHov
       </span>
     </button>
   )
+}
+
+function rowLocation(view: GroupBy, issue: Issue, line: number | undefined) {
+  if (view === 'kind') return whereOf(issue)
+  if (line) return `:${line}`
+  return ''
 }
 
 function ComponentName({ name }: { name: string }) {

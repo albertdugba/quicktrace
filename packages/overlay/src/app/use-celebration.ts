@@ -9,11 +9,13 @@ export function useCelebration(route: string, issueCount: number): boolean {
 
   useEffect(() => {
     const before = previous.current
+
     previous.current = { route, issueCount }
     if (before.route !== route || before.issueCount === 0 || issueCount > 0) return
 
     setCelebrating(true)
     const timer = setTimeout(() => setCelebrating(false), CELEBRATE_MS)
+
     return () => clearTimeout(timer)
   }, [route, issueCount])
 

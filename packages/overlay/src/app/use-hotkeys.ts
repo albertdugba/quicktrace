@@ -11,13 +11,13 @@ interface Hotkeys {
 /** ⌥⇧Q toggles the panel, ⌥⇧C toggles inspect mode, Esc closes the panel. */
 export function useHotkeys({ isOpen, isInspecting, show, hide, toggleInspect }: Hotkeys) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey || !e.shiftKey) {
-        if (e.key === 'Escape' && isOpen && !isInspecting) hide()
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.altKey || !event.shiftKey) {
+        if (event.key === 'Escape' && isOpen && !isInspecting) hide()
         return
       }
-      if (e.code === 'KeyQ') (isOpen ? hide : show)()
-      if (e.code === 'KeyC') toggleInspect()
+      if (event.code === 'KeyQ') (isOpen ? hide : show)()
+      if (event.code === 'KeyC') toggleInspect()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)

@@ -19,7 +19,12 @@ export function ElementLayout({ report }: { report: ElementReport }) {
   )
 }
 
-export function ElementIssues({ issues, onSelect }: { issues: Issue[]; onSelect: (issue: Issue) => void }) {
+interface ElementIssuesProps {
+  issues: Issue[]
+  onSelect: (issue: Issue) => void
+}
+
+export function ElementIssues({ issues, onSelect }: ElementIssuesProps) {
   return (
     <Section title={issues.length ? `Issues here (${issues.length})` : 'Issues here'}>
       {issues.length ? (

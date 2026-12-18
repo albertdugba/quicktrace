@@ -8,6 +8,7 @@ export function useActivity(isBusy: () => boolean) {
   const [isAsleep, setAsleep] = useState(false)
   const lastActivity = useRef(Date.now())
   const busy = useRef(isBusy)
+
   busy.current = isBusy
 
   const wake = useCallback(() => {

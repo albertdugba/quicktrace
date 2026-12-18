@@ -14,8 +14,8 @@ export function SourceMark({ source }: { source: DocLink['source'] }) {
 }
 
 function prettyURL(url: string): string {
-  const u = new URL(url)
-  return (u.host.replace(/^www\./, '') + u.pathname).replace(/\/$/, '').replace('/en-US/docs', '')
+  const parsed = new URL(url)
+  return (parsed.host.replace(/^www\./, '') + parsed.pathname).replace(/\/$/, '').replace('/en-US/docs', '')
 }
 
 /** Tooltip body for a reference: where it's from, what it is, what you'll get. */
@@ -56,10 +56,10 @@ export function MetricTip({ doc }: { doc: MetricDoc }) {
       </div>
       <p class="qt-tip-text">{doc.description}</p>
       <div class="qt-tip-thresholds num">
-        {levels.map((level, i) => (
-          <span role="img" aria-label={`${names[i]}: ${doc.thresholds[i]}`}>
+        {levels.map((level, index) => (
+          <span role="img" aria-label={`${names[index]}: ${doc.thresholds[index]}`}>
             <span class={`dot ${level}`} />
-            {doc.thresholds[i]}
+            {doc.thresholds[index]}
           </span>
         ))}
       </div>

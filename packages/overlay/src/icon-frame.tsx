@@ -1,16 +1,14 @@
 /** @jsxImportSource preact */
 import type { ComponentChildren } from 'preact'
 
-/** Renders an icon on Quicktrace's shared 24px, round-stroke grid. */
-export function IconFrame({
-  children,
-  size = 16,
-  stroke = 1.6,
-}: {
+interface IconFrameProps {
   children: ComponentChildren
   size?: number
   stroke?: number
-}) {
+}
+
+/** Renders an icon on Quicktrace's shared 24px, round-stroke grid. */
+export function IconFrame({ children, size = 16, stroke = 1.6 }: IconFrameProps) {
   return (
     <svg
       width={size}

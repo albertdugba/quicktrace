@@ -2,7 +2,8 @@
 import { formatValue } from '@quicktrace/core'
 import { Icon, IssueIcon } from '../icons'
 import { KIND_COLOR } from '../theme'
-import { type Bucket, type GroupBy, severityCounts, shortTitle, treeName } from './tree-model'
+import { shortTitle, treeName } from './issue-names'
+import { type Bucket, type GroupBy, severityCounts } from './tree-model'
 
 interface Props {
   bucket: Bucket
@@ -37,7 +38,12 @@ export function BucketHeader({ bucket, view, open, onToggle }: Props) {
   )
 }
 
-function BucketIcon({ bucket, isComponent }: { bucket: Bucket; isComponent: boolean }) {
+interface BucketIconProps {
+  bucket: Bucket
+  isComponent: boolean
+}
+
+function BucketIcon({ bucket, isComponent }: BucketIconProps) {
   if (bucket.kind) {
     return (
       <span class="tile" style={{ '--k': KIND_COLOR[bucket.kind] }}>
@@ -53,10 +59,16 @@ function BucketIcon({ bucket, isComponent }: { bucket: Bucket; isComponent: bool
     )
   }
   const isPage = bucket.key === 'page'
+
   return <span class={`tile ${isPage ? 'net' : 'file'}`}>{isPage ? <Icon.globe /> : <Icon.file />}</span>
 }
 
-function Pip({ severity, count }: { severity: 'poor' | 'needs-improvement'; count: number }) {
+interface PipProps {
+  severity: 'poor' | 'needs-improvement'
+  count: number
+}
+
+function Pip({ severity, count }: PipProps) {
   return (
     <span class={`pip ${severity}`}>
       <i />

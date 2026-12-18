@@ -1,47 +1,49 @@
 /** @jsxImportSource preact */
 
 import type { ComponentChildren } from 'preact'
-import { ms } from './measure'
+import { formatDuration } from './measure'
 
 export type Tone = 'bad' | 'mid' | 'quiet'
 
-export interface Seg {
-  ms: number
+/** One stretch of a track: how long it took, what it was, how bad. */
+export interface TrackSegment {
+  duration: number
   label: string
   tone: Tone
 }
 
-/** A horizontal track to scale, with an optional budget marker. */
-export function Track({
-  segs,
-  total,
-  budget,
-  start,
-  end,
-}: {
-  segs: Seg[]
+interface TrackProps {
+  segments: TrackSegment[]
   total: number
   budget?: number
   start?: string
   end?: string
-}) {
-  const pct = (v: number) => `${Math.min(100, (v / total) * 100)}%`
+}
+
+// Labels only fit inside segments wider than this share of the track.
+const MIN_LABELLED_PERCENT = 22
+
+/** A horizontal track to scale, with an optional budget marker. */
+export function Track({ segments, total, budget, start, end }: TrackProps) {
+  const percentOf = (value: number) => `${Math.min(100, (value / total) * 100)}%`
+  const isWideEnough = (segment: TrackSegment) => (segment.duration / total) * 100 > MIN_LABELLED_PERCENT
+
   return (
     <div class="qt-track-wrap">
       <div class="qt-track">
-        {segs.map((s, i) =>
-          s.ms > 0 ? (
+        {segments.map((segment, index) =>
+          segment.duration > 0 ? (
             <span
-              class={`seg ${s.tone}`}
-              style={{ width: pct(s.ms), animationDelay: `${i * 50}ms` }}
-              data-tip={`${s.label} · ${ms(s.ms)}`}
+              class={`seg ${segment.tone}`}
+              style={{ width: percentOf(segment.duration), animationDelay: `${index * 50}ms` }}
+              data-tip={`${segment.label} · ${formatDuration(segment.duration)}`}
             >
-              {(s.ms / total) * 100 > 22 && <span class="seg-label">{s.label}</span>}
+              {isWideEnough(segment) && <span class="seg-label">{segment.label}</span>}
             </span>
           ) : null,
         )}
         {budget !== undefined && budget < total && (
-          <span class="budget" style={{ left: pct(budget) }}>
+          <span class="budget" style={{ left: percentOf(budget) }}>
             <span>budget</span>
           </span>
         )}
@@ -56,25 +58,40 @@ export function Track({
   )
 }
 
-/** The narrative: a short vertical sequence, the bad step marked. */
-export function Steps({
-  steps,
-}: {
-  steps: Array<{ text: ComponentChildren; at?: string; tone?: Tone } | false | undefined>
-}) {
+/** One line of a story: what happened, optionally when, coloured by how bad it was. */
+export interface StoryStep {
+  text: ComponentChildren
+  at?: string
+  tone?: Tone
+}
+
+const isStep = (step: StoryStep | false | undefined): step is StoryStep => !!step
+
+/**
+ * The narrative: a short vertical sequence, the bad step marked.
+ * Steps left out with `false` or `undefined` let callers write `condition && step` inline.
+ */
+export function Steps({ steps }: { steps: Array<StoryStep | false | undefined> }) {
   return (
     <ol class="qt-steps">
-      {steps.filter(Boolean).map((s) => {
-        const step = s as { text: ComponentChildren; at?: string; tone?: Tone }
-        return (
-          <li class={step.tone ?? 'quiet'}>
-            <span class="text">{step.text}</span>
-            {step.at && <span class="at num">{step.at}</span>}
-          </li>
-        )
-      })}
+      {steps.filter(isStep).map((step) => (
+        <li class={step.tone ?? 'quiet'}>
+          <span class="text">{step.text}</span>
+          {step.at && <span class="at num">{step.at}</span>}
+        </li>
+      ))}
     </ol>
   )
 }
 
 export const Code = ({ children }: { children: ComponentChildren }) => <code>{children}</code>
+
+/** `<Code>arrange()</Code> {rest}`, or the fallback when the function is unknown. */
+export const withCulprit = (culprit: string | undefined, rest: string, fallback: string): ComponentChildren =>
+  culprit ? (
+    <>
+      <Code>{culprit}</Code> {rest}
+    </>
+  ) : (
+    fallback
+  )

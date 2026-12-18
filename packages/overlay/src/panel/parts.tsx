@@ -5,10 +5,24 @@ import type { ComponentChildren } from 'preact'
 import { openInEditor, shortFile } from '../actions'
 import { Icon } from '../icons'
 
-export function Section({ title, children }: { title: string; children: ComponentChildren }) {
+interface SectionProps {
+  title: string
+  badge?: string
+  children: ComponentChildren
+}
+
+/** `badge` is a one-character mark drawn in a circle before the title: `?`, `✓`. */
+export function Section({ title, badge, children }: SectionProps) {
   return (
     <section class="qt-section">
-      <h4>{title}</h4>
+      <h4>
+        {badge && (
+          <span class="badge" aria-hidden="true">
+            {badge}
+          </span>
+        )}
+        {title}
+      </h4>
       {children}
     </section>
   )
@@ -18,87 +32,105 @@ export function Section({ title, children }: { title: string; children: Componen
 export function KeyValues({ rows }: { rows: Array<[string, ComponentChildren]> }) {
   return (
     <div class="qt-kv mono">
-      {rows.map(([k, v]) => (
+      {rows.map(([key, value]) => (
         <div>
-          <span class="k">{k}</span>
+          <span class="k">{key}</span>
           <span class="colon">:</span>
-          <span class="v">{v}</span>
+          <span class="v">{value}</span>
         </div>
       ))}
     </div>
   )
 }
 
-/** One row in a list of functions or components, like "rendered by" in React DevTools. */
-export function NodeRow(p: {
+interface NodeRowProps {
   name: string
-  lib?: string
-  loc?: SourceLocation
+  library?: string
+  location?: SourceLocation
   value?: string
   share?: number
   count?: number
   tag?: string
   note?: string
-}) {
-  const comp = p.name.startsWith('<')
+}
+
+/** One row in a list of functions or components, like "rendered by" in React DevTools. */
+export function NodeRow(props: NodeRowProps) {
+  const component = props.name.startsWith('<')
   return (
     <div class="qt-nrow">
-      <span class={`n mono${comp ? ' comp' : ''}${p.lib ? ' lib' : ''}`}>
-        {p.name}
-        {p.count !== undefined && p.count > 1 && <span class="key"> ×{p.count.toLocaleString()}</span>}
-        {p.tag && <span class="tag">{p.tag}</span>}
+      <span class={`n mono${component ? ' comp' : ''}${props.library ? ' lib' : ''}`}>
+        {props.name}
+        {props.count !== undefined && props.count > 1 && <span class="key"> ×{props.count.toLocaleString()}</span>}
+        {props.tag && <span class="tag">{props.tag}</span>}
       </span>
-      {p.value && <span class="nv num">{p.value}</span>}
+      {props.value && <span class="nv num">{props.value}</span>}
       <span class="nloc mono">
-        {p.note && <span class="note">{p.note}</span>}
-        {p.loc ? <SourceLink loc={p.loc} /> : p.lib ? <span class="note">{p.lib}</span> : null}
+        {props.note && <span class="note">{props.note}</span>}
+        <Location location={props.location} library={props.library} />
       </span>
-      {p.share !== undefined && (
+      {props.share !== undefined && (
         <span class="nbar">
-          <span style={{ width: `${Math.max(2, Math.min(100, p.share * 100))}%` }} />
+          <span style={{ width: `${Math.max(2, Math.min(100, props.share * 100))}%` }} />
         </span>
       )}
     </div>
   )
 }
 
+interface LocationProps {
+  location?: SourceLocation
+  library?: string
+}
+
+function Location({ location, library }: LocationProps) {
+  if (location) return <SourceLink location={location} />
+  if (library) return <span class="note">{library}</span>
+  return null
+}
+
 /** Splits "412ms" into ["412", "ms"] so the unit can be set quieter than the number. */
 export function split(value: number, unit: Issue['unit']): [string, string] {
   const text = formatValue(value, unit)
-  const m = /^([\d.,]+)(.*)$/.exec(text)
-  return m ? [m[1]!, m[2]!] : [text, '']
+  const match = /^([\d.,]+)(.*)$/.exec(text)
+  return match ? [match[1]!, match[2]!] : [text, '']
 }
 
 export function Value({ issue }: { issue: Pick<Issue, 'value' | 'unit'> }) {
-  const [num, unit] = split(issue.value, issue.unit)
+  const [numeric, unit] = split(issue.value, issue.unit)
   return (
     <span class="num">
-      {num}
+      {numeric}
       <span class="unit">{unit}</span>
     </span>
   )
 }
 
-export function SourceLink({ loc }: { loc: SourceLocation }) {
+export function SourceLink({ location }: { location: SourceLocation }) {
   return (
-    <button type="button" class="qt-link mono" onClick={() => openInEditor(loc)} title={`Open ${loc.file}:${loc.line}`}>
+    <button
+      type="button"
+      class="qt-link mono"
+      onClick={() => openInEditor(location)}
+      title={`Open ${location.file}:${location.line}`}
+    >
       <span>
-        {shortFile(loc.file)}:{loc.line}
+        {shortFile(location.file)}:{location.line}
       </span>
       <Icon.external />
     </button>
   )
 }
 
-export function CodeBlock({ loc }: { loc: SourceLocation }) {
-  const snippet = loc.snippet!
+export function CodeBlock({ location }: { location: SourceLocation }) {
+  const snippet = location.snippet!
   return (
     <pre class="qt-code mono">
-      {snippet.lines.map((text, i) => {
-        const n = snippet.startLine + i
+      {snippet.lines.map((text, index) => {
+        const lineNumber = snippet.startLine + index
         return (
-          <div class={`qt-line${n === loc.line ? ' hit' : ''}`}>
-            <span class="ln num">{n}</span>
+          <div class={`qt-line${lineNumber === location.line ? ' hit' : ''}`}>
+            <span class="ln num">{lineNumber}</span>
             <span class="tx">{text || ' '}</span>
           </div>
         )

@@ -5,7 +5,7 @@ import type { Bucket, GroupBy } from './tree-model'
 import { TreeRow } from './tree-row'
 import type { PanelProps } from './types'
 
-type Props = PanelProps & { buckets: Bucket[]; view: GroupBy; route: string; onKey: (e: KeyboardEvent) => void }
+type Props = PanelProps & { buckets: Bucket[]; view: GroupBy; route: string; onKey: (event: KeyboardEvent) => void }
 
 /** The Kind and Component views: collapsible groups of issues. */
 export function GroupedList(props: Props) {

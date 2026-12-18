@@ -9,36 +9,47 @@ interface Press extends Point {
   hasMoved: boolean
 }
 
+interface UseDockDragOptions {
+  onTap: () => void
+  onDrop: (at: Point) => void
+}
+
 /** Drag to move the dock; a press that barely moves is a tap. */
-export function useDockDrag({ onTap, onDrop }: { onTap: () => void; onDrop: (at: Point) => void }) {
+export function useDockDrag({ onTap, onDrop }: UseDockDragOptions) {
   const [drag, setDrag] = useState<Point | null>(null)
   const press = useRef<Press | null>(null)
   const dragRef = useRef(drag)
+
   dragRef.current = drag
 
-  const onPointerDown = (e: PointerEvent) => {
-    const target = e.currentTarget as HTMLElement
+  const onPointerDown = (event: PointerEvent) => {
+    const target = event.currentTarget as HTMLElement
     const rect = target.getBoundingClientRect()
-    const offset = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-    press.current = { x: e.clientX, y: e.clientY, offset, hasMoved: false }
-    target.setPointerCapture(e.pointerId)
+    const offset = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+
+    press.current = { x: event.clientX, y: event.clientY, offset, hasMoved: false }
+    target.setPointerCapture(event.pointerId)
   }
 
-  const onPointerMove = (e: PointerEvent) => {
+  const onPointerMove = (event: PointerEvent) => {
     const current = press.current
     if (!current) return
-    if (!current.hasMoved && Math.hypot(e.clientX - current.x, e.clientY - current.y) < DRAG_THRESHOLD_PX) return
+    if (!current.hasMoved && Math.hypot(event.clientX - current.x, event.clientY - current.y) < DRAG_THRESHOLD_PX)
+      return
+
     current.hasMoved = true
-    setDrag({ x: e.clientX - current.offset.x, y: e.clientY - current.offset.y })
+    setDrag({ x: event.clientX - current.offset.x, y: event.clientY - current.offset.y })
   }
 
   const onPointerUp = () => {
     const released = press.current
+
     press.current = null
     if (!released) return
 
     const droppedAt = dragRef.current
     if (!released.hasMoved || !droppedAt) return onTap()
+
     onDrop(droppedAt)
     setDrag(null)
   }

@@ -8,8 +8,10 @@ import { buckets, countLabel, GROUP_KEY, type GroupBy, group, nextSelection } fr
 import type { PanelProps } from './types'
 import { ViewSwitch } from './view-switch'
 
+type IssueListProps = PanelProps & { route: string; filtered: boolean }
+
 /** The list pane: fixes by default, or issues grouped by kind or component. */
-export function IssueList(props: PanelProps & { route: string; filtered: boolean }) {
+export function IssueList(props: IssueListProps) {
   const [view, setView] = useState<GroupBy>(() => (localStorage.getItem(GROUP_KEY) as GroupBy) || 'fixes')
   const rows = group(props.issues)
   if (rows.length === 0)
@@ -17,13 +19,16 @@ export function IssueList(props: PanelProps & { route: string; filtered: boolean
 
   const fixes = view === 'fixes' ? buildFixes(props.issues) : []
   const groups = view === 'fixes' ? [] : buckets(rows, view)
-  const visible = view === 'fixes' ? fixes.map((fix) => fix.primary) : groups.flatMap((b) => b.rows.map((r) => r.issue))
+  const visible =
+    view === 'fixes' ? fixes.map((fix) => fix.primary) : groups.flatMap((bucket) => bucket.rows.map((row) => row.issue))
   const issueCount = rows.reduce((sum, row) => sum + 1 + row.more, 0)
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    const next = nextSelection(visible, props.selected?.id, e.key)
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+
+    event.preventDefault()
+    const next = nextSelection(visible, props.selected?.id, event.key)
+
     if (next) props.onSelect(next)
   }
 
