@@ -18,13 +18,13 @@ export function registerRenderSource(qt: Quicktrace, watches: Set<Watch>) {
   qt.addRenderSource({
     rendersBetween(start, end) {
       const inWindow = commits.filter(
-        (c) => c.at >= start && c.at <= end + WINDOW_SLACK_MS && commitCost(c) >= TRIVIAL_COMMIT_MS,
+        (commit) => commit.at >= start && commit.at <= end + WINDOW_SLACK_MS && commitCost(commit) >= TRIVIAL_COMMIT_MS,
       )
-      return rank(merge(inWindow.flatMap((c) => c.aggregates))).map(toSummary)
+      return rank(merge(inWindow.flatMap((commit) => commit.aggregates))).map(toSummary)
     },
 
-    watch(el) {
-      const watch: Watch = { el, byName: new Map(), commits: 0 }
+    watch(element) {
+      const watch: Watch = { element, byName: new Map(), commits: 0 }
       watches.add(watch)
       return {
         report: () => ({ commits: watch.commits, renders: rank([...watch.byName.values()]).map(toSummary) }),

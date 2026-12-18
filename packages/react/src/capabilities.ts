@@ -19,14 +19,21 @@ export function reportCapabilities(qt: Quicktrace, root: FiberRoot, facts: Commi
   known.isCompiled ||= facts.isCompiled
   const renderer = getRenderer(root.current)
   const type = renderer ? detectReactBuildType(renderer) : 'production'
+
   qt.setCapabilities({
     react: {
       version: (renderer as { version?: string } | null)?.version,
       // A production renderer that still records timings is react-dom/profiling.
-      build: type === 'development' ? 'development' : facts.isTimed ? 'profiling' : 'production',
+      build: buildType(type, facts.isTimed),
       timings: facts.isTimed,
       strictMode: known.isStrict,
       compiler: known.isCompiled,
     },
   })
+}
+
+function buildType(type: string, isTimed: boolean) {
+  if (type === 'development') return 'development'
+  if (isTimed) return 'profiling'
+  return 'production'
 }

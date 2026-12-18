@@ -6,13 +6,18 @@ const MAX_REASONS = 4
 // Library components below this self time are noise in a render list.
 const LIBRARY_MIN_MS = 1
 
-export const commitCost = (commit: Commit) => commit.aggregates.reduce((sum, a) => sum + a.selfMs, 0)
+export const commitCost = (commit: Commit) => commit.aggregates.reduce((sum, left) => sum + left.selfMs, 0)
 
 /** App components first (trigger on top), library components only when they cost something. */
 export function rank(aggregates: Aggregate[]): Aggregate[] {
   return aggregates
-    .filter((a) => a.app || a.selfMs >= LIBRARY_MIN_MS)
-    .sort((a, b) => Number(b.isTrigger) - Number(a.isTrigger) || Number(b.app) - Number(a.app) || b.selfMs - a.selfMs)
+    .filter((left) => left.app || left.selfMs >= LIBRARY_MIN_MS)
+    .sort(
+      (left, right) =>
+        Number(right.isTrigger) - Number(left.isTrigger) ||
+        Number(right.app) - Number(left.app) ||
+        right.selfMs - left.selfMs,
+    )
     .slice(0, MAX_RANKED)
 }
 
@@ -50,6 +55,8 @@ export function toSummary(aggregate: Aggregate): RenderSummary {
 function sourceOfAggregate(aggregate: Aggregate): RenderSummary['source'] {
   const { definition } = aggregate
   if (definition) return { file: definition.file, line: definition.line, column: 1 }
-  const el = aggregate.host?.deref()
-  return el ? sourceOf(el) : undefined
+
+  const element = aggregate.host?.deref()
+
+  return element ? sourceOf(element) : undefined
 }

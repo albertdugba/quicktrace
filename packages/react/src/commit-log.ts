@@ -18,7 +18,7 @@ export const priorityName = (priority: unknown) => (typeof priority === 'number'
 
 /** Who caused the commit: React's own updater list beats our inference, except for mounts. */
 export function resolveCause(scan: CommitScan, aggregates: Aggregate[], updaters: string[]): Cause | undefined {
-  const heaviest = [...aggregates].sort((a, b) => b.selfMs - a.selfMs)[0]
+  const heaviest = [...aggregates].sort((left, right) => right.selfMs - left.selfMs)[0]
   const sample = heaviest && scan.samples.get(heaviest)
   const inferred = sample ? causeOf(sample, scan.changed, scan.mounted) : undefined
 
@@ -29,6 +29,7 @@ export function resolveCause(scan: CommitScan, aggregates: Aggregate[], updaters
 
   // Name the component that renders most of the costly instances (e.g. the list, not the sidebar).
   const owner = topOwner(scan.owners.get(heaviest))
+
   return owner ? { name: owner, kind: 'initial' } : inferred
 }
 
@@ -40,6 +41,7 @@ export function markUpdaters(aggregates: Aggregate[], updaters: string[]) {
 export function recordCommit(aggregates: Aggregate[], cause: Cause | undefined, priority?: string): Commit {
   const isCascading = isInSameTask
   const previousCause = lastCause
+
   lastCause = cause?.name
   markTask()
 
@@ -56,8 +58,10 @@ export function recordCommit(aggregates: Aggregate[], cause: Cause | undefined, 
     priority,
     cascading: isCascading,
   }
+
   commits.push(commit)
   if (commits.length > MAX_COMMITS) commits.shift()
+
   return commit
 }
 
@@ -70,5 +74,5 @@ function markTask() {
 }
 
 function topOwner(counts: Map<string, number> | undefined): string | undefined {
-  return [...(counts?.entries() ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0]
+  return [...(counts?.entries() ?? [])].sort((left, right) => right[1] - left[1])[0]?.[0]
 }

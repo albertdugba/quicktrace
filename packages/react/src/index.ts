@@ -21,11 +21,13 @@ function onCommit(root: FiberRoot, priority: unknown) {
   const aggregates = [...scan.byName.values()]
   const updaters = updaterNames(root)
   const cause = resolveCause(scan, aggregates, updaters)
+
   markUpdaters(aggregates, updaters)
   const commit = recordCommit(aggregates, cause, priorityName(priority))
 
   const qt = window.__QUICKTRACE__
   if (!qt) return
+
   registerRenderSource(qt, watches)
   reportCapabilities(qt, root, scan)
   if (scan.isTimed) void reportSlowCommit(qt, commit)

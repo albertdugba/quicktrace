@@ -35,7 +35,7 @@ export interface Commit {
 
 /** An element the inspector asked us to measure: renders of instances inside it. */
 export interface Watch {
-  el: Element
+  element: Element
   byName: Map<string, Aggregate>
   commits: number
 }

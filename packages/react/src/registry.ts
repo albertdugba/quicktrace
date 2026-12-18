@@ -15,7 +15,9 @@ declare global {
 export function appInfo(fiber: Fiber): ComponentInfo | undefined {
   const registry = globalThis.__QT_COMPONENTS__
   if (!registry) return undefined
+
   const { elementType, type } = fiber as unknown as { elementType: object | null; type: object | null }
+
   return (elementType && registry.get(elementType)) || (type && registry.get(type)) || undefined
 }
 

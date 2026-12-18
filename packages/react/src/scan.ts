@@ -39,6 +39,7 @@ export function scanCommit(root: FiberRoot, watches: Set<Watch>): CommitScan {
 
   traverseRenderedFibers(root, (fiber, phase) => {
     if (!isCompositeFiber(fiber)) return
+
     const component = getDisplayName(fiber.type) ?? 'Anonymous'
     const { reasons, trigger } = reasonsFor(fiber, phase)
     const render = { selfMs: scan.isTimed ? selfTime(fiber) : 0, reasons, trigger }
@@ -49,14 +50,16 @@ export function scanCommit(root: FiberRoot, watches: Set<Watch>): CommitScan {
     scan.isCompiled ||= hasMemoCache(fiber)
 
     const aggregate = aggregateFor(scan.byName, component, fiber)
+
     addRender(aggregate, render)
     if (!scan.samples.has(aggregate)) scan.samples.set(aggregate, fiber)
     countOwner(scan.owners, aggregate, ownerOf(fiber, component))
     aggregate.host ??= hostRef(fiber)
-    if (watches.size) recordInWatches(watches, touched, fiber, aggregate, render)
+    if (watches.size) recordInWatches({ watches, touched, fiber, aggregate, render })
   })
 
   for (const watch of touched) watch.commits++
+
   return scan
 }
 
@@ -87,7 +90,9 @@ function aggregateFor(byName: Map<string, Aggregate>, component: string, fiber: 
     isTrigger: false,
     compiled: hasMemoCache(fiber),
   }
+
   byName.set(component, aggregate)
+
   return aggregate
 }
 
@@ -100,9 +105,9 @@ function addRender(aggregate: Aggregate, render: Render) {
 
 /** The nearest app component above this one with a different name. */
 function ownerOf(fiber: Fiber, component: string): string | undefined {
-  for (let f = fiber.return; f; f = f.return) {
-    if (!isCompositeFiber(f) || !isApp(f)) continue
-    const owner = getDisplayName(f.type)
+  for (let ancestor = fiber.return; ancestor; ancestor = ancestor.return) {
+    if (!isCompositeFiber(ancestor) || !isApp(ancestor)) continue
+    const owner = getDisplayName(ancestor.type)
     if (owner && owner !== component) return owner
   }
   return undefined
@@ -110,23 +115,33 @@ function ownerOf(fiber: Fiber, component: string): string | undefined {
 
 function countOwner(owners: CommitScan['owners'], aggregate: Aggregate, owner: string | undefined) {
   if (!owner) return
+
   const counts = owners.get(aggregate) ?? new Map<string, number>()
+
   counts.set(owner, (counts.get(owner) ?? 0) + 1)
   owners.set(aggregate, counts)
 }
 
 function hostRef(fiber: Fiber): WeakRef<Element> | undefined {
-  const el = hostElement(fiber)
-  return el ? new WeakRef(el) : undefined
+  const element = hostElement(fiber)
+  return element ? new WeakRef(element) : undefined
+}
+
+interface RecordInWatchesOptions {
+  watches: Set<Watch>
+  touched: Set<Watch>
+  fiber: Fiber
+  aggregate: Aggregate
+  render: Render
 }
 
 /** Adds this render to every watched element that contains it. */
-function recordInWatches(watches: Set<Watch>, touched: Set<Watch>, fiber: Fiber, aggregate: Aggregate, render: Render) {
+function recordInWatches({ watches, touched, fiber, aggregate, render }: RecordInWatchesOptions) {
   const host = hostElement(fiber)
   if (!host) return
 
   for (const watch of watches) {
-    if (watch.el !== host && !watch.el.contains(host)) continue
+    if (watch.element !== host && !watch.element.contains(host)) continue
     addRender(watchAggregateFor(watch, aggregate, host), render)
     touched.add(watch)
   }
@@ -144,6 +159,8 @@ function watchAggregateFor(watch: Watch, aggregate: Aggregate, host: Element): A
     isTrigger: false,
     host: new WeakRef(host),
   }
+
   watch.byName.set(aggregate.component, fresh)
+
   return fresh
 }

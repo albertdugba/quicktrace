@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { changedProps, contextChanged, hasTimings, isStrictMode, selfTime, stateChanged } from './fiber'
 
 // Minimal fiber-shaped objects: only the fields the helpers read.
-const fiber = (f: Record<string, unknown>) =>
+const fiber = (fields: Record<string, unknown>) =>
   ({
     tag: 0,
     alternate: null,
@@ -11,15 +11,15 @@ const fiber = (f: Record<string, unknown>) =>
     sibling: null,
     memoizedProps: {},
     memoizedState: null,
-    ...f,
+    ...fields,
   }) as unknown as Fiber
 const hook = (memoizedState: unknown, queue: unknown, next: unknown = null) => ({ memoizedState, queue, next })
 
 describe('fiber helpers', () => {
   it('computes self time as duration minus direct children', () => {
-    const b = fiber({ actualDuration: 3 })
-    const a = fiber({ actualDuration: 4, sibling: b })
-    const parent = fiber({ actualDuration: 10, child: a })
+    const right = fiber({ actualDuration: 3 })
+    const left = fiber({ actualDuration: 4, sibling: right })
+    const parent = fiber({ actualDuration: 10, child: left })
     expect(selfTime(parent)).toBe(3)
   })
 
@@ -29,23 +29,23 @@ describe('fiber helpers', () => {
   })
 
   it('counts only state hooks as state changes, not effects or refs', () => {
-    const prevEffect = hook({ create: () => {} }, null)
+    const previousEffect = hook({ create: () => {} }, null)
     const nextEffect = hook({ create: () => {} }, null) // new object every render
-    const prev = fiber({ memoizedState: hook(1, {}, prevEffect) })
-    const same = fiber({ alternate: prev, memoizedState: hook(1, {}, nextEffect) })
+    const previous = fiber({ memoizedState: hook(1, {}, previousEffect) })
+    const same = fiber({ alternate: previous, memoizedState: hook(1, {}, nextEffect) })
     expect(stateChanged(same)).toBe(false)
-    const changed = fiber({ alternate: prev, memoizedState: hook(2, {}, nextEffect) })
+    const changed = fiber({ alternate: previous, memoizedState: hook(2, {}, nextEffect) })
     expect(stateChanged(changed)).toBe(true)
   })
 
   it('lists changed props and context', () => {
     const onClick = () => {}
-    const prev = fiber({
+    const previous = fiber({
       memoizedProps: { id: 1, onClick },
       dependencies: { firstContext: { memoizedValue: 'a', next: null } },
     })
     const next = fiber({
-      alternate: prev,
+      alternate: previous,
       memoizedProps: { id: 1, onClick: () => {} },
       dependencies: { firstContext: { memoizedValue: 'b', next: null } },
     })

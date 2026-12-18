@@ -49,7 +49,9 @@ export function hasTimings(fiber: Fiber): boolean {
 export function selfTime(fiber: Fiber): number {
   const timedFiber = fiber as Timed
   let duration = timedFiber.actualDuration ?? 0
+
   for (let child = timedFiber.child; child; child = child.sibling) duration -= child.actualDuration ?? 0
+
   return Math.max(0, duration)
 }
 
@@ -63,9 +65,11 @@ export function changedProps(fiber: Fiber): string[] {
   const next = timedFiber.memoizedProps ?? {}
   const previous = timedFiber.alternate?.memoizedProps ?? {}
   const names: string[] = []
+
   for (const key of new Set([...Object.keys(next), ...Object.keys(previous)])) {
     if (!Object.is(next[key], previous[key])) names.push(key)
   }
+
   return names
 }
 
@@ -79,13 +83,16 @@ export function stateChanged(fiber: Fiber): boolean {
   const previousFiber = timedFiber.alternate
   if (!previousFiber) return false
   if (timedFiber.tag === ClassComponent) return !Object.is(timedFiber.memoizedState, previousFiber.memoizedState)
+
   let currentHook = timedFiber.memoizedState as Hook | null
   let previousHook = previousFiber.memoizedState as Hook | null
+
   while (currentHook && previousHook && typeof currentHook === 'object' && 'next' in currentHook) {
     if (currentHook.queue != null && !Object.is(currentHook.memoizedState, previousHook.memoizedState)) return true
     currentHook = currentHook.next
     previousHook = previousHook.next
   }
+
   return false
 }
 
@@ -93,11 +100,13 @@ export function contextChanged(fiber: Fiber): boolean {
   const timedFiber = fiber as Timed
   let currentDependency = timedFiber.dependencies?.firstContext ?? null
   let previousDependency = timedFiber.alternate?.dependencies?.firstContext ?? null
+
   while (currentDependency && previousDependency) {
     if (!Object.is(currentDependency.memoizedValue, previousDependency.memoizedValue)) return true
     currentDependency = currentDependency.next
     previousDependency = previousDependency.next
   }
+
   return false
 }
 

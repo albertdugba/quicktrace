@@ -19,14 +19,15 @@ export interface CommitShape {
 
 const onlyReason = (aggregate: Aggregate, reason: string) =>
   aggregate.reasons.size === 1 && aggregate.reasons.has(reason)
-const sumCounts = (aggregates: Aggregate[]) => aggregates.reduce((sum, a) => sum + a.count, 0)
+const sumCounts = (aggregates: Aggregate[]) => aggregates.reduce((sum, left) => sum + left.count, 0)
 
 export function shapeOf(commit: Commit, totalMs: number): CommitShape {
   const { aggregates } = commit
   const phase = phaseOf(commit)
   const trigger = triggerOf(commit)
-  const byCost = [...aggregates].sort((a, b) => b.selfMs - a.selfMs)
-  const heaviest = byCost.find((a) => a !== trigger && a.app) ?? byCost.find((a) => a !== trigger) ?? trigger
+  const byCost = [...aggregates].sort((left, right) => right.selfMs - left.selfMs)
+  const heaviest =
+    byCost.find((left) => left !== trigger && left.app) ?? byCost.find((left) => left !== trigger) ?? trigger
   // Unnamed library components (icons, wrappers) don't make a useful headline.
   const isMany = heaviest !== trigger && heaviest.count > 1 && (heaviest.app || heaviest.component !== 'Anonymous')
   const isDominant =
@@ -40,22 +41,22 @@ export function shapeOf(commit: Commit, totalMs: number): CommitShape {
     isMany,
     dominant: isDominant ? heaviest : undefined,
     componentCount: sumCounts(aggregates),
-    parentOnlyCount: sumCounts(aggregates.filter((a) => onlyReason(a, 'parent'))),
+    parentOnlyCount: sumCounts(aggregates.filter((left) => onlyReason(left, 'parent'))),
   }
 }
 
 function phaseOf(commit: Commit): CommitShape['phase'] {
   if (commit.causeKind === 'initial') return 'initial'
-  if (commit.causeKind === 'mount' || commit.aggregates.every((a) => onlyReason(a, 'mount'))) return 'mount'
+  if (commit.causeKind === 'mount' || commit.aggregates.every((left) => onlyReason(left, 'mount'))) return 'mount'
   return 'update'
 }
 
 /** Aggregates are in tree order, so the first app one is the root-most app component. */
 function triggerOf({ aggregates, cause }: Commit): Aggregate {
   return (
-    aggregates.find((a) => a.component === cause) ??
-    aggregates.find((a) => a.isTrigger) ??
-    aggregates.find((a) => a.app) ??
+    aggregates.find((left) => left.component === cause) ??
+    aggregates.find((left) => left.isTrigger) ??
+    aggregates.find((left) => left.app) ??
     aggregates[0]!
   )
 }
@@ -69,15 +70,17 @@ export function titleOf({ phase, trigger, heaviest, isMany, dominant, totalMs, c
   }
 
   const many = `${heaviest.count.toLocaleString()} × <${heaviest.component}>`
-  const ms = Math.round(totalMs)
+  const roundedMs = Math.round(totalMs)
+
   if (phase === 'initial') {
     return isMany
       ? `Initial render of <${trigger.component}> mounted ${many}`
-      : `Initial render of <${trigger.component}> took ${ms}ms`
+      : `Initial render of <${trigger.component}> took ${roundedMs}ms`
   }
   if (phase === 'mount') {
-    return isMany ? `<${trigger.component}> mounted ${many}` : `<${trigger.component}> took ${ms}ms to mount`
+    return isMany ? `<${trigger.component}> mounted ${many}` : `<${trigger.component}> took ${roundedMs}ms to mount`
   }
+
   return isMany
     ? `<${trigger.component}> update rendered ${many}`
     : `<${trigger.component}> update re-rendered ${componentCount.toLocaleString()} components`

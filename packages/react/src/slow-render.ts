@@ -1,4 +1,5 @@
 import { elementRef, type Quicktrace, withElementSnippet } from '@quicktrace/core'
+import type { ElementRef } from '@quicktrace/protocol'
 import { blamedOf, type CommitShape, fingerprintOf, shapeOf, titleOf } from './commit-shape'
 import type { Commit } from './model'
 import { commitCost, rank, toSummary } from './summary'
@@ -9,8 +10,8 @@ export async function reportSlowCommit(qt: Quicktrace, commit: Commit) {
   if (totalMs < qt.thresholds['slow-render'].needsImprovement) return
 
   const shape = shapeOf(commit, totalMs)
-  const triggerEl = shape.trigger.host?.deref()
-  const element = triggerEl ? await withElementSnippet(elementRef(triggerEl)) : undefined
+  const triggerElement = shape.trigger.host?.deref()
+  const element = triggerElement ? await withElementSnippet(elementRef(triggerElement)) : undefined
   const definition = await definitionSnippet(shape)
 
   qt.store.report(
@@ -23,17 +24,23 @@ export async function reportSlowCommit(qt: Quicktrace, commit: Commit) {
       threshold: qt.thresholds['slow-render'],
       page: qt.routes.current(),
       element,
-      callSite: definition?.source
-        ? { functionName: blamedOf(shape).component, source: definition.source }
-        : element?.source
-          ? { functionName: shape.trigger.component, source: element.source }
-          : undefined,
+      callSite: callSiteFor(shape, definition, element),
       renders: rank([...commit.aggregates]).map(toSummary),
       at: { start: commit.at - totalMs, end: commit.at },
       details: detailsOf(shape, commit),
     },
-    triggerEl ? { elements: [new WeakRef(triggerEl)] } : undefined,
+    triggerElement ? { elements: [new WeakRef(triggerElement)] } : undefined,
   )
+}
+
+function callSiteFor(
+  shape: CommitShape,
+  definition: Awaited<ReturnType<typeof definitionSnippet>>,
+  element: ElementRef | undefined,
+) {
+  if (definition?.source) return { functionName: blamedOf(shape).component, source: definition.source }
+  if (element?.source) return { functionName: shape.trigger.component, source: element.source }
+  return undefined
 }
 
 /** The blamed component's definition with a code snippet, when the bundler plugin told us where it is. */

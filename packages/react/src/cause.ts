@@ -5,17 +5,24 @@ import { isApp } from './registry'
 
 const MAX_PROP_REASONS = 3
 
+interface RenderReasons {
+  reasons: string[]
+  trigger: boolean
+}
+
 /** Why one fiber rendered; `trigger` when its own state changed. */
-export function reasonsFor(fiber: Fiber, phase: string): { reasons: string[]; trigger: boolean } {
+export function reasonsFor(fiber: Fiber, phase: string): RenderReasons {
   if (phase === 'mount') return { reasons: ['mount'], trigger: false }
 
   const isStateChange = stateChanged(fiber)
   const reasons = changedProps(fiber)
     .slice(0, MAX_PROP_REASONS)
     .map((name) => `props.${name}`)
+
   if (isStateChange) reasons.unshift('state')
   if (contextChanged(fiber)) reasons.push('context')
   if (reasons.length === 0) reasons.push('parent')
+
   return { reasons, trigger: isStateChange }
 }
 
@@ -32,14 +39,14 @@ export function causeOf(fiber: Fiber, changed: Set<Fiber>, mounted: Set<Fiber>):
   let nearestAppParent: string | undefined
   let hasLeftMount = false
 
-  for (let f: Fiber | null = fiber; f; f = f.return) {
-    if (!isCompositeFiber(f)) continue
-    const name = getDisplayName(f.type) ?? undefined
+  for (let ancestor: Fiber | null = fiber; ancestor; ancestor = ancestor.return) {
+    if (!isCompositeFiber(ancestor)) continue
+    const name = getDisplayName(ancestor.type) ?? undefined
     if (!name) continue
-    if (!nearestAppParent && name !== own && isApp(f)) nearestAppParent = name
-    if (isIn(changed, f) && isApp(f)) return { name, kind: 'state' }
-    if (isIn(mounted, f)) {
-      if (isApp(f)) mountRoot = name
+    if (!nearestAppParent && name !== own && isApp(ancestor)) nearestAppParent = name
+    if (isIn(changed, ancestor) && isApp(ancestor)) return { name, kind: 'state' }
+    if (isIn(mounted, ancestor)) {
+      if (isApp(ancestor)) mountRoot = name
     } else if (mountRoot) {
       hasLeftMount = true
       break
@@ -50,6 +57,7 @@ export function causeOf(fiber: Fiber, changed: Set<Fiber>, mounted: Set<Fiber>):
   // Everything up to the root mounted: this is the page's first render. Naming the
   // root provider would be useless, so name the component that owns the costly part.
   if (!hasLeftMount) return { name: nearestAppParent ?? mountRoot, kind: 'initial' }
+
   return { name: mountRoot, kind: 'mount' }
 }
 
@@ -62,7 +70,7 @@ export function updaterNames(root: FiberRoot): string[] {
   const updaters = (root as unknown as { memoizedUpdaters?: Set<Fiber> }).memoizedUpdaters
   if (!updaters?.size) return []
   return [...updaters]
-    .filter((f) => isCompositeFiber(f) && isApp(f))
-    .map((f) => getDisplayName(f.type) ?? '')
+    .filter((fiber) => isCompositeFiber(fiber) && isApp(fiber))
+    .map((fiber) => getDisplayName(fiber.type) ?? '')
     .filter(Boolean)
 }
