@@ -5,15 +5,17 @@ import type { Sampler } from './profiler'
 function browserName(): Capabilities['browser']['name'] {
   const brands =
     (navigator as { userAgentData?: { brands?: Array<{ brand: string }> } }).userAgentData?.brands?.map(
-      (b) => b.brand,
+      (brand) => brand.brand,
     ) ?? []
   if (brands.includes('Microsoft Edge')) return 'Edge'
   if (brands.includes('Google Chrome') || brands.includes('Chromium')) return 'Chrome'
-  const ua = navigator.userAgent
-  if (/Firefox\//.test(ua)) return 'Firefox'
-  if (/Edg\//.test(ua)) return 'Edge'
-  if (/Chrome\//.test(ua)) return 'Chrome'
-  if (/Safari\//.test(ua)) return 'Safari'
+
+  const userAgent = navigator.userAgent
+  if (/Firefox\//.test(userAgent)) return 'Firefox'
+  if (/Edg\//.test(userAgent)) return 'Edge'
+  if (/Chrome\//.test(userAgent)) return 'Chrome'
+  if (/Safari\//.test(userAgent)) return 'Safari'
+
   return 'Other'
 }
 

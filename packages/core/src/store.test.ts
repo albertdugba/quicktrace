@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatIssueForAI } from './format'
 import { routeKey } from './routes'
-import { type IssueInput, IssueStore } from './store'
+import { type IssueInput, IssueStore, type Measurement } from './store'
 import { DEFAULT_THRESHOLDS } from './thresholds'
 
 function input(overrides: Partial<IssueInput> = {}): IssueInput {
@@ -20,6 +20,27 @@ function input(overrides: Partial<IssueInput> = {}): IssueInput {
 }
 
 describe('IssueStore', () => {
+  it('gives the same problem the same id in a fresh store, as after a reload', () => {
+    const before = new IssueStore().report(input())
+    const after = new IssueStore().report(input())
+    expect(after?.id).toBe(before?.id)
+  })
+
+  it('dates occurrences by when they happened, not when they were reported', () => {
+    const store = new IssueStore({ now: () => 9000, timeOf: (raw) => raw.at?.end ?? 0 })
+    store.report(input({ at: { start: 900, end: 1000 } }))
+    const issue = store.report(input({ at: { start: 1900, end: 2000 } }))
+    expect(issue).toMatchObject({ firstSeen: 1000, lastSeen: 2000, count: 2 })
+  })
+
+  it('tells measurement listeners about values within budget too', () => {
+    const store = new IssueStore()
+    const measured: Pick<Measurement, 'value' | 'isOverBudget'>[] = []
+    store.onMeasurement(({ value, isOverBudget }) => measured.push({ value, isOverBudget }))
+    store.report(input({ value: 40 }))
+    expect(measured).toEqual([{ value: 40, isOverBudget: false }])
+  })
+
   it('ignores observations within budget', () => {
     const store = new IssueStore()
     expect(store.report(input({ value: 120 }))).toBeNull()
@@ -51,12 +72,12 @@ describe('IssueStore', () => {
   })
 
   it('evicts the least recently seen issue when full', () => {
-    let t = 0
-    const store = new IssueStore({ maxIssues: 2, now: () => ++t })
+    let time = 0
+    const store = new IssueStore({ maxIssues: 2, now: () => ++time })
     store.report(input({ fingerprint: 'a' }))
     store.report(input({ fingerprint: 'b' }))
     store.report(input({ fingerprint: 'c' }))
-    expect(store.list().map((i) => i.fingerprint.split('|').pop())).toEqual(['b', 'c'])
+    expect(store.list().map((issue) => issue.fingerprint.split('|').pop())).toEqual(['b', 'c'])
   })
 
   it('keeps the same problem on different routes apart, but not heavy files', () => {
@@ -72,7 +93,7 @@ describe('IssueStore', () => {
     }
     store.report(input({ ...heavy, page: '/people' }))
     store.report(input({ ...heavy, page: '/settings' }))
-    expect(store.list().map((i) => `${i.kind}:${i.page}:${i.count}`)).toEqual([
+    expect(store.list().map((issue) => `${issue.kind}:${issue.page}:${issue.count}`)).toEqual([
       'slow-interaction:/people:1',
       'slow-interaction:/settings:1',
       'heavy-resource:/people:2',
@@ -82,7 +103,7 @@ describe('IssueStore', () => {
   it('notifies subscribers', () => {
     const store = new IssueStore()
     const events: string[] = []
-    store.subscribe((e) => events.push(e.type))
+    store.subscribe((event) => events.push(event.type))
     const issue = store.report(input())!
     store.report(input())
     store.remove(issue.id)
@@ -93,14 +114,14 @@ describe('IssueStore', () => {
 describe('formatIssueForAI', () => {
   it('includes the measurement, element and a task for the agent', () => {
     const store = new IssueStore()
-    const md = formatIssueForAI(store.report(input({ value: 640 }))!)
-    expect(md).toContain('640ms — poor (budget 200ms')
-    expect(md).toContain('`button#save`')
-    expect(md).toContain('### Task')
-    expect(md).toContain('### References')
-    expect(md).toContain('### What we found')
-    expect(md).toContain('**Processing is')
-    expect(md).toContain('https://web.dev/articles/optimize-inp')
+    const markdown = formatIssueForAI(store.report(input({ value: 640 }))!)
+    expect(markdown).toContain('640ms — poor (budget 200ms')
+    expect(markdown).toContain('`button#save`')
+    expect(markdown).toContain('### Task')
+    expect(markdown).toContain('### References')
+    expect(markdown).toContain('### What we found')
+    expect(markdown).toContain('**Processing is')
+    expect(markdown).toContain('https://web.dev/articles/optimize-inp')
   })
 })
 

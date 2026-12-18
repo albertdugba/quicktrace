@@ -1,5 +1,7 @@
 import { inpOf } from './routes/inp'
 import { routeKey } from './routes/route-key'
+import { addInteraction, firstVisit, type RouteStats } from './routes/route-stats'
+import { type NavigationTaggedEntry, observeEntries, watchHistory } from './routes/route-watchers'
 import { supportsEntry } from './routes/support'
 
 /**
@@ -11,40 +13,21 @@ import { supportsEntry } from './routes/support'
  * /people/42 and /people/97 are one page: /people/:id.
  */
 
-export interface RouteStats {
-  route: string
-  visits: number
-  /** Worst interaction latency seen on this route. */
-  worstInteraction: number
-  /**
-   * INP for the route, computed like the metric: the worst interaction after
-   * ignoring one for every 50 (≈ p98). Interactions under 16ms aren't reported
-   * by the browser, so the count can be low on fast pages.
-   */
-  inp: number
-  interactions: number
-  /** The 10 longest interaction durations, longest first. */
-  longest: number[]
-  /** Unexpected layout shift accumulated during the worst visit. */
-  cls: number
-  /**
-   * LCP: from the first page load, or (with soft navigations) measured from the
-   * client-side navigation that opened this route.
-   */
-  lcp?: number
-  /** True when lcp came from a soft navigation rather than the initial load. */
-  lcpSoft?: boolean
-  firstSeen: number
-  lastVisit: number
-}
+export type { RouteStats }
+export { inpOf, routeKey }
 
 type Listener = (route: string, previous: string | undefined) => void
 
-// Soft-navigation entries are plain PerformanceEntries: name is the URL, and
-// navigationId (already in the DOM types) links later entries to them.
-type SoftNavigationEntry = PerformanceEntry
+/** A soft navigation the browser reported: the route it went to and when. */
+interface SoftNavigation {
+  route: string
+  start: number
+}
 
-export { inpOf, routeKey }
+const MAX_HISTORY = 200
+const STATS_COALESCE_MS = 100
+
+const idOf = (navigationId: string | number) => String(navigationId)
 
 export class RouteTracker {
   private stats = new Map<string, RouteStats>()
@@ -52,74 +35,39 @@ export class RouteTracker {
   private history: Array<[number, string]> = []
   private listeners = new Set<Listener>()
   private visitCls = 0
-  private restore: Array<() => void> = []
+  private restorers: Array<() => void> = []
   /** Soft navigation ids → route and start time (Chromium's Soft Navigations API). */
-  private navs = new Map<string, { route: string; start: number }>()
+  private softNavigations = new Map<string, SoftNavigation>()
+  /** Soft navigations that have seen an interaction (their LCP is final). */
+  private inputAfter = new Set<string>()
+  private statsTimer: ReturnType<typeof setTimeout> | undefined
   /** Whether routes come from the browser's soft-navigation entries. */
   readonly native: boolean
 
   constructor() {
     this.enter(routeKey(location.pathname), 0)
-    const check = () => {
-      const next = routeKey(location.pathname)
-      if (next !== this.current()) this.enter(next, performance.now())
-    }
-
-    for (const method of ['pushState', 'replaceState'] as const) {
-      const original = history[method]
-      history[method] = function (this: History, ...args: Parameters<History['pushState']>) {
-        const result = original.apply(this, args)
-        queueMicrotask(check)
-        return result
-      }
-      this.restore.push(() => (history[method] = original))
-    }
-    addEventListener('popstate', check)
-    this.restore.push(() => removeEventListener('popstate', check))
-
-    const nav = (globalThis as { navigation?: EventTarget }).navigation
-    if (nav) {
-      nav.addEventListener('navigatesuccess', check)
-      this.restore.push(() => nav.removeEventListener('navigatesuccess', check))
-    }
+    this.restorers.push(...watchHistory(() => this.checkLocation()))
 
     // Where the browser supports soft navigations, it tells us exactly when each
     // client-side navigation started and tags later entries with its id. The
     // History patching above stays as a fallback and for an instant route change.
     this.native = supportsEntry('soft-navigation')
-    if (this.native) {
-      const po = new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as SoftNavigationEntry[]) {
-          const route = routeKey(new URL(e.name, location.href).pathname)
-          this.navs.set(String(e.navigationId), { route, start: e.startTime })
-          if (route === this.current()) this.refineStart(e.startTime)
-          else this.enter(route, e.startTime)
-        }
-      })
-      po.observe({ type: 'soft-navigation', buffered: true })
-      this.restore.push(() => po.disconnect())
-    }
-    if (supportsEntry('interaction-contentful-paint')) {
+    const observers = [
+      observeEntries('soft-navigation', (entry) => this.onSoftNavigation(entry)),
       // LCP for soft navigations: the largest paint after each client-side navigation.
-      const po = new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as Array<PerformanceEntry & { navigationId?: string | number }>) {
-          const nav = e.navigationId === undefined ? undefined : this.navs.get(String(e.navigationId))
-          const s = nav && this.stats.get(nav.route)
-          if (!nav || !s) continue
-          // Like LCP, it stops at the first input: later paints are responses to the user.
-          if (this.inputAfter.has(String(e.navigationId))) continue
-          s.lcp = Math.round(e.startTime - nav.start)
-          s.lcpSoft = true
-          this.emitStats()
-        }
-      })
-      po.observe({ type: 'interaction-contentful-paint', buffered: true } as PerformanceObserverInit)
-      this.restore.push(() => po.disconnect())
-    }
+      observeEntries('interaction-contentful-paint', (entry) => this.onSoftPaint(entry)),
+    ]
+
+    for (const disconnect of observers) if (disconnect) this.restorers.push(disconnect)
   }
 
   current(): string {
     return this.history[this.history.length - 1]![1]
+  }
+
+  /** When the current route was entered, on the performance timeline (0 for the page load). */
+  startOfCurrent(): number {
+    return this.history[this.history.length - 1]![0]
   }
 
   /**
@@ -127,55 +75,49 @@ export class RouteTracker {
    * provides one, otherwise by which route was active at its timestamp.
    */
   routeAt(time: number, navigationId?: string | number): string {
-    if (navigationId !== undefined) {
-      const nav = this.navs.get(String(navigationId))
-      if (nav) return nav.route
+    const navigation = navigationId === undefined ? undefined : this.softNavigations.get(idOf(navigationId))
+    if (navigation) return navigation.route
+
+    for (let index = this.history.length - 1; index >= 0; index--) {
+      if (this.history[index]![0] <= time) return this.history[index]![1]
     }
-    for (let i = this.history.length - 1; i >= 0; i--) {
-      if (this.history[i]![0] <= time) return this.history[i]![1]
-    }
+
     return this.history[0]![1]
   }
 
   list(): RouteStats[] {
-    return [...this.stats.values()].sort((a, b) => b.lastVisit - a.lastVisit)
+    return [...this.stats.values()].sort((left, right) => right.lastVisit - left.lastVisit)
   }
 
   get(route: string): RouteStats | undefined {
     return this.stats.get(route)
   }
 
-  /** Soft navigations that have seen an interaction (their LCP is final). */
-  private inputAfter = new Set<string>()
-
   recordInteraction(time: number, duration: number, navigationId?: string | number) {
-    if (navigationId !== undefined) this.inputAfter.add(String(navigationId))
-    else {
-      // Without an id, attribute to the latest soft navigation into the current route.
-      const latest = [...this.navs.entries()].reverse().find(([, n]) => n.route === this.routeAt(time))
-      if (latest) this.inputAfter.add(latest[0])
-    }
-    const s = this.stats.get(this.routeAt(time, navigationId))
-    if (!s) return
-    s.interactions++
-    s.worstInteraction = Math.max(s.worstInteraction, duration)
-    s.longest = [...s.longest, duration].sort((a, b) => b - a).slice(0, 10)
-    s.inp = inpOf(s.longest, s.interactions)
+    this.markInputAfterNavigation(time, navigationId)
+
+    const stats = this.stats.get(this.routeAt(time, navigationId))
+    if (!stats) return
+
+    addInteraction(stats, duration)
     this.emitStats()
   }
 
   recordShift(time: number, value: number, navigationId?: string | number) {
     const route = this.routeAt(time, navigationId)
-    const s = this.stats.get(route)
-    if (!s) return
-    if (route === this.current()) this.visitCls += value
-    s.cls = Math.max(s.cls, route === this.current() ? this.visitCls : s.cls + value)
+    const stats = this.stats.get(route)
+    if (!stats) return
+
+    const isCurrentVisit = route === this.current()
+
+    if (isCurrentVisit) this.visitCls += value
+    stats.cls = Math.max(stats.cls, isCurrentVisit ? this.visitCls : stats.cls + value)
     this.emitStats()
   }
 
   recordLCP(value: number) {
-    const s = this.stats.get(this.history[0]![1])
-    if (s) s.lcp = value
+    const stats = this.stats.get(this.history[0]![1])
+    if (stats) stats.lcp = value
     this.emitStats()
   }
 
@@ -185,16 +127,56 @@ export class RouteTracker {
   }
 
   stop() {
-    for (const undo of this.restore) undo()
+    for (const restore of this.restorers) restore()
   }
 
-  private statsTimer: ReturnType<typeof setTimeout> | undefined
+  private checkLocation() {
+    const next = routeKey(location.pathname)
+    if (next !== this.current()) this.enter(next, performance.now())
+  }
+
+  private onSoftNavigation(entry: NavigationTaggedEntry) {
+    const route = routeKey(new URL(entry.name, location.href).pathname)
+    this.softNavigations.set(idOf(entry.navigationId ?? ''), { route, start: entry.startTime })
+
+    if (route === this.current()) this.refineStart(entry.startTime)
+    else this.enter(route, entry.startTime)
+  }
+
+  private onSoftPaint(entry: NavigationTaggedEntry) {
+    if (entry.navigationId === undefined) return
+
+    const id = idOf(entry.navigationId)
+    const navigation = this.softNavigations.get(id)
+    const stats = navigation && this.stats.get(navigation.route)
+    // Like LCP, it stops at the first input: later paints are responses to the user.
+    if (!navigation || !stats || this.inputAfter.has(id)) return
+
+    stats.lcp = Math.round(entry.startTime - navigation.start)
+    stats.lcpSoft = true
+    this.emitStats()
+  }
+
+  /** Marks the navigation an interaction happened after; its soft LCP is final from then on. */
+  private markInputAfterNavigation(time: number, navigationId?: string | number) {
+    if (navigationId !== undefined) {
+      this.inputAfter.add(idOf(navigationId))
+      return
+    }
+
+    // Without an id, attribute to the latest soft navigation into the current route.
+    const route = this.routeAt(time)
+    const latest = [...this.softNavigations.entries()].reverse().find(([, navigation]) => navigation.route === route)
+
+    if (latest) this.inputAfter.add(latest[0])
+  }
+
   private emitStats() {
     // Coalesce: stats change often, listeners only need the latest.
     this.statsTimer ??= setTimeout(() => {
       this.statsTimer = undefined
-      for (const l of this.listeners) l(this.current(), this.current())
-    }, 100)
+      for (const listener of this.listeners) listener(this.current(), this.current())
+    }, STATS_COALESCE_MS)
   }
 
   /** A soft-navigation entry gives the real start (the click), earlier than our History patch saw. */
@@ -205,28 +187,22 @@ export class RouteTracker {
 
   private enter(route: string, time: number) {
     const previous = this.history.length ? this.current() : undefined
+
     this.history.push([time, route])
-    if (this.history.length > 200) this.history.splice(1, 1) // keep the initial load entry
+    if (this.history.length > MAX_HISTORY) this.history.splice(1, 1) // keep the initial load entry
     this.visitCls = 0
+
     const now = Date.now()
-    const s = this.stats.get(route)
-    if (s) {
-      s.visits++
-      s.lastVisit = now
+    const stats = this.stats.get(route)
+
+    if (stats) {
+      stats.visits++
+      stats.lastVisit = now
     } else {
-      this.stats.set(route, {
-        route,
-        visits: 1,
-        worstInteraction: 0,
-        inp: 0,
-        interactions: 0,
-        longest: [],
-        cls: 0,
-        firstSeen: now,
-        lastVisit: now,
-      })
+      this.stats.set(route, firstVisit(route, now))
     }
-    for (const l of this.listeners) l(route, previous)
+
+    for (const listener of this.listeners) listener(route, previous)
   }
 }
 

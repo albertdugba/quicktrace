@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { diagnose, type Finding } from './diagnose'
 import { aHotFrame, anIssue, location } from './test-factories'
 
-const texts = (findings: Finding[]) => findings.map((f) => (typeof f === 'string' ? f : f.text))
+const texts = (findings: Finding[]) => findings.map((finding) => (typeof finding === 'string' ? finding : finding.text))
 
 describe('diagnose: slow interactions', () => {
   const click = (details: Issue['details']) =>
@@ -16,7 +16,7 @@ describe('diagnose: slow interactions', () => {
 
   it('blames a busy main thread when input delay dominates', () => {
     const findings = texts(diagnose(click({ inputDelay: 250, processing: 20, presentationDelay: 30 })))
-    expect(findings.some((f) => f.startsWith('**Input delay is 83% of it**'))).toBe(true)
+    expect(findings.some((finding) => finding.startsWith('**Input delay is 83% of it**'))).toBe(true)
   })
 
   it('lists where the time went in app code, skipping libraries', () => {
@@ -24,7 +24,9 @@ describe('diagnose: slow interactions', () => {
       details: { processing: 200 },
       profile: [aHotFrame({ functionName: 'crunch', totalMs: 180, source: location('src/lib/data.ts', 8) })],
     })
-    const hot = diagnose(issue).find((f) => typeof f !== 'string' && f.text.startsWith('Where the time went'))
+    const hot = diagnose(issue).find(
+      (finding) => typeof finding !== 'string' && finding.text.startsWith('Where the time went'),
+    )
     expect(hot).toEqual({
       text: 'Where the time went in your code:',
       items: ['`crunch()` · **180ms** · `src/lib/data.ts:8`'],
@@ -45,6 +47,26 @@ describe('diagnose: forced reflow', () => {
       '**40 layout reads** via `offsetHeight` in `arrange()` (`src/Board.tsx:13`), averaging 2ms each: **80ms** of synchronous layout in total.',
     )
     expect(findings[1]).toContain('layout thrashing')
+  })
+
+  it('writes large counts and times the way people read them', () => {
+    const issue = anIssue({
+      kind: 'forced-reflow',
+      value: 20_096,
+      details: { layoutReads: 24_300, readVia: 'offsetHeight', avgReadMs: 0.83 },
+    })
+    const [first] = texts(diagnose(issue))
+    expect(first).toContain('**24,300 layout reads**')
+    expect(first).toContain('**20.1s** of synchronous layout')
+  })
+
+  it('names the measured element by its last selector step', () => {
+    const issue = anIssue({
+      kind: 'forced-reflow',
+      details: { layoutReads: 2, readVia: 'offsetHeight', avgReadMs: 2 },
+      element: { selector: 'div.shell > main > div.tile:nth-of-type(1)', tagName: 'div', label: 'div' },
+    })
+    expect(texts(diagnose(issue))).toContain('The element being measured was `div.tile:nth-of-type(1)`.')
   })
 
   it('points at framework hooks when no app code was sampled', () => {
@@ -71,7 +93,7 @@ describe('diagnose: slow renders', () => {
 
   it('suggests startTransition for user-blocking updates', () => {
     const issue = anIssue({ kind: 'slow-render', details: { priority: 'user-blocking', componentsRendered: 1 } })
-    expect(texts(diagnose(issue)).some((f) => f.includes('`startTransition`'))).toBe(true)
+    expect(texts(diagnose(issue)).some((finding) => finding.includes('`startTransition`'))).toBe(true)
   })
 })
 

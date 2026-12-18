@@ -209,7 +209,12 @@ export const DOCS: Record<IssueKind, DocLink[]> = {
 /** For heavy downloads, put the guide for that kind of file first. */
 export function docsFor(kind: IssueKind, resourceType?: string): DocLink[] {
   const list = DOCS[kind]
+
   if (kind !== 'heavy-resource' || !resourceType) return list
+
   const preferred = { image: 'Image performance', script: 'Code splitting', font: 'Font best practices' }[resourceType]
-  return preferred ? [...list].sort((a, b) => Number(b.title === preferred) - Number(a.title === preferred)) : list
+
+  return preferred
+    ? [...list].sort((left, right) => Number(right.title === preferred) - Number(left.title === preferred))
+    : list
 }

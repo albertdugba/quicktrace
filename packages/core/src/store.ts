@@ -1,5 +1,7 @@
-import type { Issue, Rect } from '@quicktrace/protocol'
+import type { Issue, Rect, Severity } from '@quicktrace/protocol'
 import { ownerComponent } from './components'
+import { issueIdOf } from './issue-id'
+import { primaryLocation } from './primary-location'
 import { rate } from './thresholds'
 
 export type IssueInput = Omit<Issue, 'id' | 'severity' | 'firstSeen' | 'lastSeen' | 'count'>
@@ -16,12 +18,51 @@ export type StoreEvent =
   | { type: 'removed'; id: string }
   | { type: 'cleared' }
 
+/** One observation of a problem, whether or not it was over budget. */
+export interface Measurement {
+  fingerprint: string
+  kind: Issue['kind']
+  page: string
+  /** Source file it was traced to, when known. */
+  file?: string
+  value: number
+  isOverBudget: boolean
+  at?: Issue['at']
+}
+
 export interface StoreOptions {
   maxIssues?: number
   /** Called for every occurrence that is over budget (e.g. to draw it on a DevTools track). */
   onOccurrence?: (input: IssueInput & { severity: Issue['severity'] }) => void
   now?: () => number
+  /**
+   * When an occurrence happened, for `firstSeen`/`lastSeen`. Collectors report
+   * in batches, so the time of the report would squash a recurring problem's
+   * occurrences together. Default: when it is reported.
+   */
+  timeOf?: (input: IssueInput) => number
 }
+
+/** Fills in the owning component, and scopes the fingerprint to the page unless the issue is about a file. */
+function normalizeInput(raw: IssueInput): IssueInput {
+  const owner = !raw.component && !raw.element?.component ? ownerComponent(raw) : undefined
+  const withOwner = owner ? { ...raw, component: owner } : raw
+
+  // The same problem on two routes is two issues; a heavy file is one issue wherever it loads.
+  const isPageIndependent = raw.kind === 'heavy-resource' || raw.kind === 'render-blocking'
+
+  return isPageIndependent ? withOwner : { ...withOwner, fingerprint: `${raw.page}|${raw.fingerprint}` }
+}
+
+const measurementOf = (input: IssueInput, isOverBudget: boolean): Measurement => ({
+  fingerprint: input.fingerprint,
+  kind: input.kind,
+  page: input.page,
+  file: primaryLocation(input)?.file,
+  value: input.value,
+  isOverBudget,
+  at: input.at,
+})
 
 export class IssueStore {
   private issues = new Map<string, Issue>()
@@ -29,60 +70,71 @@ export class IssueStore {
   private evidence = new Map<string, Evidence>()
   private ignored = new Set<string>()
   private listeners = new Set<(event: StoreEvent) => void>()
-  private seq = 0
+  private measurementListeners = new Set<(measurement: Measurement) => void>()
   private readonly max: number
-  private readonly now: () => number
+  private readonly timeOf: (input: IssueInput) => number
   private readonly onOccurrence?: StoreOptions['onOccurrence']
 
   constructor(options: StoreOptions = {}) {
     this.max = options.maxIssues ?? 200
-    this.now = options.now ?? (() => Date.now())
+    const now = options.now ?? (() => Date.now())
+
+    this.timeOf = options.timeOf ?? (() => now())
     this.onOccurrence = options.onOccurrence
   }
 
   /** Records an observation. Returns the issue, or null when within budget or ignored. */
   report(raw: IssueInput, evidence?: Evidence): Issue | null {
-    if (!raw.component && !raw.element?.component) {
-      const owner = ownerComponent(raw)
-      if (owner) raw = { ...raw, component: owner }
-    }
-    // The same problem on two routes is two issues; a heavy file is one issue wherever it loads.
-    const global = raw.kind === 'heavy-resource' || raw.kind === 'render-blocking'
-    const input = global ? raw : { ...raw, fingerprint: `${raw.page}|${raw.fingerprint}` }
+    const input = normalizeInput(raw)
     if (this.ignored.has(input.fingerprint)) return null
+
     const severity = rate(input.value, input.threshold)
+
+    this.emitMeasurement(measurementOf(input, !!severity))
     if (!severity) return null
+
     this.onOccurrence?.({ ...input, severity })
 
-    const now = this.now()
+    const now = this.timeOf(input)
     const existingId = this.byFingerprint.get(input.fingerprint)
     const existing = existingId ? this.issues.get(existingId) : undefined
 
-    if (existing) {
-      // Ties refresh the evidence too: a later repeat may carry better attribution.
-      const worse = input.value >= existing.value
-      const updated: Issue = worse
-        ? { ...existing, ...input, page: existing.page, severity, lastSeen: now, count: existing.count + 1 }
-        : { ...existing, lastSeen: now, count: existing.count + 1 }
-      this.issues.set(existing.id, updated)
-      if (worse && evidence) this.evidence.set(existing.id, evidence)
-      this.emit({ type: 'updated', issue: updated })
-      return updated
-    }
+    return existing
+      ? this.recordRepeat(existing, input, severity, now, evidence)
+      : this.recordFirst(input, severity, now, evidence)
+  }
 
+  private recordRepeat(existing: Issue, input: IssueInput, severity: Severity, now: number, evidence?: Evidence) {
+    // Ties refresh the evidence too: a later repeat may carry better attribution.
+    const isWorse = input.value >= existing.value
+    const repeat = { lastSeen: now, count: existing.count + 1 }
+    const updated: Issue = isWorse
+      ? { ...existing, ...input, page: existing.page, severity, ...repeat }
+      : { ...existing, ...repeat }
+
+    this.issues.set(existing.id, updated)
+    if (isWorse && evidence) this.evidence.set(existing.id, evidence)
+    this.emit({ type: 'updated', issue: updated })
+
+    return updated
+  }
+
+  private recordFirst(input: IssueInput, severity: Severity, now: number, evidence?: Evidence) {
     const issue: Issue = {
       ...input,
-      id: `qt_${(++this.seq).toString(36)}`,
+      id: issueIdOf(input.fingerprint),
       severity,
       firstSeen: now,
       lastSeen: now,
       count: 1,
     }
+
     this.issues.set(issue.id, issue)
     this.byFingerprint.set(issue.fingerprint, issue.id)
     if (evidence) this.evidence.set(issue.id, evidence)
     this.evictOverflow()
     this.emit({ type: 'added', issue })
+
     return issue
   }
 
@@ -97,7 +149,7 @@ export class IssueStore {
   /** Live elements still attached to the document for an issue. */
   elementsFor(id: string): Element[] {
     const refs = this.evidence.get(id)?.elements ?? []
-    return refs.map((r) => r.deref()).filter((el): el is Element => !!el?.isConnected)
+    return refs.map((ref) => ref.deref()).filter((element): element is Element => !!element?.isConnected)
   }
 
   shiftsFor(id: string): Evidence['shifts'] {
@@ -108,6 +160,7 @@ export class IssueStore {
   ignore(id: string): void {
     const issue = this.issues.get(id)
     if (!issue) return
+
     this.ignored.add(issue.fingerprint)
     this.remove(id)
   }
@@ -115,6 +168,7 @@ export class IssueStore {
   remove(id: string): void {
     const issue = this.issues.get(id)
     if (!issue) return
+
     this.issues.delete(id)
     this.byFingerprint.delete(issue.fingerprint)
     this.evidence.delete(id)
@@ -133,9 +187,19 @@ export class IssueStore {
     return () => this.listeners.delete(listener)
   }
 
+  /** Hears every measurement, within budget too: fix checks need the value after a fix. */
+  onMeasurement(listener: (measurement: Measurement) => void): () => void {
+    this.measurementListeners.add(listener)
+    return () => this.measurementListeners.delete(listener)
+  }
+
+  private emitMeasurement(measurement: Measurement): void {
+    for (const listener of this.measurementListeners) listener(measurement)
+  }
+
   private evictOverflow(): void {
     if (this.issues.size <= this.max) return
-    const oldest = [...this.issues.values()].sort((a, b) => a.lastSeen - b.lastSeen)[0]
+    const oldest = [...this.issues.values()].sort((left, right) => left.lastSeen - right.lastSeen)[0]
     if (oldest) this.remove(oldest.id)
   }
 

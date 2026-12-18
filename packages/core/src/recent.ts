@@ -19,15 +19,24 @@ export interface RecentShift {
 
 const MAX = 300
 
+const listeners = new Set<() => void>()
+
 export const recent = {
   interactions: [] as RecentInteraction[],
   shifts: [] as RecentShift[],
-  addInteraction(i: RecentInteraction) {
-    this.interactions.push(i)
+  addInteraction(interaction: RecentInteraction) {
+    this.interactions.push(interaction)
     if (this.interactions.length > MAX) this.interactions.shift()
+    for (const listener of listeners) listener()
   },
-  addShift(s: RecentShift) {
-    this.shifts.push(s)
+  addShift(shift: RecentShift) {
+    this.shifts.push(shift)
     if (this.shifts.length > MAX) this.shifts.shift()
+    for (const listener of listeners) listener()
+  },
+  /** Called after every new interaction or shift. */
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener)
+    return () => listeners.delete(listener)
   },
 }

@@ -21,7 +21,7 @@ const issue = (over: Partial<Issue>): Issue =>
     ...over,
   }) as Issue
 
-const loc = (file: string, line: number) => ({ file, line, column: 1 })
+const location = (file: string, line: number) => ({ file, line, column: 1 })
 
 describe('buildFixes', () => {
   it('merges a slow click with the reflow inside its handler, cause first', () => {
@@ -30,14 +30,16 @@ describe('buildFixes', () => {
       value: 832,
       details: { event: 'click' },
       element: { selector: 'button', label: 'button "Arrange tiles"' } as Issue['element'],
-      profile: [{ functionName: 'arrange', samples: 70, totalMs: 700, selfMs: 700, source: loc('src/Board.vue', 9) }],
+      profile: [
+        { functionName: 'arrange', samples: 70, totalMs: 700, selfMs: 700, source: location('src/Board.vue', 9) },
+      ],
     })
     const reflow = issue({
       kind: 'forced-reflow',
       value: 787,
       threshold: { needsImprovement: 10, poor: 30 },
       details: { layoutReads: 900 },
-      callSite: { functionName: 'Board.arrange', source: loc('src/Board.vue', 13) },
+      callSite: { functionName: 'Board.arrange', source: location('src/Board.vue', 13) },
     })
     const [fix, ...rest] = buildFixes([click, reflow])
     expect(rest).toHaveLength(0)
@@ -91,7 +93,7 @@ describe('buildFixes', () => {
       threshold: { needsImprovement: 50, poor: 150 },
       details: { frameDuration: 210 },
     })
-    expect(buildFixes([minor, major]).map((f) => f.primary)).toEqual([major, minor])
+    expect(buildFixes([minor, major]).map((fix) => fix.primary)).toEqual([major, minor])
   })
 })
 
@@ -104,7 +106,7 @@ describe('buildFixes across pages', () => {
         value: 150,
         threshold: { needsImprovement: 50, poor: 150 },
         details: { frameDuration: 200 },
-        callSite: { functionName: 'crunch', source: loc('src/Analytics.vue', 8) },
+        callSite: { functionName: 'crunch', source: location('src/Analytics.vue', 8) },
       })
     const fixes = buildFixes([at('/analytics'), at('/')])
     expect(fixes).toHaveLength(1)

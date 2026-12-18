@@ -21,12 +21,15 @@ export function isIgnoredURL(url: string): boolean {
 /** Parses a V8 `Error().stack` string. Other engines return []. */
 export function parseStack(stack: string | undefined): RawFrame[] {
   if (!stack) return []
+
   const frames: RawFrame[] = []
+
   for (const line of stack.split('\n')) {
-    const m = /^\s*at (?:(.+?) \()?((?:https?|file):\/\/.+?):(\d+):(\d+)\)?\s*$/.exec(line)
-    if (!m) continue
-    frames.push({ functionName: m[1] ?? '', url: m[2]!, line: Number(m[3]), column: Number(m[4]) })
+    const match = /^\s*at (?:(.+?) \()?((?:https?|file):\/\/.+?):(\d+):(\d+)\)?\s*$/.exec(line)
+    if (!match) continue
+    frames.push({ functionName: match[1] ?? '', url: match[2]!, line: Number(match[3]), column: Number(match[4]) })
   }
+
   return frames
 }
 
@@ -41,20 +44,23 @@ export type AnyFunction = (...args: never[]) => unknown
  */
 export function captureStack(below?: AnyFunction): RawFrame[] {
   // V8-only knobs; harmless elsewhere.
-  const E = Error as ErrorConstructor & {
+  const ErrorWithCapture = Error as ErrorConstructor & {
     stackTraceLimit?: number
-    captureStackTrace?: (target: object, fn?: AnyFunction) => void
+    captureStackTrace?: (target: object, constructorOpt?: AnyFunction) => void
   }
-  const limit = E.stackTraceLimit
-  E.stackTraceLimit = 40
+  const limit = ErrorWithCapture.stackTraceLimit
+
+  ErrorWithCapture.stackTraceLimit = 40
   let stack: string | undefined
-  if (below && E.captureStackTrace) {
+
+  if (below && ErrorWithCapture.captureStackTrace) {
     const holder: { stack?: string } = {}
-    E.captureStackTrace(holder, below)
+    ErrorWithCapture.captureStackTrace(holder, below)
     stack = holder.stack
   } else stack = new Error().stack
-  E.stackTraceLimit = limit
-  return parseStack(stack).filter((f) => !OWN_CODE.test(f.url))
+  ErrorWithCapture.stackTraceLimit = limit
+
+  return parseStack(stack).filter((frame) => !OWN_CODE.test(frame.url))
 }
 
 /** A source-mapped file that is Quicktrace itself. */
@@ -62,7 +68,7 @@ export const isOwnSource = (file: string) => OWN_CODE.test(file) || DEVTOOLS_COD
 
 /** First frame of app code (not a dependency, not a dev tool). */
 export function firstAppFrame(frames: RawFrame[]): RawFrame | undefined {
-  return frames.find((f) => !isIgnoredURL(f.url) && !libraryOf(f.url))
+  return frames.find((frame) => !isIgnoredURL(frame.url) && !libraryOf(frame.url))
 }
 
 export function cleanFunctionName(name: string): string {
@@ -75,17 +81,21 @@ export function cleanFunctionName(name: string): string {
 /** Resolves raw frames to original sources; dependency frames are labelled, not resolved. */
 export async function resolveFrames(frames: RawFrame[]): Promise<CodeFrame[]> {
   return Promise.all(
-    frames.map(async (f): Promise<CodeFrame | null> => {
-      const library = libraryOf(f.url)
-      const functionName = cleanFunctionName(f.functionName)
+    frames.map(async (frame): Promise<CodeFrame | null> => {
+      const library = libraryOf(frame.url)
+      const functionName = cleanFunctionName(frame.functionName)
+
       if (library) return { functionName, library }
-      const source = await resolveLineColumn(f.url, f.line, f.column)
+
+      const source = await resolveLineColumn(frame.url, frame.line, frame.column)
       const name = source?.functionName && !functionName ? source.functionName : functionName
       // Bundled dev servers: classify by where the code really comes from.
       if (source && isOwnSource(source.file)) return null
-      const lib = source && libraryOfSource(source.file)
-      if (lib) return { functionName: name, library: lib }
+
+      const sourceLibrary = source && libraryOfSource(source.file)
+      if (sourceLibrary) return { functionName: name, library: sourceLibrary }
+
       return { functionName: name, source }
     }),
-  ).then((list) => list.filter((f): f is CodeFrame => f !== null))
+  ).then((list) => list.filter((frame): frame is CodeFrame => frame !== null))
 }

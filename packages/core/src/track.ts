@@ -18,9 +18,12 @@ type TimeStamp = (
  */
 export function drawOnTrack(issue: Pick<Issue, 'title' | 'severity' | 'at'>): void {
   if (!issue.at) return
+
   const timeStamp = console.timeStamp as unknown as TimeStamp | undefined
   if (typeof timeStamp !== 'function') return
+
   const end = Math.max(issue.at.end, issue.at.start + 1)
+
   try {
     timeStamp.call(
       console,

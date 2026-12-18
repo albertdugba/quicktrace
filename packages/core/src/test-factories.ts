@@ -1,5 +1,5 @@
 import type { HotFrame, Issue, ScriptAttribution, SourceLocation } from '@quicktrace/protocol'
-import type { EventTimingEntry, LoAFScript } from './loaf'
+import type { EventTimingEntry, LoAFEntry, LoAFScript } from './loaf'
 
 // Test-only builders: small, explicit inputs with only the fields a test cares about overridden.
 
@@ -51,6 +51,20 @@ export function aLoAFScript(overrides: Partial<LoAFScript> = {}): LoAFScript {
     forcedStyleAndLayoutDuration: 0,
     ...overrides,
   }
+}
+
+export function aLoAFEntry(overrides: Partial<LoAFEntry> = {}): LoAFEntry {
+  return {
+    name: 'long-animation-frame',
+    entryType: 'long-animation-frame',
+    startTime: 1000,
+    duration: 120,
+    blockingDuration: 70,
+    renderStart: 0,
+    styleAndLayoutStart: 0,
+    scripts: [],
+    ...overrides,
+  } as LoAFEntry
 }
 
 export function aScript(overrides: Partial<ScriptAttribution> = {}): ScriptAttribution {

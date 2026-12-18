@@ -9,13 +9,14 @@ let installed = false
 
 export function trackVisibility(): void {
   if (installed || typeof document === 'undefined') return
+
   installed = true
   // Chromium records visibility changes from page start, so we see the ones
   // that happened before Quicktrace loaded.
-  for (const e of performance.getEntriesByType?.('visibility-state') ?? []) {
-    if (e.name === 'hidden') hiddenSince ??= e.startTime
+  for (const entry of performance.getEntriesByType?.('visibility-state') ?? []) {
+    if (entry.name === 'hidden') hiddenSince ??= entry.startTime
     else if (hiddenSince !== undefined) {
-      spans.push([hiddenSince, e.startTime])
+      spans.push([hiddenSince, entry.startTime])
       hiddenSince = undefined
     }
   }
@@ -39,5 +40,5 @@ export function trackVisibility(): void {
 /** Whether the page was hidden at any point between start and end. */
 export function wasHidden(start: number, end: number): boolean {
   if (hiddenSince !== undefined && hiddenSince <= end) return true
-  return spans.some(([a, b]) => a <= end && b >= start)
+  return spans.some(([spanStart, spanEnd]) => spanStart <= end && spanEnd >= start)
 }

@@ -15,7 +15,9 @@ export function libraryOfSource(file: string): string | undefined {
 export function toProjectPath(path: string): string {
   let projectPath = path.replace(/^\/@fs/, '')
   const root = globalThis.__QUICKTRACE_CONFIG__?.root
+
   if (root && projectPath.startsWith(`${root}/`)) projectPath = projectPath.slice(root.length + 1)
+
   return projectPath.replace(/^\/+/, '')
 }
 

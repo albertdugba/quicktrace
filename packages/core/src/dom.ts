@@ -10,27 +10,31 @@ export const COMPONENT_ATTR = 'data-qt-comp'
 
 export function isOwnNode(node: Node | null | undefined): boolean {
   if (!node) return false
-  const el = node instanceof Element ? node : node.parentElement
-  if (!el) return false
-  if (el.closest(HOST_TAG)) return true
+
+  const element = node instanceof Element ? node : node.parentElement
+  if (!element) return false
+  if (element.closest(HOST_TAG)) return true
   // Inside the overlay's shadow root, closest() can't see the host.
-  const root = el.getRootNode()
+  const root = element.getRootNode()
+
   return root instanceof ShadowRoot && root.host.tagName.toLowerCase() === HOST_TAG
 }
 
 export function parseSource(value: string | null | undefined): SourceLocation | undefined {
   if (!value) return undefined
+
   const match = /^(.*):(\d+):(\d+)$/.exec(value)
   if (!match) return undefined
+
   return { file: match[1]!, line: Number(match[2]), column: Number(match[3]) }
 }
 
-export function sourceOf(el: Element): SourceLocation | undefined {
-  return parseSource(el.closest(`[${SOURCE_ATTR}]`)?.getAttribute(SOURCE_ATTR))
+export function sourceOf(element: Element): SourceLocation | undefined {
+  return parseSource(element.closest(`[${SOURCE_ATTR}]`)?.getAttribute(SOURCE_ATTR))
 }
 
-export function componentOf(el: Element): string | undefined {
-  return el.closest(`[${COMPONENT_ATTR}]`)?.getAttribute(COMPONENT_ATTR) ?? hostComponentOf(el)
+export function componentOf(element: Element): string | undefined {
+  return element.closest(`[${COMPONENT_ATTR}]`)?.getAttribute(COMPONENT_ATTR) ?? hostComponentOf(element)
 }
 
 /**
@@ -38,12 +42,14 @@ export function componentOf(el: Element): string | undefined {
  * component: Angular's `<app-order-list>`, a Lit or Stencil `<x-date-picker>`.
  * The prefix (`app-`, `x-`) is dropped: `<app-order-list>` → `OrderList`.
  */
-export function hostComponentOf(el: Element): string | undefined {
-  for (let ancestor: Element | null = el; ancestor; ancestor = ancestor.parentElement) {
+export function hostComponentOf(element: Element): string | undefined {
+  for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
     const tag = ancestor.tagName.toLowerCase()
     if (!tag.includes('-') || tag === HOST_TAG) continue
     const parts = tag.split('-')
-    return (parts.length > 1 ? parts.slice(1) : parts).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('')
+    return (parts.length > 1 ? parts.slice(1) : parts)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join('')
   }
   return undefined
 }
@@ -53,25 +59,27 @@ function cssEscape(value: string): string {
 }
 
 /** Builds a short, reasonably unique selector without reading layout. */
-export function selectorFor(el: Element): string {
+export function selectorFor(element: Element): string {
   const parts: string[] = []
-  let node: Element | null = el
+  let node: Element | null = element
+
   while (node && node !== document.documentElement && parts.length < 4) {
     if (node.id) {
       parts.unshift(`#${cssEscape(node.id)}`)
       break
     }
     let part = node.tagName.toLowerCase()
-    const classes = [...node.classList].filter((c) => !c.startsWith('qt-')).slice(0, 2)
-    if (classes.length) part += classes.map((c) => `.${cssEscape(c)}`).join('')
+    const classes = [...node.classList].filter((className) => !className.startsWith('qt-')).slice(0, 2)
+    if (classes.length) part += classes.map((className) => `.${cssEscape(className)}`).join('')
     const parent: Element | null = node.parentElement
     if (parent) {
-      const siblings = [...parent.children].filter((s) => s.tagName === node!.tagName)
+      const siblings = [...parent.children].filter((sibling) => sibling.tagName === node!.tagName)
       if (siblings.length > 1) part += `:nth-of-type(${siblings.indexOf(node) + 1})`
     }
     parts.unshift(part)
     node = parent
   }
+
   return parts.join(' > ')
 }
 
@@ -94,46 +102,55 @@ const TEXT_TAGS = new Set([
   'th',
 ])
 
-export function labelFor(el: Element): string {
-  const tag = el.tagName.toLowerCase()
-  const comp = componentOf(el)
+export function labelFor(element: Element): string {
+  const tag = element.tagName.toLowerCase()
+  const component = componentOf(element)
+
   if (!TEXT_TAGS.has(tag) && tag !== 'img') {
     // Containers: their text is everything inside, which makes a useless label.
-    const cls = [...el.classList].filter((c) => !c.startsWith('qt-'))[0]
-    const name = el.id ? `${tag}#${el.id}` : cls ? `${tag}.${cls}` : tag
-    return comp && el.getAttribute(COMPONENT_ATTR) === comp ? `<${comp}> ${name}` : name
+    const cls = [...element.classList].filter((className) => !className.startsWith('qt-'))[0]
+    const name = elementName(tag, element.id, cls)
+    return component && element.getAttribute(COMPONENT_ATTR) === component ? `<${component}> ${name}` : name
   }
-  const aria = el.getAttribute('aria-label')
-  const text = (aria ?? el.textContent ?? '').trim().replace(/\s+/g, ' ')
+  const aria = element.getAttribute('aria-label')
+  const text = (aria ?? element.textContent ?? '').trim().replace(/\s+/g, ' ')
+
   if (tag === 'img') {
-    const alt = el.getAttribute('alt')
+    const alt = element.getAttribute('alt')
     return alt ? `img "${alt.slice(0, 40)}"` : 'img'
   }
+
   return text ? `${tag} "${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"` : tag
 }
 
-export function elementRef(el: Element): ElementRef {
+function elementName(tag: string, id: string, className: string | undefined): string {
+  if (id) return `${tag}#${id}`
+  if (className) return `${tag}.${className}`
+  return tag
+}
+
+export function elementRef(element: Element): ElementRef {
   return {
-    selector: selectorFor(el),
-    tagName: el.tagName.toLowerCase(),
-    label: labelFor(el),
-    component: componentOf(el),
-    source: sourceOf(el),
+    selector: selectorFor(element),
+    tagName: element.tagName.toLowerCase(),
+    label: labelFor(element),
+    component: componentOf(element),
+    source: sourceOf(element),
   }
 }
 
-export function toRect(r: DOMRectReadOnly): Rect {
-  return { x: r.x, y: r.y, width: r.width, height: r.height }
+export function toRect(rect: DOMRectReadOnly): Rect {
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
 }
 
 /** Strips Vite's cache-busting query and the origin, leaving a readable path. */
 export function cleanURL(url: string): string {
   try {
-    const u = new URL(url, location.href)
-    u.searchParams.delete('t')
-    u.searchParams.delete('v')
-    const path = u.pathname + (u.search === '?' ? '' : u.search)
-    return u.origin === location.origin ? path : u.href
+    const parsed = new URL(url, location.href)
+    parsed.searchParams.delete('t')
+    parsed.searchParams.delete('v')
+    const path = parsed.pathname + (parsed.search === '?' ? '' : parsed.search)
+    return parsed.origin === location.origin ? path : parsed.href
   } catch {
     return url
   }

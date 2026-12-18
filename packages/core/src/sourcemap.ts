@@ -30,7 +30,7 @@ const cache = new Map<string, Promise<Loaded | null>>()
 
 declare global {
   // Set by the bundler plugin so paths can be shown relative to the project.
-  var __QUICKTRACE_CONFIG__: { root?: string; mode?: string } | undefined
+  var __QUICKTRACE_CONFIG__: { root?: string; mode?: string; serverAddress?: string } | undefined
 }
 
 export { libraryOf, libraryOfSource, toProjectPath } from './sourcemap/source-path'
@@ -47,17 +47,17 @@ function loadCached(url: string): Promise<Loaded | null> {
 
 async function load(url: string): Promise<Loaded | null> {
   try {
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const code = await res.text()
+    const response = await fetch(url)
+    if (!response.ok) return null
+    const code = await response.text()
     const lineStarts = [0]
-    for (let i = 0; i < code.length; i++) if (code.charCodeAt(i) === 10) lineStarts.push(i + 1)
+    for (let index = 0; index < code.length; index++) if (code.charCodeAt(index) === 10) lineStarts.push(index + 1)
 
     let map: RawMap | null = null
     const ref = [...code.matchAll(/\/\/[#@] sourceMappingURL=([^\s'"]+)/g)].pop()?.[1]
     if (ref?.startsWith('data:')) {
       const b64 = ref.slice(ref.indexOf('base64,') + 7)
-      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      const bytes = Uint8Array.from(atob(b64), (character) => character.charCodeAt(0))
       map = JSON.parse(new TextDecoder().decode(bytes)) as RawMap
     } else if (ref) {
       const mapRes = await fetch(new URL(ref, url))
@@ -72,23 +72,25 @@ async function load(url: string): Promise<Loaded | null> {
 /** Resolves a character offset in a served module to its original source location. */
 export async function resolvePosition(url: string, charPosition: number): Promise<SourceLocation | undefined> {
   if (!url || charPosition < 0) return undefined
+
   const loaded = await loadCached(url)
   if (!loaded) return undefined
 
-  const genLine = lineOf(loaded.lineStarts, charPosition)
-  const genCol = charPosition - loaded.lineStarts[genLine]!
+  const generatedLine = lineOf(loaded.lineStarts, charPosition)
+  const generatedColumn = charPosition - loaded.lineStarts[generatedLine]!
   const { map } = loaded
 
   if (!map) {
     // No map: the served file is the source (plain JS).
     const path = toProjectPath(new URL(url).pathname)
-    return withSnippet({ file: path, line: genLine + 1, column: genCol + 1 }, loaded.code)
+    return withSnippet({ file: path, line: generatedLine + 1, column: generatedColumn + 1 }, loaded.code)
   }
 
-  const segments = segmentsForLine(map.mappings, genLine)
+  const segments = segmentsForLine(map.mappings, generatedLine)
   let best: Segment | undefined
-  for (const seg of segments) {
-    if (seg[0] <= genCol) best = seg
+
+  for (const segment of segments) {
+    if (segment[0] <= generatedColumn) best = segment
     else break
   }
   best ??= segments[0]
@@ -109,6 +111,7 @@ export async function resolvePosition(url: string, charPosition: number): Promis
     functionName: best[4] >= 0 ? map.names?.[best[4]] : undefined,
   }
   const content = map.sourcesContent?.[best[1]]
+
   return content ? withSnippet(location, content) : location
 }
 
@@ -116,25 +119,28 @@ function withSnippet(location: SourceLocation, content: string): SourceLocation 
   const lines = content.split('\n')
   const start = Math.max(1, location.line - SNIPPET_BEFORE)
   const end = Math.min(lines.length, location.line + SNIPPET_AFTER)
+
   return { ...location, snippet: { startLine: start, lines: lines.slice(start - 1, end) } }
 }
 
 /** Adds `library` and, for app code, the original `source` to each script. */
 export async function resolveScripts(scripts: ScriptAttribution[], rawURLs: Map<ScriptAttribution, string>) {
   return Promise.all(
-    scripts.map(async (s) => {
-      const raw = rawURLs.get(s) ?? s.sourceURL
+    scripts.map(async (script) => {
+      const raw = rawURLs.get(script) ?? script.sourceURL
       const library = libraryOf(raw)
-      if (library) return { ...s, library }
+      if (library) return { ...script, library }
       // Line/column (newer LoAF) is exact; the character offset is the fallback.
-      const source = s.line
-        ? await resolveLineColumn(raw, s.line, s.column ?? 1)
-        : await resolvePosition(raw, s.charPosition)
+      const source = script.line
+        ? await resolveLineColumn(raw, script.line, script.column ?? 1)
+        : await resolvePosition(raw, script.charPosition)
       // Bundled dev servers: the URL is an app chunk, but the source says whose code it is.
-      if (source && isQuicktraceSource(source.file)) return { ...s, library: QUICKTRACE_LIBRARY }
-      const lib = source && libraryOfSource(source.file)
-      if (lib) return { ...s, library: lib }
-      return source ? { ...s, source } : s
+      if (source && isQuicktraceSource(source.file)) return { ...script, library: QUICKTRACE_LIBRARY }
+
+      const sourceLibrary = source && libraryOfSource(source.file)
+      if (sourceLibrary) return { ...script, library: sourceLibrary }
+
+      return source ? { ...script, source } : script
     }),
   )
 }
@@ -146,8 +152,10 @@ export const QUICKTRACE_LIBRARY = 'quicktrace'
 export async function withElementSnippet<T extends { source?: SourceLocation }>(ref: T): Promise<T> {
   const src = ref.source
   if (!src || src.snippet || !/\.[cm]?[jt]sx?$/.test(src.file)) return ref
+
   const url = new URL(`/${src.file}`, location.origin).href
   const content = (await loadCached(url))?.map?.sourcesContent?.[0]
+
   return content ? { ...ref, source: withSnippet(src, content) } : ref
 }
 
@@ -160,5 +168,6 @@ export async function resolveLineColumn(
   const loaded = await loadCached(url)
   const start = loaded?.lineStarts[line - 1]
   if (start === undefined) return undefined
+
   return resolvePosition(url, start + Math.max(0, column - 1))
 }
