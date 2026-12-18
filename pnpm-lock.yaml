@@ -212,6 +212,65 @@ importers:
         specifier: ^8.4.0
         version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1)
 
+  apps/shop:
+    dependencies:
+      lucide-react:
+        specifier: ^1.85.0
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-router:
+        specifier: ^8.5.3
+        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@quicktrace/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      '@quicktrace/unplugin':
+        specifier: workspace:*
+        version: link:../../packages/unplugin
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.0(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1))
+      quicktrace:
+        specifier: workspace:*
+        version: link:../../packages/quicktrace
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.0
+        version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1)
+
+  apps/site:
+    dependencies:
+      '@quicktrace/overlay':
+        specifier: workspace:*
+        version: link:../../packages/overlay
+    devDependencies:
+      '@quicktrace/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.0
+        version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1)
+
   apps/vue-harbor:
     dependencies:
       vue:
@@ -263,10 +322,6 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1))
 
   packages/mcp:
-    dependencies:
-      '@quicktrace/protocol':
-        specifier: workspace:*
-        version: link:../protocol
     devDependencies:
       '@quicktrace/tsconfig':
         specifier: workspace:*
@@ -280,6 +335,9 @@ importers:
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1))
 
   packages/overlay:
     dependencies:
@@ -376,6 +434,9 @@ importers:
       '@babel/types':
         specifier: ^8.1.5
         version: 8.1.5
+      '@quicktrace/mcp':
+        specifier: workspace:*
+        version: link:../mcp
       '@quicktrace/react':
         specifier: workspace:*
         version: link:../react

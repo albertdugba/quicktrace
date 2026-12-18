@@ -11,22 +11,31 @@ export function annotateHTML(html: string, file: string): string {
   const position = positionsIn(html)
   const edits = new MagicString(html)
   // Tags inside comments and raw-text blocks aren't elements: blank them out in a copy we scan.
-  const scannable = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, (m) => ' '.repeat(m.length))
+  const scannable = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, (match) =>
+    ' '.repeat(match.length),
+  )
   const tags = /<([a-z][a-z0-9-]*)(?=[\s/>])/gi
+
   tags.lastIndex = bodyAt
 
   for (let match = tags.exec(scannable); match; match = tags.exec(scannable)) {
     if (SKIP_TAGS.has(match[1]!.toLowerCase())) continue
     const { line, column } = position(match.index)
-    edits.appendLeft(match.index + match[0].length, sourceAttributes(file, line, column))
+    edits.appendLeft(match.index + match[0].length, sourceAttributes({ file, line, column }))
   }
+
   return edits.toString()
 }
 
+interface LineColumn {
+  line: number
+  column: number
+}
+
 /** 1-based line and column of an offset in `text`. */
-export function positionsIn(text: string): (offset: number) => { line: number; column: number } {
+export function positionsIn(text: string): (offset: number) => LineColumn {
   const lineStarts = [0]
-  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) lineStarts.push(i + 1)
+  for (let index = 0; index < text.length; index++) if (text.charCodeAt(index) === 10) lineStarts.push(index + 1)
 
   return (offset) => {
     let index = 0

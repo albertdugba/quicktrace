@@ -5,8 +5,15 @@ export const COMPONENT_ATTR = 'data-qt-comp'
 
 export type Annotated = { code: string; map: ReturnType<MagicString['generateMap']> }
 
+interface SourceAttributesOptions {
+  file: string
+  line: number
+  column: number
+  component?: string
+}
+
 /** ` data-qt-src="file:line:col"`, plus the component when known. */
-export function sourceAttributes(file: string, line: number, column: number, component?: string): string {
+export function sourceAttributes({ file, line, column, component }: SourceAttributesOptions): string {
   const source = ` ${SOURCE_ATTR}="${file}:${line}:${column}"`
   return component ? `${source} ${COMPONENT_ATTR}="${component}"` : source
 }

@@ -16,6 +16,7 @@ function declarationOf(statement: Node): Node | null {
 
 function componentsIn(declaration: Node | null): ComponentSpan[] {
   if (!declaration) return []
+
   const name = idName(declaration)
   const isFunctionOrClass = declaration.type === 'FunctionDeclaration' || declaration.type === 'ClassDeclaration'
   if (isFunctionOrClass && isComponentName(name)) return [spanOf(name, declaration)]
@@ -25,6 +26,7 @@ function componentsIn(declaration: Node | null): ComponentSpan[] {
     const init = declarator.init as Node | null
     const declaredName = idName(declarator)
     const isComponent = isComponentName(declaredName) && !!init && /Function|Arrow|Call/.test(init.type)
+
     return isComponent ? [spanOf(declaredName, declarator)] : []
   })
 }
@@ -42,6 +44,7 @@ export function componentRegistry(components: ComponentSpan[], file: string): st
   const entries = components
     .map(([name, line]) => `[typeof ${name} !== 'undefined' ? ${name} : null, ${JSON.stringify(name)}, ${line}]`)
     .join(', ')
+
   return [
     `\n;((globalThis.__QT_SPANS__ ??= {})[${fileKey}] = ${spans});\n`,
     `\n;(() => { const r = (globalThis.__QT_COMPONENTS__ ??= new WeakMap()); for (const [c, n, l] of [${entries}]) if (c && (typeof c === 'function' || typeof c === 'object')) r.set(c, { name: n, file: ${fileKey}, line: l }) })();\n`,

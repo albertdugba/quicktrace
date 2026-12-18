@@ -20,7 +20,7 @@ export function vueComponentName(file: string): string {
     .split('/')
     .pop()!
     .replace(/\.vue$/, '')
-  return base.replace(/(^|[-_])(\w)/g, (_, __, letter: string) => letter.toUpperCase())
+  return base.replace(/(^|[-_])(\w)/g, (_match: string, _separator: string, letter: string) => letter.toUpperCase())
 }
 
 /**
@@ -50,23 +50,34 @@ export function annotateVue(
     if (tag.includes('-') || VUE_SKIP.has(tag) || isInComment(match.index!)) continue
     const offset = range.start + match.index!
     const { line, column } = position(offset)
-    edits.appendLeft(offset + 1 + tag.length, sourceAttributes(file, line, column, component))
+    edits.appendLeft(offset + 1 + tag.length, sourceAttributes({ file, line, column, component }))
     count++
   }
+
   return count > 0 ? finish(edits, sourceId) : null
 }
 
+interface TextRange {
+  start: number
+  end: number
+}
+
 /** The root template's contents; undefined when there is none or it isn't HTML (Pug and friends). */
-function templateRange(code: string): { start: number; end: number } | undefined {
+function templateRange(code: string): TextRange | undefined {
   const open = /^<template(\s[^>]*)?>/m.exec(code)
   if (!open || /\slang=["'](?!html)/.test(open[1] ?? '')) return undefined
+
   const start = open.index + open[0].length
   const end = code.lastIndexOf('</template>')
+
   return end > start ? { start, end } : undefined
 }
 
 /** Whether an offset in `template` falls inside an HTML comment, which can contain anything that looks like a tag. */
 function commentTest(template: string): (offset: number) => boolean {
-  const comments = [...template.matchAll(/<!--[\s\S]*?-->/g)].map((m) => [m.index!, m.index! + m[0].length])
+  const comments = [...template.matchAll(/<!--[\s\S]*?-->/g)].map((match) => [
+    match.index!,
+    match.index! + match[0].length,
+  ])
   return (offset) => comments.some(([from, to]) => offset >= from! && offset < to!)
 }

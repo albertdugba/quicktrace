@@ -4,6 +4,7 @@ export type Node = {
   type: string
   start?: number | null
   end?: number | null
+  /** Babel's own name for a node's source span. */
   loc?: { start: { line: number; column: number }; end: { line: number; column: number } } | null
   [key: string]: unknown
 }
