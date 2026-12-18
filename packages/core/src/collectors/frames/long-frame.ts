@@ -5,7 +5,7 @@ import { hotFrames, type ProfilerTrace } from '../../profiler'
 import { routes } from '../../routes'
 import { withElementSnippet } from '../../sourcemap'
 import type { CollectorContext } from '../context'
-import { navIdOf } from '../entry'
+import { navigationIdOf } from '../entry'
 import { rendersIn } from './renders'
 import { describeScript, elementFromInvoker, scriptKey, scriptsOf } from './scripts'
 
@@ -21,32 +21,33 @@ export function hotFunctionName(profile: HotFrame[]): string | undefined {
     profile.find((frame) => !frame.library)
   if (hot && hot.functionName !== ANONYMOUS) return `${hot.functionName}()`
   if (hot?.source) return `${hot.source.file.split('/').pop()}:${hot.source.line}`
+
   return undefined
 }
 
 /** Reports a long animation frame that no interaction claimed. */
-export async function reportLongFrame(ctx: CollectorContext, frame: LoAFEntry, trace: ProfilerTrace | null) {
+export async function reportLongFrame(context: CollectorContext, frame: LoAFEntry, trace: ProfilerTrace | null) {
   const scripts = await scriptsOf([frame])
   // A frame that only ran Quicktrace's own code is not the app's problem.
   if (frame.scripts.length > 0 && scripts.length === 0) return
 
   const end = frame.startTime + frame.duration
   const top = scripts[0]
-  const profile = trace ? await hotFrames(trace, frame.startTime, end) : []
+  const profile = trace ? await hotFrames({ trace, start: frame.startTime, end }) : []
   const where = hotFunctionName(profile) ?? (top ? describeScript(top) : 'style and layout work')
-  const el = top ? elementFromInvoker(top.invoker) : undefined
-  const renders = rendersIn(ctx, frame.startTime, end)
-  const element = el ? await withElementSnippet(elementRef(el)) : undefined
+  const invoker = top ? elementFromInvoker(top.invoker) : undefined
+  const renders = rendersIn(context, frame.startTime, end)
+  const element = invoker ? await withElementSnippet(elementRef(invoker)) : undefined
 
-  ctx.store.report(
+  context.store.report(
     {
       fingerprint: `long-frame|${top ? scriptKey(top) : 'render'}`,
       kind: 'long-frame',
       title: `Main thread blocked by ${where}`,
       value: Math.round(frame.blockingDuration),
       unit: 'ms',
-      threshold: ctx.thresholds['long-frame'],
-      page: routes().routeAt(end, navIdOf(frame)),
+      threshold: context.thresholds['long-frame'],
+      page: routes().routeAt(end, navigationIdOf(frame)),
       element,
       scripts,
       profile: profile.length ? profile : undefined,
@@ -58,6 +59,6 @@ export async function reportLongFrame(ctx: CollectorContext, frame: LoAFEntry, t
         styleAndLayout: frame.styleAndLayoutStart ? Math.round(end - frame.styleAndLayoutStart) : 0,
       },
     },
-    el ? { elements: [new WeakRef(el)] } : undefined,
+    invoker ? { elements: [new WeakRef(invoker)] } : undefined,
   )
 }

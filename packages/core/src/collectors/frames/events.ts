@@ -60,6 +60,7 @@ export function targetOf(entry: EventTimingEntry): Element | undefined {
   if (entry.target instanceof Element) return entry.target
   if (entry.target instanceof Node && entry.target.parentElement) return entry.target.parentElement
   if (!entry.targetSelector) return undefined
+
   try {
     return document.querySelector(entry.targetSelector) ?? undefined
   } catch {

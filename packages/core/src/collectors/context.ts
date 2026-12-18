@@ -1,6 +1,7 @@
 import type { RenderSummary } from '@quicktrace/protocol'
 import type { Sampler } from '../profiler'
 import type { IssueStore } from '../store'
+import type { ThreadLog } from '../thread'
 import type { Thresholds } from '../thresholds'
 
 /** Implemented by framework adapters (e.g. @quicktrace/react). */
@@ -11,11 +12,16 @@ export interface RenderSource {
    * Record renders of component instances inside one element, from now on.
    * Costs nothing until called; stop() ends the recording.
    */
-  watch?(el: Element): RenderWatch
+  watch?(element: Element): RenderWatch
+}
+
+interface RenderReport {
+  commits: number
+  renders: RenderSummary[]
 }
 
 export interface RenderWatch {
-  report(): { commits: number; renders: RenderSummary[] }
+  report(): RenderReport
   stop(): void
 }
 
@@ -26,6 +32,8 @@ export interface CollectorContext {
   renderSources: RenderSource[]
   /** Windows where the layout-read instrumentation already reported a reflow. */
   reflowWindows: Array<[number, number]>
+  /** Recent long frames, for the panel's main-thread strip. */
+  thread?: ThreadLog
   /** Turns on the stack-capturing layout-read wrappers (set by the reflow collector). */
   armReflowCapture?: () => void
 }

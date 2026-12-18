@@ -46,11 +46,14 @@ export async function scriptsOf(frames: LoAFEntry[], window?: [number, number]):
       rawURLs.set(attribution, script.sourceURL)
       return attribution
     })
-    .sort((a, b) => b.duration - a.duration)
+    .sort((left, right) => right.duration - left.duration)
     .slice(0, MAX_SCRIPTS)
 
-  const resolved = (await resolveScripts(scripts, rawURLs)).filter((s) => s.library !== QUICKTRACE_LIBRARY)
-  return resolved.sort((a, b) => Number(!!a.library) - Number(!!b.library) || b.duration - a.duration)
+  const resolved = (await resolveScripts(scripts, rawURLs)).filter((script) => script.library !== QUICKTRACE_LIBRARY)
+
+  return resolved.sort(
+    (left, right) => Number(!!left.library) - Number(!!right.library) || right.duration - left.duration,
+  )
 }
 
 function startedWithin(script: LoAFScript, [from, to]: [number, number]): boolean {
@@ -59,9 +62,11 @@ function startedWithin(script: LoAFScript, [from, to]: [number, number]): boolea
 
 /** A human name for a script: its function, else its library, file or invoker. */
 export function describeScript(script: ScriptAttribution): string {
-  const fn = script.source?.functionName || script.functionName
-  if (script.library) return fn ? `${fn} (${script.library})` : script.library
-  if (fn) return `${fn}()`
+  const functionName = script.source?.functionName || script.functionName
+
+  if (script.library) return functionName ? `${functionName} (${script.library})` : script.library
+  if (functionName) return `${functionName}()`
+
   return script.source?.file ?? (script.invoker || 'a script')
 }
 

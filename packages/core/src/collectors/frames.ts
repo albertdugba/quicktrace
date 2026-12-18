@@ -1,7 +1,10 @@
 import type { EventTimingEntry, LoAFEntry } from '../loaf'
 import { supports } from '../loaf'
+import { routes } from '../routes'
+import { toThreadFrame } from '../thread'
 import { trackVisibility } from '../visibility'
 import type { CollectorContext } from './context'
+import { navigationIdOf } from './entry'
 import { groupInteractions } from './frames/events'
 import { reportForcedReflows } from './frames/forced-reflow'
 import { reportInteraction } from './frames/interaction'
@@ -20,7 +23,7 @@ const EVENT_THRESHOLD_MS = 16
  * are buffered and processed together shortly after, which lets an interaction
  * claim the frames it caused instead of reporting them twice.
  */
-export function collectFrames(ctx: CollectorContext): () => void {
+export function collectFrames(context: CollectorContext): () => void {
   trackVisibility()
   const pendingEvents: EventTimingEntry[] = []
   const pendingFrames: LoAFEntry[] = []
@@ -34,15 +37,15 @@ export function collectFrames(ctx: CollectorContext): () => void {
     timer = undefined
     const events = pendingEvents.splice(0)
     const frames = pendingFrames.splice(0)
-    const trace = ctx.sampler && (events.length || frames.length) ? await ctx.sampler.snapshot() : null
+    const trace = context.sampler && (events.length || frames.length) ? await context.sampler.snapshot() : null
     const claimed = new Set<LoAFEntry>()
 
     for (const interaction of groupInteractions(events)) {
-      for (const frame of await reportInteraction(ctx, interaction, frames, trace)) claimed.add(frame)
+      for (const frame of await reportInteraction({ context, interaction, frames, trace })) claimed.add(frame)
     }
     for (const frame of frames) {
-      await reportForcedReflows(ctx, frame, trace)
-      if (!claimed.has(frame)) await reportLongFrame(ctx, frame, trace)
+      await reportForcedReflows(context, frame, trace)
+      if (!claimed.has(frame)) await reportLongFrame(context, frame, trace)
     }
   }
 
@@ -53,10 +56,12 @@ export function collectFrames(ctx: CollectorContext): () => void {
 
   const onFrames = (list: PerformanceObserverEntryList) => {
     const frames = list.getEntries() as LoAFEntry[]
+
     pendingFrames.push(...frames)
+    for (const frame of frames) logFrame(context, frame)
     // Arm exact-line reflow capture right away: reporting waits on CPU samples
     // and source maps, and a repeat (the next dragover) can come before that.
-    if (frames.some((frame) => hasForcedReflow(ctx, frame))) ctx.armReflowCapture?.()
+    if (frames.some((frame) => hasForcedReflow(context, frame))) context.armReflowCapture?.()
     schedule()
   }
 
@@ -73,8 +78,8 @@ export function collectFrames(ctx: CollectorContext): () => void {
   }
 }
 
-function hasForcedReflow(ctx: CollectorContext, frame: LoAFEntry): boolean {
-  const budget = ctx.thresholds['forced-reflow'].needsImprovement
+function hasForcedReflow(context: CollectorContext, frame: LoAFEntry): boolean {
+  const budget = context.thresholds['forced-reflow'].needsImprovement
   return frame.scripts.some((script) => !isOwnScript(script) && toAttribution(script).forcedLayoutDuration >= budget)
 }
 
@@ -84,7 +89,16 @@ function observe(
   options: Record<string, unknown> = {},
 ): PerformanceObserver | undefined {
   if (!supports(type)) return undefined
+
   const observer = new PerformanceObserver(callback)
+
   observer.observe({ type, buffered: true, ...options } as PerformanceObserverInit)
+
   return observer
+}
+
+function logFrame(context: CollectorContext, frame: LoAFEntry) {
+  if (!context.thread) return
+  const page = routes().routeAt(frame.startTime, navigationIdOf(frame))
+  context.thread.add(toThreadFrame(frame, page, isOwnScript))
 }
