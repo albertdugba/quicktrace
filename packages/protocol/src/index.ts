@@ -18,6 +18,12 @@ export type IssueKind =
 /** Mirrors the web-vitals rating scale. Issues are only raised above "good". */
 export type Severity = 'needs-improvement' | 'poor'
 
+/** A stretch of the performance timeline, in ms since the page started. */
+export interface TimeSpan {
+  start: number
+  end: number
+}
+
 export type Unit = 'ms' | 'score' | 'bytes' | 'ratio'
 
 export interface Rect {
@@ -150,7 +156,7 @@ export interface Issue {
   /** For interactions: each phase and what filled it. */
   phases?: InteractionPhase[]
   /** When the latest occurrence happened, on the performance timeline (ms since page start). */
-  at?: { start: number; end: number }
+  at?: TimeSpan
   resourceURL?: string
   /** Kind-specific measurements (breakdowns, sizes, ratios...). */
   details: Record<string, number | string | boolean>
@@ -194,4 +200,46 @@ export interface Capabilities {
     /** At least one component compiled by React Compiler was seen. */
     compiler: boolean
   }
+}
+
+/**
+ * What has to happen again before a fix can be judged:
+ * - `load`: the page loads again (LCP, assets, load-time shifts)
+ * - `interaction`: the developer repeats the gesture on the element
+ * - `recurring`: the problem repeated on its own about every `everyMs`
+ * - `repeat`: a one-off; any interaction on the page gives it a chance to recur
+ */
+export type FixTrigger =
+  | { type: 'load' }
+  | { type: 'interaction'; selector: string; label: string; gesture: string }
+  | { type: 'recurring'; everyMs: number }
+  | { type: 'repeat'; selector?: string; label?: string }
+
+/**
+ * `measured`: the same problem was measured again, and `after` is that value.
+ * `not-repeated`: its trigger happened again and the problem did not.
+ */
+export type FixEvidence = 'measured' | 'not-repeated'
+
+/** A check of whether an edit fixed an issue, kept across reloads of the tab. */
+export interface FixCheck {
+  /** The issue's id, stable across reloads for the same fingerprint. */
+  id: string
+  fingerprint: string
+  kind: IssueKind
+  title: string
+  page: string
+  unit: Unit
+  threshold: Threshold
+  /** The worst value before the fix. */
+  before: number
+  /** Source file the problem was traced to: a recurrence of the same kind there is the same problem. */
+  file?: string
+  status: 'waiting' | 'fixed' | 'still-slow'
+  evidence?: FixEvidence
+  after?: number
+  trigger: FixTrigger
+  /** Epoch ms. */
+  startedAt: number
+  settledAt?: number
 }
