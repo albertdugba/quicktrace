@@ -1,0 +1,2632 @@
+{
+  "issues": [
+    {
+      "fingerprint": "render-blocking|/fonts.css",
+      "kind": "render-blocking",
+      "title": "Render-blocking stylesheet: fonts.css",
+      "value": 614,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 100,
+        "poor": 500
+      },
+      "page": "/",
+      "resourceURL": "/fonts.css",
+      "details": {
+        "type": "stylesheet",
+        "bytes": 62
+      },
+      "id": "qt_1yhxvw11u80xxb",
+      "severity": "poor",
+      "firstSeen": 1797175371398,
+      "lastSeen": 1797175371398,
+      "count": 1
+    },
+    {
+      "fingerprint": "/|slow-render|initial|Layout|*",
+      "kind": "slow-render",
+      "title": "Initial render of <Layout> took 31ms",
+      "value": 31,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/",
+      "element": {
+        "selector": "#root > div.shell:nth-of-type(1)",
+        "tagName": "div",
+        "label": "<Layout> div.shell",
+        "component": "Layout",
+        "source": {
+          "file": "src/components/Layout.tsx",
+          "line": 150,
+          "column": 5,
+          "snippet": {
+            "startLine": 147,
+            "lines": [
+              "  }, [setPaletteOpen])",
+              "",
+              "  return (",
+              "    <div className=\"shell\">",
+              "      <Sidebar />",
+              "      <div className=\"main\">",
+              "        <Topbar />"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Layout",
+        "source": {
+          "file": "src/components/Layout.tsx",
+          "line": 136,
+          "column": 1,
+          "snippet": {
+            "startLine": 133,
+            "lines": [
+              "  )",
+              "}",
+              "",
+              "export function Layout() {",
+              "  const { setPaletteOpen } = useApp()",
+              "  useEffect(() => {",
+              "    const onKey = (e: KeyboardEvent) => {"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Topbar",
+          "count": 1,
+          "selfMs": 16.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 103,
+            "column": 1
+          }
+        },
+        {
+          "component": "Dashboard",
+          "count": 1,
+          "selfMs": 2,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Dashboard.tsx",
+            "line": 46,
+            "column": 1
+          }
+        },
+        {
+          "component": "LineChart",
+          "count": 1,
+          "selfMs": 0.7,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "component": "ThemeProvider",
+          "count": 1,
+          "selfMs": 0.7,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/lib/state.tsx",
+            "line": 20,
+            "column": 1
+          }
+        },
+        {
+          "component": "Sidebar",
+          "count": 1,
+          "selfMs": 0.7,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 29,
+            "column": 1
+          }
+        },
+        {
+          "component": "BarChart",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 57,
+            "column": 1
+          }
+        },
+        {
+          "component": "Card",
+          "count": 5,
+          "selfMs": 0.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 43,
+            "column": 1
+          }
+        },
+        {
+          "component": "Notifications",
+          "count": 1,
+          "selfMs": 0.3,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 64,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 789.799999833107,
+        "end": 820.2999999523163
+      },
+      "details": {
+        "componentsRendered": 65,
+        "cause": "initial",
+        "renderMs": 31,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "normal"
+      },
+      "id": "qt_1s65jmy07x45cg",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175371548.6,
+      "lastSeen": 1797175371548.6,
+      "count": 1
+    },
+    {
+      "fingerprint": "heavy-resource|/img/team-1800x700.png",
+      "kind": "heavy-resource",
+      "title": "Heavy image: team-1800x700.png",
+      "value": 3179973,
+      "unit": "bytes",
+      "threshold": {
+        "needsImprovement": 250000,
+        "poor": 1000000
+      },
+      "page": "/",
+      "resourceURL": "/img/team-1800x700.png",
+      "element": {
+        "selector": "main.content > div.page > section.card.team > img.team-photo",
+        "tagName": "img",
+        "label": "img \"The Relay sales team at the offsite\"",
+        "component": "Dashboard",
+        "source": {
+          "file": "src/pages/Dashboard.tsx",
+          "line": 113,
+          "column": 9
+        }
+      },
+      "details": {
+        "type": "image",
+        "transferSize": 3180273,
+        "decodedSize": 3179973,
+        "loadMs": 305
+      },
+      "id": "qt_1dhj70n1i31ydh",
+      "severity": "poor",
+      "firstSeen": 1797175371857,
+      "lastSeen": 1797175371857,
+      "count": 1
+    },
+    {
+      "fingerprint": "/|oversized-image|/img/team-1800x700.png",
+      "kind": "oversized-image",
+      "title": "Image 3× larger than displayed",
+      "value": 2.6,
+      "unit": "ratio",
+      "threshold": {
+        "needsImprovement": 2,
+        "poor": 4
+      },
+      "page": "/",
+      "resourceURL": "/img/team-1800x700.png",
+      "element": {
+        "selector": "main.content > div.page > section.card.team > img.team-photo",
+        "tagName": "img",
+        "label": "img \"The Relay sales team at the offsite\"",
+        "component": "Dashboard",
+        "source": {
+          "file": "src/pages/Dashboard.tsx",
+          "line": 113,
+          "column": 9
+        }
+      },
+      "details": {
+        "naturalSize": "1800×700",
+        "displayedSize": "560×218",
+        "devicePixelRatio": 2,
+        "bytes": 3179973,
+        "suggestedWidth": 1120
+      },
+      "id": "qt_0w555vn1cfm6p5",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175371876,
+      "lastSeen": 1797175394702,
+      "count": 3
+    },
+    {
+      "fingerprint": "/contacts|slow-render|mount|Contacts|Row",
+      "kind": "slow-render",
+      "title": "<Contacts> mounted 5,000 × <Row>",
+      "value": 505,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/contacts",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page",
+        "tagName": "div",
+        "label": "<Contacts> div.page",
+        "component": "Contacts",
+        "source": {
+          "file": "src/pages/Contacts.tsx",
+          "line": 116,
+          "column": 5,
+          "snippet": {
+            "startLine": 113,
+            "lines": [
+              "  )",
+              "",
+              "  return (",
+              "    <div className=\"page\">",
+              "      <PageHeader",
+              "        title=\"Contacts\"",
+              "        description={`${contacts.length.toLocaleString()} people across ${new Set(contacts.map((c) => c.company)).size} companies`}"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Contacts",
+        "source": {
+          "file": "src/pages/Contacts.tsx",
+          "line": 78,
+          "column": 1,
+          "snippet": {
+            "startLine": 75,
+            "lines": [
+              "  )",
+              "}",
+              "",
+              "export function Contacts() {",
+              "  const [query, setQuery] = useState('')",
+              "  const [status, setStatus] = useState<'all' | ContactStatus>('all')",
+              "  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'lastContacted', dir: -1 })"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Row",
+          "count": 5000,
+          "selfMs": 385.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "Contacts",
+          "count": 1,
+          "selfMs": 86.5,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 78,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 5000,
+          "selfMs": 18.5,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Badge",
+          "count": 5000,
+          "selfMs": 12.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 5744.099997639656,
+        "end": 6249.100000023842
+      },
+      "details": {
+        "componentsRendered": 15029,
+        "cause": "mount",
+        "renderMs": 505,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "normal"
+      },
+      "id": "qt_0j0j5e70yz7kpx",
+      "severity": "poor",
+      "firstSeen": 1797175376977.4001,
+      "lastSeen": 1797175376977.4001,
+      "count": 1
+    },
+    {
+      "fingerprint": "/contacts|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673",
+      "kind": "long-frame",
+      "title": "Main thread blocked by performWorkUntilDeadline (react-dom)",
+      "value": 507,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 50,
+        "poor": 150
+      },
+      "page": "/contacts",
+      "scripts": [
+        {
+          "invoker": "MessagePort.onmessage",
+          "invokerType": "event-listener",
+          "sourceURL": "/node_modules/.vite/deps/react-dom_client.js",
+          "functionName": "performWorkUntilDeadline",
+          "charPosition": 673,
+          "duration": 126,
+          "forcedLayoutDuration": 0,
+          "library": "react-dom"
+        },
+        {
+          "invoker": "FrameRequestCallback",
+          "invokerType": "user-callback",
+          "sourceURL": "/node_modules/.vite/deps/preact_hooks.js",
+          "functionName": "r",
+          "charPosition": 4129,
+          "duration": 13,
+          "forcedLayoutDuration": 0,
+          "library": "preact"
+        }
+      ],
+      "profile": [
+        {
+          "functionName": "commitRoot",
+          "samples": 47,
+          "totalMs": 470,
+          "selfMs": 0,
+          "library": "react-dom"
+        },
+        {
+          "functionName": "completeRoot",
+          "samples": 47,
+          "totalMs": 470,
+          "selfMs": 0,
+          "library": "react-dom"
+        }
+      ],
+      "renders": [
+        {
+          "component": "Row",
+          "count": 5000,
+          "selfMs": 385.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "Contacts",
+          "count": 1,
+          "selfMs": 86.5,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 78,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 5000,
+          "selfMs": 18.5,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Badge",
+          "count": 5000,
+          "selfMs": 12.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 6123.899999976158,
+        "end": 6680.899999976158
+      },
+      "details": {
+        "frameDuration": 557,
+        "scriptTime": 138,
+        "styleAndLayout": 0
+      },
+      "id": "qt_038d0d01j4ln92",
+      "severity": "poor",
+      "firstSeen": 1797175377409.2,
+      "lastSeen": 1797175377409.2,
+      "count": 1
+    },
+    {
+      "fingerprint": "/contacts|slow-render|update|Contacts|Row",
+      "kind": "slow-render",
+      "title": "<Contacts> update rendered 4,939 × <Row>",
+      "value": 543,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/contacts",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page",
+        "tagName": "div",
+        "label": "<Contacts> div.page",
+        "component": "Contacts",
+        "source": {
+          "file": "src/pages/Contacts.tsx",
+          "line": 116,
+          "column": 5,
+          "snippet": {
+            "startLine": 113,
+            "lines": [
+              "  )",
+              "",
+              "  return (",
+              "    <div className=\"page\">",
+              "      <PageHeader",
+              "        title=\"Contacts\"",
+              "        description={`${contacts.length.toLocaleString()} people across ${new Set(contacts.map((c) => c.company)).size} companies`}"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Contacts",
+        "source": {
+          "file": "src/pages/Contacts.tsx",
+          "line": 78,
+          "column": 1,
+          "snippet": {
+            "startLine": 75,
+            "lines": [
+              "  )",
+              "}",
+              "",
+              "export function Contacts() {",
+              "  const [query, setQuery] = useState('')",
+              "  const [status, setStatus] = useState<'all' | ContactStatus>('all')",
+              "  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'lastContacted', dir: -1 })"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Contacts",
+          "count": 1,
+          "selfMs": 108.9,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 78,
+            "column": 1
+          }
+        },
+        {
+          "component": "Row",
+          "count": 4939,
+          "selfMs": 410.5,
+          "reasons": ["props.onToggle", "props.onOpen"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 4939,
+          "selfMs": 16.3,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Badge",
+          "count": 4939,
+          "selfMs": 7.3,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["props.actions"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 7502.600000023842,
+        "end": 8045.799999952316
+      },
+      "details": {
+        "componentsRendered": 14827,
+        "cause": "state",
+        "renderMs": 543,
+        "rerenderedOnlyBecauseParent": 9886,
+        "priority": "immediate"
+      },
+      "id": "qt_1vxgdut0nvm8u7",
+      "severity": "poor",
+      "firstSeen": 1797175378774.1,
+      "lastSeen": 1797175380989.1,
+      "count": 4
+    },
+    {
+      "fingerprint": "/contacts|slow-interaction|keypress|div.page > div.toolbar:nth-of-type(1) > label.search > input",
+      "kind": "slow-interaction",
+      "title": "Slow keypress on <Contacts> input",
+      "value": 1016,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 200,
+        "poor": 500
+      },
+      "page": "/contacts",
+      "element": {
+        "selector": "div.page > div.toolbar:nth-of-type(1) > label.search > input",
+        "tagName": "input",
+        "label": "<Contacts> input",
+        "component": "Contacts",
+        "source": {
+          "file": "src/pages/Contacts.tsx",
+          "line": 135,
+          "column": 11,
+          "snippet": {
+            "startLine": 132,
+            "lines": [
+              "      <div className=\"toolbar\">",
+              "        <label className=\"search\">",
+              "          <Search size={15} />",
+              "          <input",
+              "            value={query}",
+              "            onChange={(e) => setQuery(e.target.value)}",
+              "            placeholder=\"Search name, company, email, tag…\""
+            ]
+          }
+        }
+      },
+      "scripts": [
+        {
+          "invoker": "DIV#root.oninput",
+          "invokerType": "event-listener",
+          "sourceURL": "/node_modules/.vite/deps/react-dom_client.js",
+          "functionName": "dispatchDiscreteEvent",
+          "charPosition": 747601,
+          "duration": 925,
+          "forcedLayoutDuration": 0,
+          "library": "react-dom"
+        }
+      ],
+      "phases": [
+        {
+          "name": "Input delay",
+          "ms": 2,
+          "parts": [],
+          "unattributedMs": 2
+        },
+        {
+          "name": "Processing",
+          "ms": 948,
+          "parts": [
+            {
+              "label": "dispatchDiscreteEvent (react-dom)",
+              "ms": 925,
+              "library": "react-dom"
+            }
+          ],
+          "unattributedMs": 23
+        },
+        {
+          "name": "Presentation",
+          "ms": 66,
+          "parts": [],
+          "unattributedMs": 66
+        }
+      ],
+      "profile": [
+        {
+          "functionName": "Row",
+          "samples": 34,
+          "totalMs": 340,
+          "selfMs": 60,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 33,
+            "column": 10,
+            "snippet": {
+              "startLine": 30,
+              "lines": ["  Churned: 'neutral',", "}", "", "function Row({", "  c,", "  selected,", "  onToggle,"]
+            }
+          }
+        },
+        {
+          "functionName": "relativeDate",
+          "samples": 24,
+          "totalMs": 240,
+          "selfMs": 240,
+          "source": {
+            "file": "src/lib/data.ts",
+            "line": 318,
+            "column": 17,
+            "snippet": {
+              "startLine": 315,
+              "lines": [
+                "  return `$${n}`",
+                "}",
+                "",
+                "export function relativeDate(t: number): string {",
+                "  const days = Math.round((NOW - t) / DAY)",
+                "  if (days <= 0) return 'Today'",
+                "  if (days === 1) return 'Yesterday'"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "Contacts",
+          "samples": 9,
+          "totalMs": 90,
+          "selfMs": 0,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 78,
+            "column": 17,
+            "snippet": {
+              "startLine": 75,
+              "lines": [
+                "  )",
+                "}",
+                "",
+                "export function Contacts() {",
+                "  const [query, setQuery] = useState('')",
+                "  const [status, setStatus] = useState<'all' | ContactStatus>('all')",
+                "  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'lastContacted', dir: -1 })"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "(anonymous)",
+          "samples": 6,
+          "totalMs": 60,
+          "selfMs": 60,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 177,
+            "column": 19,
+            "snippet": {
+              "startLine": 174,
+              "lines": [
+                "            </tr>",
+                "          </thead>",
+                "          <tbody>",
+                "            {rows.map((c) => (",
+                "              <Row",
+                "                key={c.id}",
+                "                c={c}"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "matches",
+          "samples": 3,
+          "totalMs": 30,
+          "selfMs": 10,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 21,
+            "column": 10,
+            "snippet": {
+              "startLine": 18,
+              "lines": [
+                "    .join('')",
+                "}",
+                "",
+                "function matches(c: Contact, q: string) {",
+                "  if (!q) return true",
+                "  const needle = normalise(q)",
+                "  return [c.name, c.company, c.email, c.city, c.title, ...c.tags].some((field) => normalise(field).includes(needle))"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "performWorkOnRoot",
+          "samples": 160,
+          "totalMs": 1600,
+          "selfMs": 0,
+          "library": "react-dom"
+        },
+        {
+          "functionName": "batchedUpdates$1",
+          "samples": 124,
+          "totalMs": 1240,
+          "selfMs": 0,
+          "library": "react-dom"
+        }
+      ],
+      "renders": [
+        {
+          "component": "Contacts",
+          "count": 1,
+          "selfMs": 108.9,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 78,
+            "column": 1
+          }
+        },
+        {
+          "component": "AppProvider",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/lib/state.tsx",
+            "line": 80,
+            "column": 1
+          }
+        },
+        {
+          "component": "Row",
+          "count": 4939,
+          "selfMs": 410.5,
+          "reasons": ["props.onToggle", "props.onOpen"],
+          "source": {
+            "file": "src/pages/Contacts.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 4940,
+          "selfMs": 16.4,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Badge",
+          "count": 4939,
+          "selfMs": 7.3,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 33,
+            "column": 1
+          }
+        },
+        {
+          "component": "Sidebar",
+          "count": 1,
+          "selfMs": 0.5,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 29,
+            "column": 1
+          }
+        },
+        {
+          "component": "Topbar",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 103,
+            "column": 1
+          }
+        },
+        {
+          "component": "Notifications",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 64,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 7136,
+        "end": 8152
+      },
+      "details": {
+        "event": "keypress",
+        "inputDelay": 2,
+        "processing": 948,
+        "presentationDelay": 66
+      },
+      "id": "qt_0pqcqag12tcgue",
+      "severity": "poor",
+      "firstSeen": 1797175378880.3,
+      "lastSeen": 1797175379346.1,
+      "count": 3
+    },
+    {
+      "fingerprint": "/deals|slow-render|mount|Deals|Avatar",
+      "kind": "slow-render",
+      "title": "<Deals> mounted 240 × <Avatar>",
+      "value": 88,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/deals",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page.wide",
+        "tagName": "div",
+        "label": "<Deals> div.page",
+        "component": "Deals",
+        "source": {
+          "file": "src/pages/Deals.tsx",
+          "line": 54,
+          "column": 5,
+          "snippet": {
+            "startLine": 51,
+            "lines": [
+              "  }",
+              "",
+              "  return (",
+              "    <div className=\"page wide\">",
+              "      <PageHeader",
+              "        title=\"Deals\"",
+              "        description={`${money(deals.filter((d) => d.stage !== 'Won').reduce((s, d) => s + d.value, 0))} open across ${deals.length} deals`}"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Deals",
+        "source": {
+          "file": "src/pages/Deals.tsx",
+          "line": 28,
+          "column": 1,
+          "snippet": {
+            "startLine": 25,
+            "lines": [
+              "  return index",
+              "}",
+              "",
+              "export function Deals() {",
+              "  const [deals, setDeals] = useState<Deal[]>(initialDeals)",
+              "  const [dragId, setDragId] = useState<number | null>(null)",
+              "  const [over, setOver] = useState<{ stage: Stage; index: number } | null>(null)"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Deals",
+          "count": 1,
+          "selfMs": 40.2,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Deals.tsx",
+            "line": 28,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 240,
+          "selfMs": 3.9,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        },
+        {
+          "component": "Anonymous",
+          "count": 241,
+          "selfMs": 35.6,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Deals.tsx",
+            "line": 59,
+            "column": 11
+          }
+        },
+        {
+          "component": "GripVertical",
+          "count": 240,
+          "selfMs": 6.5,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Deals.tsx",
+            "line": 92,
+            "column": 19
+          }
+        }
+      ],
+      "at": {
+        "start": 11212.799999952316,
+        "end": 11300.699999928474
+      },
+      "details": {
+        "componentsRendered": 743,
+        "cause": "mount",
+        "renderMs": 88,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "normal"
+      },
+      "id": "qt_1k38vag19adfra",
+      "severity": "poor",
+      "firstSeen": 1797175382029,
+      "lastSeen": 1797175382029,
+      "count": 1
+    },
+    {
+      "fingerprint": "/inbox|slow-render|mount|Inbox|Avatar",
+      "kind": "slow-render",
+      "title": "<Inbox> mounted 1,201 × <Avatar>",
+      "value": 129,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/inbox",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page.wide",
+        "tagName": "div",
+        "label": "<Inbox> div.page",
+        "component": "Inbox",
+        "source": {
+          "file": "src/pages/Inbox.tsx",
+          "line": 43,
+          "column": 5,
+          "snippet": {
+            "startLine": 40,
+            "lines": [
+              "  }",
+              "",
+              "  return (",
+              "    <div className=\"page wide inbox-page\">",
+              "      <PageHeader title=\"Inbox\" description={`${messages.length.toLocaleString()} conversations`} />",
+              "      <div className=\"inbox\">",
+              "        <aside className=\"mail-list\">"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Inbox",
+        "source": {
+          "file": "src/pages/Inbox.tsx",
+          "line": 26,
+          "column": 1,
+          "snippet": {
+            "startLine": 23,
+            "lines": [
+              "    .join('')",
+              "}",
+              "",
+              "export function Inbox() {",
+              "  const { markMessageRead } = useApp()",
+              "  const [openId, setOpenId] = useState<number | null>(messages[0]?.id ?? null)",
+              "  const [readIds, setReadIds] = useState<Set<number>>(new Set())"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Inbox",
+          "count": 1,
+          "selfMs": 124.1,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Inbox.tsx",
+            "line": 26,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 1201,
+          "selfMs": 3.4,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 13080.799999833107,
+        "end": 13209.799999952316
+      },
+      "details": {
+        "componentsRendered": 1228,
+        "cause": "mount",
+        "renderMs": 129,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "normal"
+      },
+      "id": "qt_1hveorg0ic4lmi",
+      "severity": "poor",
+      "firstSeen": 1797175383938.1,
+      "lastSeen": 1797175383938.1,
+      "count": 1
+    },
+    {
+      "fingerprint": "/inbox|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673",
+      "kind": "long-frame",
+      "title": "Main thread blocked by Inbox()",
+      "value": 95,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 50,
+        "poor": 150
+      },
+      "page": "/inbox",
+      "scripts": [
+        {
+          "invoker": "MessagePort.onmessage",
+          "invokerType": "event-listener",
+          "sourceURL": "/node_modules/.vite/deps/react-dom_client.js",
+          "functionName": "performWorkUntilDeadline",
+          "charPosition": 673,
+          "duration": 144,
+          "forcedLayoutDuration": 0,
+          "library": "react-dom"
+        }
+      ],
+      "profile": [
+        {
+          "functionName": "(anonymous)",
+          "samples": 9,
+          "totalMs": 90,
+          "selfMs": 70,
+          "source": {
+            "file": "src/pages/Inbox.tsx",
+            "line": 56,
+            "column": 19,
+            "snippet": {
+              "startLine": 53,
+              "lines": [
+                "          </div>",
+                "          {/* All 1,200 rows rendered at once. */}",
+                "          <ul>",
+                "            {list.map((m) => (",
+                "              <li key={m.id}>",
+                "                <button",
+                "                  className={`mail${m.id === openId ? ' active' : ''}${m.unread && !readIds.has(m.id) ? ' unread' : ''}`}"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "Inbox",
+          "samples": 9,
+          "totalMs": 90,
+          "selfMs": 0,
+          "source": {
+            "file": "src/pages/Inbox.tsx",
+            "line": 26,
+            "column": 17,
+            "snippet": {
+              "startLine": 23,
+              "lines": [
+                "    .join('')",
+                "}",
+                "",
+                "export function Inbox() {",
+                "  const { markMessageRead } = useApp()",
+                "  const [openId, setOpenId] = useState<number | null>(messages[0]?.id ?? null)",
+                "  const [readIds, setReadIds] = useState<Set<number>>(new Set())"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "relativeDate",
+          "samples": 2,
+          "totalMs": 20,
+          "selfMs": 20,
+          "source": {
+            "file": "src/lib/data.ts",
+            "line": 318,
+            "column": 17,
+            "snippet": {
+              "startLine": 315,
+              "lines": [
+                "  return `$${n}`",
+                "}",
+                "",
+                "export function relativeDate(t: number): string {",
+                "  const days = Math.round((NOW - t) / DAY)",
+                "  if (days <= 0) return 'Today'",
+                "  if (days === 1) return 'Yesterday'"
+              ]
+            }
+          }
+        },
+        {
+          "functionName": "runWithFiberInDEV",
+          "samples": 11,
+          "totalMs": 110,
+          "selfMs": 0,
+          "library": "react-dom"
+        },
+        {
+          "functionName": "performWorkOnRoot",
+          "samples": 11,
+          "totalMs": 110,
+          "selfMs": 0,
+          "library": "react-dom"
+        }
+      ],
+      "renders": [
+        {
+          "component": "AppProvider",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/lib/state.tsx",
+            "line": 80,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 1202,
+          "selfMs": 3.3,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Sidebar",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 29,
+            "column": 1
+          }
+        },
+        {
+          "component": "Topbar",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 103,
+            "column": 1
+          }
+        },
+        {
+          "component": "Layout",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 136,
+            "column": 1
+          }
+        },
+        {
+          "component": "CommandPalette",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/CommandPalette.tsx",
+            "line": 79,
+            "column": 1
+          }
+        },
+        {
+          "component": "Notifications",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 64,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 15900.299999952316,
+        "end": 16046.100000023842
+      },
+      "details": {
+        "frameDuration": 146,
+        "scriptTime": 144,
+        "styleAndLayout": 0
+      },
+      "component": "Inbox",
+      "id": "qt_0xdosdn0eqcl15",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175383864.3,
+      "lastSeen": 1797175386774.4001,
+      "count": 4
+    },
+    {
+      "fingerprint": "/inbox|slow-render|update|AppProvider|Avatar",
+      "kind": "slow-render",
+      "title": "<AppProvider> update rendered 1,202 × <Avatar>",
+      "value": 117,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/inbox",
+      "element": {
+        "selector": "#root > div.shell:nth-of-type(1)",
+        "tagName": "div",
+        "label": "<Layout> div.shell",
+        "component": "Layout",
+        "source": {
+          "file": "src/components/Layout.tsx",
+          "line": 150,
+          "column": 5,
+          "snippet": {
+            "startLine": 147,
+            "lines": [
+              "  }, [setPaletteOpen])",
+              "",
+              "  return (",
+              "    <div className=\"shell\">",
+              "      <Sidebar />",
+              "      <div className=\"main\">",
+              "        <Topbar />"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "AppProvider",
+        "source": {
+          "file": "src/lib/state.tsx",
+          "line": 80,
+          "column": 1,
+          "snippet": {
+            "startLine": 77,
+            "lines": [
+              "",
+              "const AppContext = createContext<AppState | null>(null)",
+              "",
+              "export function AppProvider({ children }: { children: ReactNode }) {",
+              "  const [now, setNow] = useState(() => new Date())",
+              "  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)",
+              "  const [readIds, setReadIds] = useState<Set<number>>(() => new Set())"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "AppProvider",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/lib/state.tsx",
+            "line": 80,
+            "column": 1
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 1202,
+          "selfMs": 3.3,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Sidebar",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 29,
+            "column": 1
+          }
+        },
+        {
+          "component": "Topbar",
+          "count": 1,
+          "selfMs": 0.4,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 103,
+            "column": 1
+          }
+        },
+        {
+          "component": "Layout",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 136,
+            "column": 1
+          }
+        },
+        {
+          "component": "CommandPalette",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/CommandPalette.tsx",
+            "line": 79,
+            "column": 1
+          }
+        },
+        {
+          "component": "Notifications",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 64,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 15927.000000238419,
+        "end": 16044.5
+      },
+      "details": {
+        "componentsRendered": 1249,
+        "cause": "state",
+        "renderMs": 117,
+        "rerenderedOnlyBecauseParent": 1215,
+        "priority": "normal"
+      },
+      "id": "qt_0zvon7a102ybuk",
+      "severity": "poor",
+      "firstSeen": 1797175384687.6,
+      "lastSeen": 1797175387660.7,
+      "count": 4
+    },
+    {
+      "fingerprint": "/inbox|slow-render|update|Inbox|Avatar",
+      "kind": "slow-render",
+      "title": "<Inbox> update rendered 1,202 × <Avatar>",
+      "value": 48,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/inbox",
+      "element": {
+        "selector": "aside.sidebar > nav > a.nav-item.active:nth-of-type(4) > svg.lucide.lucide-inbox",
+        "tagName": "svg",
+        "label": "svg.lucide",
+        "component": "Sidebar",
+        "source": {
+          "file": "src/components/Layout.tsx",
+          "line": 37,
+          "column": 7,
+          "snippet": {
+            "startLine": 34,
+            "lines": [
+              "        <span className=\"logo\">R</span>",
+              "        {!sidebarCollapsed && <span>Relay</span>}",
+              "      </div>",
+              "      <nav>",
+              "        {NAV.map(({ to, label, icon: Icon, end, badge }) => (",
+              "          <NavLink",
+              "            key={to}"
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Inbox",
+        "source": {
+          "file": "src/components/Layout.tsx",
+          "line": 37,
+          "column": 7,
+          "snippet": {
+            "startLine": 34,
+            "lines": [
+              "        <span className=\"logo\">R</span>",
+              "        {!sidebarCollapsed && <span>Relay</span>}",
+              "      </div>",
+              "      <nav>",
+              "        {NAV.map(({ to, label, icon: Icon, end, badge }) => (",
+              "          <NavLink",
+              "            key={to}"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "AppProvider",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/lib/state.tsx",
+            "line": 80,
+            "column": 1
+          }
+        },
+        {
+          "component": "Inbox",
+          "count": 2,
+          "selfMs": 43.8,
+          "reasons": ["parent", "state", "context"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 37,
+            "column": 7
+          }
+        },
+        {
+          "component": "Avatar",
+          "count": 1202,
+          "selfMs": 2.4,
+          "reasons": ["parent", "props.name"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 5,
+            "column": 1
+          }
+        },
+        {
+          "component": "Topbar",
+          "count": 1,
+          "selfMs": 0.3,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 103,
+            "column": 1
+          }
+        },
+        {
+          "component": "Sidebar",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 29,
+            "column": 1
+          }
+        },
+        {
+          "component": "Layout",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 136,
+            "column": 1
+          }
+        },
+        {
+          "component": "Notifications",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["context"],
+          "source": {
+            "file": "src/components/Layout.tsx",
+            "line": 64,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0,
+          "reasons": ["parent"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 16816.39999973774,
+        "end": 16864.100000023842
+      },
+      "details": {
+        "componentsRendered": 1249,
+        "cause": "state",
+        "renderMs": 48,
+        "rerenderedOnlyBecauseParent": 13,
+        "priority": "immediate"
+      },
+      "id": "qt_1xulj841dtjgqu",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175385795.2,
+      "lastSeen": 1797175387592.4001,
+      "count": 3
+    },
+    {
+      "fingerprint": "/reports|slow-render|mount|Reports|*",
+      "kind": "slow-render",
+      "title": "<Reports> took 31ms to mount",
+      "value": 31,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/reports",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page",
+        "tagName": "div",
+        "label": "<Reports> div.page",
+        "component": "Reports",
+        "source": {
+          "file": "src/pages/Reports.tsx",
+          "line": 60,
+          "column": 5,
+          "snippet": {
+            "startLine": 57,
+            "lines": [
+              "  )",
+              "",
+              "  return (",
+              "    <div className=\"page\">",
+              "      <PageHeader",
+              "        title=\"Reports\"",
+              "        description=\"Revenue by product and region\""
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Reports",
+        "source": {
+          "file": "src/pages/Reports.tsx",
+          "line": 49,
+          "column": 1,
+          "snippet": {
+            "startLine": 46,
+            "lines": [
+              "  return 12",
+              "}",
+              "",
+              "export function Reports() {",
+              "  const [range, setRange] = useState<Range>(90)",
+              "  const [region, setRegion] = useState<Region>('All')",
+              "  const data = aggregate(range, region)"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Reports",
+          "count": 1,
+          "selfMs": 27.6,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/pages/Reports.tsx",
+            "line": 49,
+            "column": 1
+          }
+        },
+        {
+          "component": "LineChart",
+          "count": 1,
+          "selfMs": 0.8,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "component": "Donut",
+          "count": 1,
+          "selfMs": 0.3,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 81,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0.2,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        },
+        {
+          "component": "BarChart",
+          "count": 1,
+          "selfMs": 0.2,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 57,
+            "column": 1
+          }
+        },
+        {
+          "component": "Card",
+          "count": 3,
+          "selfMs": 0.1,
+          "reasons": ["mount"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 43,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 17708.89999985695,
+        "end": 17740
+      },
+      "details": {
+        "componentsRendered": 27,
+        "cause": "mount",
+        "renderMs": 31,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "normal"
+      },
+      "id": "qt_08gylc50xe9r7n",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175388468.3,
+      "lastSeen": 1797175388468.3,
+      "count": 1
+    },
+    {
+      "fingerprint": "/reports|slow-render|update|Reports|*",
+      "kind": "slow-render",
+      "title": "<Reports> update re-rendered 8 components",
+      "value": 44,
+      "unit": "ms",
+      "threshold": {
+        "needsImprovement": 25,
+        "poor": 80
+      },
+      "page": "/reports",
+      "element": {
+        "selector": "div.shell:nth-of-type(1) > div.main > main.content > div.page",
+        "tagName": "div",
+        "label": "<Reports> div.page",
+        "component": "Reports",
+        "source": {
+          "file": "src/pages/Reports.tsx",
+          "line": 60,
+          "column": 5,
+          "snippet": {
+            "startLine": 57,
+            "lines": [
+              "  )",
+              "",
+              "  return (",
+              "    <div className=\"page\">",
+              "      <PageHeader",
+              "        title=\"Reports\"",
+              "        description=\"Revenue by product and region\""
+            ]
+          }
+        }
+      },
+      "callSite": {
+        "functionName": "Reports",
+        "source": {
+          "file": "src/pages/Reports.tsx",
+          "line": 49,
+          "column": 1,
+          "snippet": {
+            "startLine": 46,
+            "lines": [
+              "  return 12",
+              "}",
+              "",
+              "export function Reports() {",
+              "  const [range, setRange] = useState<Range>(90)",
+              "  const [region, setRegion] = useState<Region>('All')",
+              "  const data = aggregate(range, region)"
+            ]
+          }
+        }
+      },
+      "renders": [
+        {
+          "component": "Reports",
+          "count": 1,
+          "selfMs": 43.2,
+          "reasons": ["state"],
+          "isTrigger": true,
+          "source": {
+            "file": "src/pages/Reports.tsx",
+            "line": 49,
+            "column": 1
+          }
+        },
+        {
+          "component": "LineChart",
+          "count": 1,
+          "selfMs": 0.7,
+          "reasons": ["props.labels", "props.series"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "component": "BarChart",
+          "count": 1,
+          "selfMs": 0.2,
+          "reasons": ["props.data"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 57,
+            "column": 1
+          }
+        },
+        {
+          "component": "PageHeader",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["props.actions"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 71,
+            "column": 1
+          }
+        },
+        {
+          "component": "Donut",
+          "count": 1,
+          "selfMs": 0.1,
+          "reasons": ["props.parts"],
+          "source": {
+            "file": "src/components/charts.tsx",
+            "line": 81,
+            "column": 1
+          }
+        },
+        {
+          "component": "Card",
+          "count": 3,
+          "selfMs": 0.1,
+          "reasons": ["props.children"],
+          "source": {
+            "file": "src/components/ui.tsx",
+            "line": 43,
+            "column": 1
+          }
+        }
+      ],
+      "at": {
+        "start": 19510.799999952316,
+        "end": 19555.199999928474
+      },
+      "details": {
+        "componentsRendered": 8,
+        "cause": "state",
+        "renderMs": 44,
+        "rerenderedOnlyBecauseParent": 0,
+        "priority": "immediate"
+      },
+      "id": "qt_1c29ztz0z5wa0x",
+      "severity": "needs-improvement",
+      "firstSeen": 1797175390283.5,
+      "lastSeen": 1797175390283.5,
+      "count": 1
+    }
+  ],
+  "frames": [
+    {
+      "start": 32.89999997615814,
+      "duration": 612.2999999523163,
+      "blocking": 0,
+      "page": "/",
+      "slices": [
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 611.2999999523163,
+          "duration": 1,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": []
+    },
+    {
+      "start": 775.6000000238419,
+      "duration": 73.59999990463257,
+      "blocking": 22.1,
+      "page": "/",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0,
+          "duration": 46.5,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 48.199999928474426,
+          "duration": 25.399999976158142,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/|slow-render|initial|Layout|*"]
+    },
+    {
+      "start": 5241.799999952316,
+      "duration": 89.30000007152557,
+      "blocking": 39.1,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0,
+          "duration": 88.89999997615814,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": []
+    },
+    {
+      "start": 6123.899999976158,
+      "duration": 557,
+      "blocking": 507.1,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0,
+          "duration": 125.70000004768372,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 125.79999995231628,
+          "duration": 431.2000000476837,
+          "forcedLayout": 0
+        },
+        {
+          "label": "FrameRequestCallback",
+          "kind": "script",
+          "offset": 544.2000000476837,
+          "duration": 12.699999928474426,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/contacts|slow-render|mount|Contacts|Row",
+        "/contacts|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673"
+      ]
+    },
+    {
+      "start": 7133.699999928474,
+      "duration": 986.2000000476837,
+      "blocking": 932.9,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "input",
+          "kind": "script",
+          "offset": 6.700000047683716,
+          "duration": 925.2999999523163,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 952.6000000238419,
+          "duration": 33.60000002384186,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/contacts|slow-render|update|Contacts|Row",
+        "/contacts|slow-interaction|keypress|div.page > div.toolbar:nth-of-type(1) > label.search > input"
+      ]
+    },
+    {
+      "start": 8209.399999976158,
+      "duration": 380.2999999523163,
+      "blocking": 329.7,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "input",
+          "kind": "script",
+          "offset": 1.2999999523162842,
+          "duration": 352.3000000715256,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 371.60000002384186,
+          "duration": 8.699999928474426,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/contacts|slow-render|update|Contacts|Row",
+        "/contacts|slow-interaction|keypress|div.page > div.toolbar:nth-of-type(1) > label.search > input"
+      ]
+    },
+    {
+      "start": 9376.299999952316,
+      "duration": 160.10000002384186,
+      "blocking": 108,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 4.600000023841858,
+          "duration": 143.79999995231628,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/contacts|slow-render|update|Contacts|Row"]
+    },
+    {
+      "start": 10192.600000023842,
+      "duration": 95.09999990463257,
+      "blocking": 43,
+      "page": "/contacts",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 2.299999952316284,
+          "duration": 67.79999995231628,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/contacts|slow-render|update|Contacts|Row"]
+    },
+    {
+      "start": 13009.799999952316,
+      "duration": 126.20000004768372,
+      "blocking": 76,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0,
+          "duration": 125.80000007152557,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/inbox|slow-render|mount|Inbox|Avatar",
+        "/inbox|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673"
+      ]
+    },
+    {
+      "start": 13177.799999952316,
+      "duration": 85.80000007152557,
+      "blocking": 3.3,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0.10000002384185791,
+          "duration": 5,
+          "forcedLayout": 0
+        },
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 10.399999976158142,
+          "duration": 22,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 76.5,
+          "duration": 9.300000071525574,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/inbox|slow-render|mount|Inbox|Avatar"]
+    },
+    {
+      "start": 13859.299999952316,
+      "duration": 101.70000004768372,
+      "blocking": 51.1,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0.20000004768371582,
+          "duration": 100.19999992847443,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 100.70000004768372,
+          "duration": 1,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/inbox|slow-render|update|AppProvider|Avatar",
+        "/inbox|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673"
+      ]
+    },
+    {
+      "start": 14859.5,
+      "duration": 137,
+      "blocking": 86.3,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0.3999999761581421,
+          "duration": 135.39999997615814,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/inbox|slow-render|update|AppProvider|Avatar",
+        "/inbox|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673"
+      ]
+    },
+    {
+      "start": 15000.199999928474,
+      "duration": 70.30000007152557,
+      "blocking": 18.4,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 2.600000023841858,
+          "duration": 64.60000002384186,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/inbox|slow-render|update|Inbox|Avatar"]
+    },
+    {
+      "start": 15824.399999976158,
+      "duration": 73.10000002384186,
+      "blocking": 19.4,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 3.600000023841858,
+          "duration": 67.39999997615814,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/inbox|slow-render|update|Inbox|Avatar"]
+    },
+    {
+      "start": 15900.299999952316,
+      "duration": 145.80000007152557,
+      "blocking": 95.2,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0.30000007152557373,
+          "duration": 144.19999992847443,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 144.80000007152557,
+          "duration": 1,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": [
+        "/inbox|slow-render|update|AppProvider|Avatar",
+        "/inbox|long-frame|/node_modules/.vite/deps/react-dom_client.js|performWorkUntilDeadline|673"
+      ]
+    },
+    {
+      "start": 16791,
+      "duration": 76.19999992847443,
+      "blocking": 23.3,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 3.299999952316284,
+          "duration": 70.39999997615814,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/inbox|slow-render|update|Inbox|Avatar"]
+    },
+    {
+      "start": 16869.5,
+      "duration": 64.5,
+      "blocking": 14,
+      "page": "/inbox",
+      "slices": [
+        {
+          "label": "message",
+          "kind": "script",
+          "offset": 0.19999992847442627,
+          "duration": 63,
+          "forcedLayout": 0
+        },
+        {
+          "label": "Rendering",
+          "kind": "render",
+          "offset": 63.5,
+          "duration": 1,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/inbox|slow-render|update|AppProvider|Avatar"]
+    },
+    {
+      "start": 19506.600000023842,
+      "duration": 50.199999928474426,
+      "blocking": 0,
+      "page": "/reports",
+      "slices": [
+        {
+          "label": "click",
+          "kind": "script",
+          "offset": 3.0999999046325684,
+          "duration": 45.90000009536743,
+          "forcedLayout": 0
+        }
+      ],
+      "causes": ["/reports|slow-render|update|Reports|*"]
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "visits": 2,
+      "worstInteraction": 64,
+      "inp": 64,
+      "interactions": 1,
+      "longest": [64],
+      "cls": 0.08894100460205079,
+      "firstSeen": 1797175371388,
+      "lastVisit": 1797175392189,
+      "lcp": 0,
+      "lcpSoft": true
+    },
+    {
+      "route": "/reports",
+      "visits": 1,
+      "worstInteraction": 56,
+      "inp": 56,
+      "interactions": 3,
+      "longest": [56, 40, 32],
+      "cls": 0,
+      "firstSeen": 1797175388406,
+      "lastVisit": 1797175388406,
+      "lcp": 1832,
+      "lcpSoft": true
+    },
+    {
+      "route": "/inbox",
+      "visits": 1,
+      "worstInteraction": 96,
+      "inp": 96,
+      "interactions": 4,
+      "longest": [96, 88, 88, 56],
+      "cls": 0,
+      "firstSeen": 1797175383725,
+      "lastVisit": 1797175383725,
+      "lcp": 2006,
+      "lcpSoft": true
+    },
+    {
+      "route": "/deals",
+      "visits": 1,
+      "worstInteraction": 72,
+      "inp": 72,
+      "interactions": 1,
+      "longest": [72],
+      "cls": 0,
+      "firstSeen": 1797175381875,
+      "lastVisit": 1797175381875,
+      "lcp": 0,
+      "lcpSoft": true
+    },
+    {
+      "route": "/contacts",
+      "visits": 1,
+      "worstInteraction": 1016,
+      "inp": 1016,
+      "interactions": 8,
+      "longest": [1016, 408, 408, 184, 120, 56, 56, 40],
+      "cls": 0.0001547493896484375,
+      "firstSeen": 1797175375957,
+      "lastVisit": 1797175375957,
+      "lcp": 1911,
+      "lcpSoft": true
+    }
+  ],
+  "currentRoute": "/",
+  "vitals": {
+    "lcp": {
+      "value": 1176,
+      "rating": "good"
+    },
+    "cls": {
+      "value": 0.08894100460205079,
+      "rating": "good"
+    },
+    "inp": {
+      "value": 1016,
+      "rating": "poor"
+    }
+  },
+  "capabilities": {
+    "build": "development",
+    "browser": {
+      "name": "Chrome",
+      "eventTiming": true,
+      "layoutShift": true,
+      "longAnimationFrames": true,
+      "softNavigations": true
+    },
+    "profiler": {
+      "active": true,
+      "sampleIntervalMs": 10
+    },
+    "react": {
+      "version": "19.3.1",
+      "build": "development",
+      "timings": true,
+      "strictMode": true,
+      "compiler": false
+    }
+  },
+  "timeline": {
+    "interactions": [
+      {
+        "start": 5225.299999952316,
+        "duration": 40,
+        "gesture": "click",
+        "label": "a \"Contacts\"",
+        "selector": "div.shell:nth-of-type(1) > aside.sidebar > nav > a.nav-item:nth-of-type(2)",
+        "component": "Sidebar"
+      },
+      {
+        "start": 7094.799999952316,
+        "duration": 56,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 7136,
+        "duration": 1016,
+        "gesture": "keypress",
+        "label": "element"
+      },
+      {
+        "start": 8207.799999952316,
+        "duration": 408,
+        "gesture": "keypress",
+        "label": "element"
+      },
+      {
+        "start": 8209.799999952316,
+        "duration": 408,
+        "gesture": "keypress",
+        "label": "element"
+      },
+      {
+        "start": 9377.899999976158,
+        "duration": 184,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 10194.199999928474,
+        "duration": 120,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 11144.100000023842,
+        "duration": 56,
+        "gesture": "click",
+        "label": "a \"Deals\"",
+        "selector": "div.shell:nth-of-type(1) > aside.sidebar > nav > a.nav-item:nth-of-type(3)",
+        "component": "Sidebar"
+      },
+      {
+        "start": 12995.399999976158,
+        "duration": 72,
+        "gesture": "click",
+        "label": "a \"Inbox372\"",
+        "selector": "div.shell:nth-of-type(1) > aside.sidebar > nav > a.nav-item:nth-of-type(4)",
+        "component": "Sidebar"
+      },
+      {
+        "start": 15001.799999952316,
+        "duration": 96,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 15826.899999976158,
+        "duration": 88,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 16793.199999928474,
+        "duration": 88,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 17676.100000023842,
+        "duration": 56,
+        "gesture": "click",
+        "label": "a \"Reports\"",
+        "selector": "div.shell:nth-of-type(1) > aside.sidebar > nav > a.nav-item:nth-of-type(5)",
+        "component": "Sidebar"
+      },
+      {
+        "start": 19508.699999928474,
+        "duration": 56,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 20492.600000023842,
+        "duration": 32,
+        "gesture": "click",
+        "label": "element"
+      },
+      {
+        "start": 21459.299999952316,
+        "duration": 40,
+        "gesture": "click",
+        "label": "span \"Dashboard\"",
+        "selector": "aside.sidebar > nav > a.nav-item.active:nth-of-type(1) > span",
+        "component": "Sidebar"
+      }
+    ],
+    "shifts": [
+      {
+        "start": 1140.6999999284744,
+        "value": 0.041747201477050785
+      },
+      {
+        "start": 1578.1999999284744,
+        "value": 0.047193803125
+      },
+      {
+        "start": 22207.5,
+        "value": 0.047193803125
+      }
+    ],
+    "loads": [
+      {
+        "url": "http://localhost:5201/",
+        "name": "document",
+        "type": "document",
+        "start": 0,
+        "end": 11.299999952316284,
+        "bytes": 1129,
+        "isRenderBlocking": false
+      },
+      {
+        "url": "http://localhost:5201/fonts.css",
+        "name": "fonts.css",
+        "type": "stylesheet",
+        "start": 27.199999928474426,
+        "end": 640.6999999284744,
+        "bytes": 62,
+        "isRenderBlocking": true
+      },
+      {
+        "url": "http://localhost:5201/img/team-1800x700.png",
+        "name": "team-1800x700.png",
+        "type": "image",
+        "start": 822.1000000238419,
+        "end": 1126.6999999284744,
+        "bytes": 3179973,
+        "isRenderBlocking": false
+      }
+    ],
+    "firstPaint": 876,
+    "largestPaint": 1176
+  },
+  "visitStart": 21459.299999952316
+}

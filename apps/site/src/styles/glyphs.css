@@ -1,0 +1,180 @@
+/*
+ * One small drawing per issue kind, in the panel's lane colours: grey for work that was fine, rose stripes for the
+ * part over budget, lilac for components.
+ */
+.glyph {
+  --stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M-1 1l2-2M0 5l5-5M4 6l2-2' stroke='%23a3214f' stroke-opacity='.7'/%3E%3C/svg%3E");
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 84px;
+  height: 32px;
+}
+
+.glyph i,
+.glyph b {
+  display: block;
+  border-radius: 2px;
+}
+
+.glyph.click i {
+  width: 18px;
+  height: 18px;
+  margin-bottom: 7px;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+}
+
+.glyph.click b,
+.glyph.long b {
+  height: 12px;
+  margin-bottom: 10px;
+  background: var(--slow) var(--stripes);
+}
+
+.glyph.click b {
+  width: 56px;
+}
+
+.glyph.reflow i {
+  width: 7px;
+  height: 26px;
+  background: var(--sunken);
+}
+
+.glyph.reflow i:nth-child(even) {
+  background: var(--slow-strong);
+}
+
+.glyph.long {
+  gap: 0;
+}
+
+.glyph.long i,
+.glyph.long b {
+  height: 12px;
+  margin-bottom: 10px;
+}
+
+.glyph.long i {
+  width: 22px;
+  border-radius: 2px 0 0 2px;
+  background: var(--sunken);
+}
+
+.glyph.long b {
+  width: 58px;
+  border-radius: 0 2px 2px 0;
+}
+
+.glyph.render {
+  align-items: center;
+  gap: 6px;
+}
+
+.glyph.render i {
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  background: var(--script-strong);
+}
+
+.glyph.render i:nth-child(2) {
+  background: var(--script);
+}
+
+.glyph.render i:nth-child(3) {
+  background: var(--slow-strong);
+}
+
+.glyph.shift i {
+  position: absolute;
+  left: 0;
+  bottom: 18px;
+  width: 58px;
+  height: 12px;
+  border: 1.5px dashed var(--control-edge);
+  border-radius: 3px;
+}
+
+.glyph.shift i + i {
+  left: 14px;
+  bottom: 2px;
+  border: 0;
+  background: var(--slow-strong);
+}
+
+.glyph.lcp {
+  align-items: center;
+}
+
+.glyph.lcp i {
+  width: 52px;
+  height: 2px;
+  background: var(--control-edge);
+}
+
+.glyph.lcp b {
+  width: 24px;
+  height: 24px;
+  background: var(--slow) var(--stripes);
+}
+
+.glyph.image i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 32px;
+  border: 1.5px solid var(--control-edge);
+  border-radius: 3px;
+  background: var(--slow) var(--stripes);
+}
+
+.glyph.image i + i {
+  width: 22px;
+  height: 13px;
+  border: 0;
+  background: var(--script-strong);
+}
+
+.glyph.heavy {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.glyph.heavy i {
+  width: 30px;
+  height: 7px;
+  background: var(--sunken);
+}
+
+.glyph.heavy i:nth-child(2) {
+  width: 52px;
+}
+
+.glyph.heavy i:nth-child(3) {
+  width: 76px;
+  background: var(--slow) var(--stripes);
+}
+
+.glyph.blocking {
+  align-items: center;
+  gap: 4px;
+}
+
+.glyph.blocking i {
+  width: 6px;
+  height: 30px;
+  background: var(--slow-strong);
+}
+
+.glyph.blocking b {
+  width: 44px;
+  height: 12px;
+  background: var(--sunken);
+}

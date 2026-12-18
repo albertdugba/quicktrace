@@ -1,0 +1,270 @@
+/*
+ * The hero is a slice of a real trace, drawn to scale: 1,300ms across the page, with the 50ms budget a sliver at
+ * the left. Applying the fix shrinks every bar to that sliver, the way the click shrank in the panel.
+ */
+.trace {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ruler {
+  position: relative;
+  height: 28px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--text-muted);
+  font: 500 var(--text-xs) / 1 var(--mono);
+  font-variation-settings: "MONO" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler span {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) / var(--trace-ms) * 100%);
+  padding-bottom: var(--space-2);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ruler span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 5px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.ruler span:first-child {
+  transform: none;
+}
+
+.ruler span:first-child::after {
+  left: 0;
+}
+
+.ruler span:last-child {
+  transform: translateX(-70%);
+}
+
+.lanes {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-7);
+}
+
+.budget {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) / var(--trace-ms) * 100%);
+  z-index: 2;
+  border-left: 1px dashed var(--text);
+  pointer-events: none;
+}
+
+.budget span {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-2);
+  color: var(--text);
+  font: 500 var(--text-xs) / 1 var(--mono);
+  font-variation-settings: "MONO" 1;
+  white-space: nowrap;
+}
+
+.lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 52px;
+  margin-left: calc(var(--from) / var(--trace-ms) * 100%);
+  width: calc((var(--to) - var(--from)) / var(--trace-ms) * 100%);
+  /* Labels start past the budget line, whatever the lane's own start. */
+  padding: 0 var(--space-4) 0 calc(max(0px, (50 - var(--from)) / var(--trace-ms) * 100%) + var(--space-3));
+  font-size: var(--text-sm);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  transform-origin: left center;
+  transition:
+    transform 400ms var(--ease),
+    background-color 400ms ease,
+    opacity 300ms ease;
+}
+
+.fill.frame {
+  background: var(--slow);
+}
+
+.fill.script {
+  background: var(--script);
+}
+
+/* One tick per forced layout, too many to tell apart, which is the point. */
+.fill.layout {
+  background-color: #f8dbe5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8'%3E%3Crect width='1.5' height='8' fill='%23a3214f' fill-opacity='.5'/%3E%3C/svg%3E");
+}
+
+.fill.fixed {
+  background: var(--accent);
+}
+
+.lane .label,
+.lane .value {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  transition: opacity 200ms ease;
+}
+
+.lane .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.lane .value {
+  margin-left: auto;
+  font: 650 var(--text-sm) / 1 var(--mono);
+  font-variation-settings: "MONO" 1;
+}
+
+.lane:has(.layout) .label,
+.lane:has(.layout) .value {
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.after {
+  position: absolute;
+  left: calc(50 / var(--trace-ms) * 100% + var(--space-3));
+  top: var(--space-7);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.culprit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  justify-self: end;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-size: var(--text-sm);
+  transition: opacity 200ms ease;
+}
+
+.culprit .ln {
+  color: var(--code-muted);
+  font-family: var(--mono);
+  font-variation-settings: "MONO" 1;
+}
+
+.culprit code {
+  white-space: nowrap;
+}
+
+.culprit mark {
+  background: none;
+  color: var(--code-remove);
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+
+.trace figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.trace-caption {
+  max-width: 60ch;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.trace[data-state="fixed"] .fill {
+  transform: scaleX(calc(5 / (var(--to) - var(--from))));
+  background: var(--accent);
+}
+
+.trace[data-state="fixed"] .lane:not(:first-of-type) .fill {
+  opacity: 0;
+}
+
+.trace[data-state="fixed"] .lane .label,
+.trace[data-state="fixed"] .lane .value {
+  opacity: 0;
+}
+
+.trace[data-state="fixed"] .after {
+  opacity: 1;
+}
+
+.trace[data-state="fixed"] .culprit {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  .ruler span:nth-child(2),
+  .ruler span:nth-child(4),
+  .ruler span:nth-child(5) {
+    display: none;
+  }
+
+  .ruler span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .ruler span:last-child::after {
+    left: auto;
+    right: 0;
+  }
+
+  .lane {
+    height: 44px;
+    font-size: var(--text-xs);
+  }
+
+  .lane .value {
+    font-size: var(--text-xs);
+  }
+
+  .after {
+    height: 44px;
+    font-size: var(--text-sm);
+  }
+
+  .culprit {
+    justify-self: stretch;
+    font-size: var(--text-xs);
+  }
+}
+
+/* With motion off, the trace swaps states without the bars travelling. */
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

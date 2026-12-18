@@ -1,0 +1,154 @@
+/* Built for agents: the setup for each client and the four tools on the left, a session using them on the right. */
+.agents {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.agents-copy {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.agents .sub {
+  color: var(--text-muted);
+}
+
+.session {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font: 400 var(--text-sm) / 1.65 var(--mono);
+  font-variation-settings: "MONO" 1;
+}
+
+.session-bar {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid #1f2a28;
+  color: var(--code-muted);
+  font-size: var(--text-xs);
+}
+
+.session-body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.session-body span {
+  color: var(--code-muted);
+  margin-right: var(--space-2);
+}
+
+.session-body .step span,
+.session-body .done {
+  color: var(--code-add);
+}
+
+.session-body .say {
+  color: var(--code-muted);
+}
+
+.session-body b {
+  color: var(--code-text);
+  font-weight: 600;
+}
+
+.session-body em.add {
+  color: var(--code-add);
+}
+
+.session-body em.del {
+  color: var(--code-remove);
+}
+
+.session-body .result {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: #16201e;
+  color: var(--code-text);
+  font-weight: 600;
+}
+
+.session-body .result span {
+  margin: 0 0 0 var(--space-3);
+  font-weight: 400;
+}
+
+.session-body .result span:first-child {
+  margin-left: 0;
+}
+
+.setup {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.setup-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.setup-tabs button {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: 600 var(--text-sm) / 1 var(--sans);
+  cursor: pointer;
+}
+
+.setup-tabs button:hover {
+  color: var(--text);
+}
+
+.setup-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.tools {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.tools div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: var(--space-4);
+  align-items: baseline;
+}
+
+.tools dt {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tools dd {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 900px) {
+  .agents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .tools div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

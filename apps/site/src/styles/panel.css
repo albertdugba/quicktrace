@@ -1,0 +1,67 @@
+/* The real panel, with the Tracer on top, and three notes on what it shows. */
+.panel-shot {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+/*
+ * The live panel replaces the still image in place, at the same height, so nothing below it moves. The box leaves
+ * room above the panel for the Tracer perched on it, and below for the panel's shadow; the still includes both.
+ */
+.panel-live {
+  --qt-perch-room: 58px;
+  --qt-shadow-room: 24px;
+
+  height: 760px;
+}
+
+.panel-live img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.panel-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Notes share a row height; without align-content each one spreads its lines out to fill it. */
+.panel-notes li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  max-width: 36ch;
+}
+
+.panel-notes b {
+  font-weight: 600;
+}
+
+.panel-notes span {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 760px) {
+  .panel-live {
+    height: 680px;
+  }
+
+  .panel-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+.panel-source {
+  margin-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

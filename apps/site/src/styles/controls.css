@@ -1,0 +1,162 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: 600 var(--text-md) / 1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary:hover {
+  background: var(--accent-hover);
+}
+
+.button.quiet {
+  border-color: var(--control-edge);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.button.quiet:hover {
+  border-color: var(--text);
+}
+
+.command {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.command:hover {
+  border-color: var(--text);
+}
+
+.command:active {
+  transform: translateY(1px);
+}
+
+.command code {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copy-state {
+  flex: none;
+  min-width: 64px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 4px;
+  background: var(--sunken);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+.command.copied .copy-state {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.code {
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.code .file {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--code-muted);
+  font-size: var(--text-xs);
+}
+
+.code .ln {
+  display: inline-block;
+  width: 2.5ch;
+  margin-right: var(--space-3);
+  color: var(--code-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.code mark {
+  display: block;
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-5);
+  background: var(--code-mark);
+  color: var(--code-remove);
+}
+
+.code b {
+  font-weight: 650;
+}
+
+.code i {
+  font-style: normal;
+  color: var(--code-muted);
+}
+
+.code del,
+.code ins {
+  display: block;
+  text-decoration: none;
+}
+
+.code del {
+  color: var(--code-remove);
+}
+
+.code ins {
+  color: var(--code-add);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active,
+  .command:active {
+    transform: none;
+  }
+}

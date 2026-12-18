@@ -1,0 +1,151 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.bar nav {
+  display: flex;
+  gap: var(--space-1);
+  margin-right: auto;
+}
+
+.bar nav a,
+.bar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.bar nav a:hover,
+.bar-link:hover {
+  color: var(--text);
+}
+
+.bar-link {
+  margin-right: calc(-1 * var(--space-3));
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.tracer {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+/* The Tracer in the sheriff's hat, as the panel draws it, standing still. */
+.tr-shell,
+.tr-band,
+.tr-pupil {
+  fill: var(--tr-ink);
+}
+
+.tr-sclera,
+.tr-stache {
+  fill: var(--tr-bone);
+}
+
+.tr-hat {
+  fill: var(--tr-brass);
+  stroke: var(--tr-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.tr-badge {
+  fill: var(--accent);
+  stroke: var(--tr-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.tr-glint {
+  fill: #ffffff;
+}
+
+main > section {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-9) var(--gutter);
+}
+
+.section-head {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 62ch;
+  margin-bottom: var(--space-8);
+}
+
+.section-head p {
+  color: var(--text-muted);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter) var(--space-8);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.foot .wordmark {
+  color: var(--text);
+}
+
+.foot p {
+  margin-right: auto;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .bar {
+    gap: var(--space-3);
+  }
+
+  .bar nav a:not([href="#install"]) {
+    display: none;
+  }
+
+  .bar nav {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  main > section {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-8);
+  }
+
+  .section-head {
+    margin-bottom: var(--space-7);
+  }
+}

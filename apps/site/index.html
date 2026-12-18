@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quicktrace: a web performance profiler for JavaScript applications, built for coding agents</title>
+    <meta
+      name="description"
+      content="A web performance profiler for development, with an MCP server for coding agents: Quicktrace profiles your app while you build it, measures Core Web Vitals (INP, CLS, LCP), finds the file and line behind every slow click, layout shift and late paint, and gives Claude Code, Codex or Cursor the evidence to fix it over MCP, then measures again to prove it."
+    />
+    <meta name="theme-color" content="#f2f5f5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..800,0..1,0..1&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#top">Skip to content</a>
+
+    <header class="bar">
+      <a class="wordmark" href="#top" aria-label="Quicktrace home">
+        <svg class="tracer" viewBox="21 12 82 78" aria-hidden="true"><use href="#tracer" /></svg>
+        Quicktrace
+      </a>
+      <nav aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#agents">Agents</a>
+        <a href="#catches">What it finds</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="bar-link" href="https://github.com/albertdugba/quicktrace">GitHub</a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Open source · runs in development only</p>
+          <h1 id="hero-title">A web performance profiler for JavaScript applications, built for coding agents.</h1>
+          <p class="lede">
+            Quicktrace profiles your app as you click through it: Core Web Vitals (INP, CLS, LCP), long tasks, forced
+            layouts and renders, each traced to the function and <code>file:line</code> behind it. Its MCP server lets
+            Claude Code, Codex or Cursor pull the profile, fix the line and verify the fix on their own: a closed loop
+            from measurement to proof.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#install">Install for Vite</a>
+            <button class="command" type="button" data-copy="pnpm add -D @quicktrace/unplugin">
+              <code>pnpm add -D @quicktrace/unplugin</code>
+              <span class="copy-state" aria-live="polite">Copy</span>
+            </button>
+          </div>
+          <p class="clients">Works with <a href="#agents">Claude Code, Codex, Cursor</a> and any MCP client.</p>
+        </div>
+
+        <figure class="panel-shot">
+          <div class="panel-live" data-showcase>
+            <img
+              src="/panel-crm.png"
+              width="2400"
+              height="1522"
+              fetchpriority="high"
+            alt="The Tracer, Quicktrace's mascot in a sheriff's hat, perched on the panel on a React CRM: vitals at the top, issues across every page grouped by what went wrong, and one slow render opened with what happened step by step, its budget and a button to ask your agent to fix it"
+            />
+          </div>
+          <figcaption>
+            <p class="panel-source">The real panel, playing back a minute on Relay, a React CRM full of real mistakes. It walks through a few issues on its own; click anywhere in it to take over.</p>
+            <ul class="panel-notes">
+              <li><b>Vitals for every page</b><span>Responsiveness, stability and loading, against the Core Web Vitals thresholds.</span></li>
+              <li><b>Fixes, not symptoms</b><span>Issues with one cause become one fix, with the component and line.</span></li>
+              <li><b>What happened, and why</b><span>Each issue told step by step, with what the browser was doing and why React re-rendered 14,827 components.</span></li>
+            </ul>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="how" class="how" aria-labelledby="how-title">
+        <header class="section-head">
+          <h2 id="how-title">How it finds the line</h2>
+          <p>
+            A slow click, drawn to scale. Quicktrace times layout reads where they happen, so it names line 13, not
+            the whole click handler.
+          </p>
+        </header>
+
+        <figure class="trace" data-state="slow" aria-labelledby="trace-caption">
+          <div class="ruler" aria-hidden="true">
+            <span style="--at: 0">0</span>
+            <span style="--at: 250">250</span>
+            <span style="--at: 500">500</span>
+            <span style="--at: 750">750</span>
+            <span style="--at: 1000">1,000</span>
+            <span style="--at: 1250">1,250ms</span>
+          </div>
+
+          <div class="lanes" aria-hidden="true">
+            <span class="budget" style="--at: 50"><span>50ms budget</span></span>
+            <div class="lane" style="--from: 0; --to: 1300">
+              <i class="fill frame"></i>
+              <span class="label">Long frame</span>
+              <b class="value">1.30s</b>
+            </div>
+            <div class="lane" style="--from: 24; --to: 1290">
+              <i class="fill script"></i>
+              <span class="label"><code>arrange()</code> src/pages/Board.vue</span>
+            </div>
+            <div class="lane" style="--from: 40; --to: 1280">
+              <i class="fill layout"></i>
+              <span class="label">Layout, 900 times</span>
+              <b class="value">1.24s</b>
+            </div>
+            <p class="after"><code>arrange()</code>&nbsp;now takes under 5ms. No long frame.</p>
+          </div>
+
+          <div class="culprit" aria-hidden="true">
+            <span class="ln">13</span>
+            <code>tallest = Math.max(tallest, tile.<mark>offsetHeight</mark>)</code>
+          </div>
+
+          <figcaption>
+            <p id="trace-caption" class="trace-caption" aria-live="polite">
+              One click on <em>Arrange tiles</em> in a Vue app: a 1.30s frame, almost all of it layout forced by line
+              13.
+            </p>
+            <button class="button quiet" type="button" data-fix-toggle aria-pressed="false">Apply the fix</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="agents" class="agents" aria-labelledby="agents-title">
+        <div class="agents-copy">
+          <h2 id="agents-title">Measure, fix, verify: an agent loop</h2>
+          <p class="sub">
+            "The page feels slow" gives an agent nothing to go on. Over MCP, Quicktrace gives it four tools: list
+            what is over budget, get the evidence for one issue, start a fix check, and wait for the before and after.
+            It verifies its own work before it says done.
+          </p>
+
+          <div class="setup">
+            <div class="setup-tabs" role="tablist" aria-label="Agent">
+              <button role="tab" id="tab-claude" aria-controls="setup-claude" aria-selected="true">Claude Code</button>
+              <button role="tab" id="tab-codex" aria-controls="setup-codex" aria-selected="false" tabindex="-1">
+                Codex
+              </button>
+              <button role="tab" id="tab-cursor" aria-controls="setup-cursor" aria-selected="false" tabindex="-1">
+                Cursor
+              </button>
+            </div>
+            <pre class="code" role="tabpanel" id="setup-claude" aria-labelledby="tab-claude"><span class="file">Terminal</span>claude mcp add --transport http quicktrace \
+  http://localhost:5173/__quicktrace/mcp</pre>
+            <pre class="code" role="tabpanel" id="setup-codex" aria-labelledby="tab-codex" hidden><span class="file">~/.codex/config.toml</span>[mcp_servers.quicktrace]
+command = "npx"
+args = ["-y", "-p", "@quicktrace/mcp", "quicktrace-mcp",
+        "http://localhost:5173/__quicktrace/mcp"]</pre>
+            <pre class="code" role="tabpanel" id="setup-cursor" aria-labelledby="tab-cursor" hidden><span class="file">.cursor/mcp.json</span>{
+  "mcpServers": {
+    "quicktrace": { "url": "http://localhost:5173/__quicktrace/mcp" }
+  }
+}</pre>
+            <p class="small">
+              Vite prints the URL when it starts. No MCP? Every issue has an <em>Ask your agent to fix it</em> button that copies the same evidence as a prompt.</p>
+          </div>
+
+          <dl class="tools">
+            <div><dt><code>list_issues</code></dt><dd>What's over budget, worst first, with page and source line</dd></div>
+            <div><dt><code>get_issue</code></dt><dd>The measurements, stack, snippet and how to fix it</dd></div>
+            <div><dt><code>verify_fix</code></dt><dd>Starts measuring the issue again after an edit</dd></div>
+            <div>
+              <dt><code>wait_for_fix_check</code></dt>
+              <dd>Returns before and after, or that it is still over budget</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="session" role="img" aria-label="A coding agent fixing a forced reflow and confirming the fix with Quicktrace">
+          <div class="session-bar"><span>agent in ~/harbor</span></div>
+          <div class="session-body">
+            <p class="you"><span>›</span> The board feels slow when I arrange tiles.</p>
+            <p class="step"><span>●</span> quicktrace <b>list_issues</b> page: /board</p>
+            <p class="step"><span>●</span> quicktrace <b>get_issue</b> Forced reflow in arrange()</p>
+            <p class="say">
+              Board.vue:13 reads <code>offsetHeight</code> right after writing a height, 900 times per click. I'll read
+              every height first, then write.
+            </p>
+            <p class="step"><span>●</span> Edit <b>src/pages/Board.vue</b> <em class="add">+4</em> <em class="del">−5</em></p>
+            <p class="step"><span>●</span> quicktrace <b>verify_fix</b>, then <b>wait_for_fix_check</b></p>
+            <p class="result"><span>before</span> 1.30s <span>after</span> 3ms</p>
+            <p class="done">Fixed and measured: the click on Arrange tiles has no long frame now.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="catches" class="catches" aria-labelledby="catches-title">
+        <header class="section-head">
+          <h2 id="catches-title">What it finds, and the budget for each</h2>
+          <p>
+            The web performance problems behind poor Core Web Vitals, each held to a budget. On a benchmark of 11 planted bugs, Quicktrace finds all 11 at the right component
+            and line, with no false positives on a clean page.
+          </p>
+        </header>
+
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Picture</span></th>
+              <th scope="col">Issue</th>
+              <th scope="col">What you learn</th>
+              <th scope="col" class="num">Budget</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="glyph-cell"><span class="glyph click" aria-hidden="true"><i></i><b></b></span></td>
+              <th scope="row">Slow interaction</th>
+              <td>A click or keypress that took too long to paint, and the handler that held it up</td>
+              <td class="num">200ms</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell">
+                <span class="glyph reflow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </td>
+              <th scope="row">Forced reflow</th>
+              <td>Layout read straight after a style write, named by the line that read it</td>
+              <td class="num">10ms</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph long" aria-hidden="true"><i></i><b></b></span></td>
+              <th scope="row">Long frame</th>
+              <td>Main-thread work that blocked the page, split into the scripts inside it</td>
+              <td class="num">50ms</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph render" aria-hidden="true"><i></i><i></i><i></i></span></td>
+              <th scope="row">Slow render</th>
+              <td>A React commit that took too long, which components rendered, and why</td>
+              <td class="num">25ms</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph shift" aria-hidden="true"><i></i><i></i></span></td>
+              <th scope="row">Layout shift</th>
+              <td>Content that jumped, the element that moved and what pushed it</td>
+              <td class="num">0.05</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph lcp" aria-hidden="true"><i></i><b></b></span></td>
+              <th scope="row">Late LCP</th>
+              <td>The largest element arriving late, and what delayed it</td>
+              <td class="num">2.5s</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph image" aria-hidden="true"><i></i><i></i></span></td>
+              <th scope="row">Oversized image</th>
+              <td>Pixels decoded and never shown, at the size it is displayed</td>
+              <td class="num">2×</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph heavy" aria-hidden="true"><i></i><i></i><i></i></span></td>
+              <th scope="row">Heavy file</th>
+              <td>Large scripts, styles and media, with what they cost on slow 4G</td>
+              <td class="num">250KB</td>
+            </tr>
+            <tr>
+              <td class="glyph-cell"><span class="glyph blocking" aria-hidden="true"><i></i><b></b></span></td>
+              <th scope="row">Render-blocking file</th>
+              <td>Styles and scripts the page waited for before drawing anything</td>
+              <td class="num">100ms</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="install" class="install" aria-labelledby="install-title">
+        <header class="section-head">
+          <h2 id="install-title">Two lines, then use your app</h2>
+          <p>It runs in development only. Nothing ships to production, and nothing leaves your machine.</p>
+        </header>
+
+        <ol class="steps">
+          <li>
+            <h3>Add it to your build</h3>
+            <pre class="code"><span class="file">vite.config.ts</span>import quicktrace from '@quicktrace/unplugin/vite'
+
+export default defineConfig({
+  plugins: [quicktrace()],
+})</pre>
+            <p class="small">
+              Angular, webpack or plain HTML: make <code>import 'quicktrace/auto'</code> the first line of your entry
+              file.
+            </p>
+          </li>
+          <li>
+            <h3>Use your app</h3>
+            <p>Click, type and navigate as you normally would. Quicktrace measures every frame as you go.</p>
+          </li>
+          <li>
+            <h3>Open the panel, or ask your agent</h3>
+            <p>
+              Click the Tracer in the corner or press <kbd>⌥</kbd><kbd>⇧</kbd><kbd>Q</kbd>. Or tell your agent to fix
+              what Quicktrace found.
+            </p>
+          </li>
+        </ol>
+
+        <p class="works">
+          Works with React, Vue, Svelte, Solid, Preact, Angular and plain HTML. React also gets render costs and why
+          each component rendered. Measurement is most complete in Chromium.
+        </p>
+      </section>
+
+      <section class="close" aria-labelledby="close-title">
+        <div class="close-trace" aria-hidden="true">
+          <i class="fill fixed"></i>
+          <span>3ms</span>
+        </div>
+        <h2 id="close-title">Find the slow line before your users do.</h2>
+        <div class="actions">
+          <button class="command" type="button" data-copy="pnpm add -D @quicktrace/unplugin">
+            <code>pnpm add -D @quicktrace/unplugin</code>
+            <span class="copy-state" aria-live="polite">Copy</span>
+          </button>
+          <a class="button quiet" href="https://github.com/albertdugba/quicktrace">Read the code on GitHub</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="wordmark">
+        <svg class="tracer" viewBox="21 12 82 78" aria-hidden="true"><use href="#tracer" /></svg>
+        Quicktrace
+      </span>
+      <p>Open source under the MIT License.</p>
+      <a href="https://github.com/albertdugba/quicktrace">GitHub</a>
+    </footer>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <g id="tracer">
+          <path class="tr-shell" d="M35 63 C35 49 46 41 62 41 C78 41 89 49 89 63 C89 78 78 87 62 87 C46 87 35 78 35 63 Z" />
+          <path class="tr-stache" d="M48 75 C52 70.5 58 70 62 73 C66 70 72 70.5 76 75 C71 77.5 66 77 62 75.4 C58 77 53 77.5 48 75 Z" />
+          <circle class="tr-sclera" cx="52" cy="61" r="7.2" />
+          <circle class="tr-sclera" cx="72" cy="61" r="7.2" />
+          <circle class="tr-pupil" cx="53" cy="61.6" r="3.8" />
+          <circle class="tr-pupil" cx="73" cy="61.6" r="3.8" />
+          <circle class="tr-glint" cx="54.4" cy="59.6" r="1.3" />
+          <circle class="tr-glint" cx="74.4" cy="59.6" r="1.3" />
+          <path class="tr-hat" d="M41 46 C40 32 44 17 52 15 C56 14 58 19.5 62 19.5 C66 19.5 68 14 72 15 C80 17 84 32 83 46 Z" />
+          <path class="tr-band" d="M41.2 38.5 C54 41 70 41 82.8 38.5 L83 44 C70 46.5 54 46.5 41 44 Z" />
+          <path class="tr-hat" d="M23 38 C30 46 44 48.5 62 48.5 C80 48.5 94 46 101 38 C100 46 90 53.5 62 53.5 C34 53.5 24 46 23 38 Z" />
+          <path class="tr-badge" d="M62.00 21.50 L64.00 26.25 L69.13 26.68 L65.23 30.05 L66.41 35.07 L62.00 32.40 L57.59 35.07 L58.77 30.05 L54.87 26.68 L60.00 26.25 Z" />
+        </g>
+      </defs>
+    </svg>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

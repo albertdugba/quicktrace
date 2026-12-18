@@ -1,0 +1,63 @@
+/*
+ * The site reads like a performance trace: a cool paper ground, ink text and bars in the panel's own lane colours.
+ * Rose marks only what is slow, teal only the one action and what got fixed.
+ *
+ * Recursive is one variable family that moves from a sans to a code mono along a single axis, the way Quicktrace
+ * moves from what you see on screen to the line that caused it.
+ */
+:root {
+  --bg: #f2f5f5;
+  --surface: #ffffff;
+  --sunken: #e5ebea;
+  --line: #d2dad9;
+  --line-strong: #a9b5b3;
+  --control-edge: #7d8b88;
+  --text: #0e1515;
+  --text-muted: #46524f;
+  --accent: #0a7266;
+  --accent-hover: #075b51;
+  --on-accent: #ffffff;
+  --slow: #f3bfd0;
+  --slow-strong: #a3214f;
+  --script: #d4daf6;
+  --script-strong: #35407e;
+  --code-bg: #0d1212;
+  --code-text: #e3ebe9;
+  --code-muted: #93a3a0;
+  --code-mark: #3a1d29;
+  --code-add: #7fd3c3;
+  --code-remove: #f09bb7;
+  --tr-ink: #1b2221;
+  --tr-bone: #e7eeec;
+  --tr-brass: #c8a978;
+
+  --sans: "Recursive", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "Recursive", ui-monospace, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  --text-display: clamp(2.5rem, 1.4rem + 4.4vw, 5rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --page: 1200px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --trace-ms: 1300;
+
+  color-scheme: light;
+}
