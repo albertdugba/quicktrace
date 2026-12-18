@@ -7,7 +7,7 @@ import { KIND_COLOR } from '../theme'
 import type { Arrival } from './arrivals'
 import { type FixedRow, type Group, type IssueRow, symptomNote } from './issue-groups'
 import { momentOf } from './moment'
-import { isFilePart, metaOf, overBudget, subjectOf } from './row-text'
+import { isFilePart, metaOf, overBudget, subjectOf, whenOf } from './row-text'
 
 type Props = PanelProps & {
   groups: Group[]
@@ -39,7 +39,7 @@ export function IssueRows(props: Props) {
 }
 
 function CauseRows(props: Props & { row: IssueRow }) {
-  const { issue, symptoms } = props.row
+  const { issue, symptoms, repeats } = props.row
   const check = props.fixChecks.find((candidate) => candidate.id === issue.id)
   return (
     <>
@@ -55,10 +55,22 @@ function CauseRows(props: Props & { row: IssueRow }) {
               {part}
             </span>
           ))}
+          {repeats.length > 0 && (
+            <span data-tip="Rows that read the same are folded into one">{repeats.length + 1} times</span>
+          )}
           <CheckPill check={check} />
         </span>
         <span class="b">{overBudget(issue)}</span>
       </RowShell>
+      {repeats.map((repeat) => (
+        <RowShell key={repeat.id} {...props} issue={repeat} isSymptom>
+          <span class="t">
+            {EXPLAIN[repeat.kind].label}
+            <span class="note"> · {repeatNote(repeat, props)}</span>
+          </span>
+          <span class={`v ${repeat.severity}`}>{formatValue(repeat.value, repeat.unit)}</span>
+        </RowShell>
+      ))}
       {symptoms.map((symptom) => (
         <RowShell key={symptom.id} {...props} issue={symptom} isSymptom>
           <span class="t">
@@ -70,6 +82,14 @@ function CauseRows(props: Props & { row: IssueRow }) {
       ))}
     </>
   )
+}
+
+// What tells a repeat apart from the row above: its phase when React says, otherwise when it happened.
+function repeatNote(repeat: Issue, props: Props): string {
+  if (repeat.details.cause === 'mount') return 'the first render'
+  if (repeat.details.cause === 'state') return 'a later update'
+  const when = whenOf(repeat, momentOf(repeat, props.timeline), props.visitStart)
+  return when ? `again, ${when}` : 'again'
 }
 
 type RowShellProps = Props & { issue: Issue; isSymptom?: boolean; children: ComponentChildren }

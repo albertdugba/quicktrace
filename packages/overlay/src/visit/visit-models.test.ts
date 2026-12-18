@@ -91,8 +91,30 @@ describe('groupIssues', () => {
     })
     const click = anIssue({ kind: 'slow-interaction', callSite: where, value: 248 })
     const [respond] = groupIssues([click, reflow], [], '/')
-    expect(respond!.rows).toEqual([{ type: 'issue', issue: reflow, symptoms: [click] }])
+    expect(respond!.rows).toEqual([{ type: 'issue', issue: reflow, symptoms: [click], repeats: [] }])
     expect(visibleIssues([respond!])).toEqual([reflow, click])
+  })
+
+  it('folds rows that read the same into one, led by the worst', () => {
+    const source = { file: '/src/Reports.tsx', line: 12, column: 1 }
+    const where = { functionName: 'Reports', source, ...source }
+    const mount = anIssue({
+      kind: 'slow-render',
+      component: 'Reports',
+      callSite: where,
+      value: 31,
+      details: { cause: 'mount' },
+    })
+    const update = anIssue({
+      kind: 'slow-render',
+      component: 'Reports',
+      callSite: where,
+      value: 44,
+      details: { cause: 'state' },
+    })
+    const [respond] = groupIssues([mount, update], [], '/')
+    expect(respond!.rows).toHaveLength(1)
+    expect(respond!.rows[0]).toMatchObject({ issue: update, repeats: [mount] })
   })
 
   it('puts downloads under slow to load and shifts under page moved', () => {
