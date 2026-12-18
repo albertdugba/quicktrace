@@ -28,11 +28,21 @@ const componentTag = (issue: Issue, fallback: string) => {
   return component ? `<${component}>` : fallback
 }
 
-/** `<Board>` for a component, `Board.arrange()` for a method, `crunch()` for a function. */
+/**
+ * `<Board>` for a component, `Board.arrange()` for a method, `crunch()` for a function. When only library code ran,
+ * the component that set it off says more than the library's name: React's work is always "react-dom".
+ */
 function codeName(issue: Issue): string {
   const functionName = appFunctionOf(issue)
   if (functionName) return isComponentName(functionName) ? `<${functionName}>` : `${functionName}()`
-  return issue.scripts?.find((script) => script.library)?.library ?? issue.element?.label ?? 'script'
+
+  const component = componentOf(issue)
+  if (component) return `<${component}>`
+
+  const library = issue.scripts?.find((script) => script.library)?.library
+  if (library) return `inside ${library}`
+
+  return issue.element?.label ?? 'script'
 }
 
 function interactionName(issue: Issue): string {

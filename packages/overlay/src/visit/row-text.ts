@@ -2,7 +2,8 @@ import { EXPLAIN, formatValue, type Issue } from '@quicktrace/core'
 import { treeName, whereOf } from '../panel/issue-names'
 import { shortLabel } from './moment'
 
-const LOAD_KINDS = new Set<Issue['kind']>(['slow-lcp', 'render-blocking', 'heavy-resource', 'oversized-image'])
+// These can only happen while the page loads. Images and other downloads can arrive at any time, so they show when.
+const LOAD_KINDS = new Set<Issue['kind']>(['slow-lcp', 'render-blocking'])
 
 // Things that happen in the first moments of a visit read better as "on load" than as a time.
 const ON_LOAD_MS = 1000
@@ -14,22 +15,23 @@ export function subjectOf(issue: Issue): string {
   return String(issue.details.event ?? '').startsWith('key') ? `Typing in “${name}”` : `Click on “${name}”`
 }
 
-/** "18× budget", "+40% over": how far past its budget an issue is, for times and sizes. */
+/** "18× budget", "1.4× budget": how many budgets an issue is worth, one way for every column entry. */
 export function overBudget(issue: Issue): string {
   const budget = issue.threshold.needsImprovement
 
-  if (issue.unit !== 'ms' && issue.unit !== 'bytes') return `budget ${formatValue(budget, issue.unit)}`
+  // A ratio is already a multiple ("100× larger than shown"); a multiple of that would read as a second, odd number.
+  if (issue.unit === 'ratio') return `budget ${formatValue(budget, issue.unit)}`
 
   const ratio = issue.value / budget
   if (ratio <= 1) return 'within budget'
-  if (ratio >= 2) return `${ratio < 10 ? ratio.toFixed(1).replace(/\.0$/, '') : Math.round(ratio)}× budget`
 
-  return `+${Math.round((ratio - 1) * 100)}% over`
+  return `${ratio < 10 ? ratio.toFixed(1).replace(/\.0$/, '') : Math.round(ratio)}× budget`
 }
 
 /** The quiet line under the subject: the kind of problem, when it happened, and where, without repeating the subject. */
 export function metaOf(issue: Issue, moment: number | undefined, visitStart: number): string[] {
-  const parts = [EXPLAIN[issue.kind].label]
+  const kindLabel = EXPLAIN[issue.kind].label
+  const parts = [kindLabel]
   const when = whenOf(issue, moment, visitStart)
 
   if (when) parts.push(when)
@@ -37,12 +39,14 @@ export function metaOf(issue: Issue, moment: number | undefined, visitStart: num
   const where = whereOf(issue).split('/').pop() ?? ''
   const subject = subjectOf(issue)
 
-  if (where && !subject.endsWith(where) && !where.startsWith(subject)) parts.push(where)
+  // Without a code location, `whereOf` falls back to the kind's name, which the line already starts with.
+  if (where && where !== kindLabel && !subject.endsWith(where) && !where.startsWith(subject)) parts.push(where)
 
   return parts
 }
 
-function whenOf(issue: Issue, moment: number | undefined, visitStart: number): string | undefined {
+/** "on load" or "at 8.9s": when in the visit an issue happened, if known. */
+export function whenOf(issue: Issue, moment: number | undefined, visitStart: number): string | undefined {
   if (moment === undefined || moment < visitStart) return undefined
 
   const since = moment - visitStart

@@ -24,13 +24,16 @@ describe('overBudget', () => {
     )
   })
 
-  it('gives a percentage when it is less than double', () => {
+  it('uses the same multiple below double and for layout shift scores', () => {
     expect(overBudget(anIssue({ unit: 'ms', value: 280, threshold: { needsImprovement: 200, poor: 500 } }))).toBe(
-      '+40% over',
+      '1.4× budget',
+    )
+    expect(overBudget(anIssue({ unit: 'score', value: 0.25, threshold: { needsImprovement: 0.1, poor: 0.25 } }))).toBe(
+      '2.5× budget',
     )
   })
 
-  it('shows the budget itself for ratios and scores, where "× budget" would read oddly', () => {
+  it('shows the budget itself for ratios, where "× budget" would read oddly', () => {
     expect(overBudget(anIssue({ unit: 'ratio', value: 6.3, threshold: { needsImprovement: 2, poor: 4 } }))).toBe(
       'budget 2×',
     )
@@ -43,8 +46,16 @@ describe('metaOf', () => {
     expect(metaOf(blocking, 27, 0)).toEqual(['Render-blocking', 'on load'])
   })
 
+  it('does not repeat the kind when there is no code location', () => {
+    expect(metaOf(anIssue({ kind: 'long-frame' }), 8900, 0)).toEqual(['Long frame', 'at 8.9s'])
+  })
+
   it('dates later problems in seconds', () => {
     expect(metaOf(anIssue({ kind: 'forced-reflow' }), 8900, 0)[1]).toBe('at 8.9s')
+  })
+
+  it('gives the time of a download that arrived after the page loaded', () => {
+    expect(metaOf(anIssue({ kind: 'oversized-image' }), 18100, 0)[1]).toBe('at 18.1s')
   })
 })
 
