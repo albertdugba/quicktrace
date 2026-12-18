@@ -17,6 +17,12 @@ const rand = mulberry32(42)
 const pick = <T>(list: readonly T[]): T => list[Math.floor(rand() * list.length)]!
 const between = (min: number, max: number) => Math.floor(min + rand() * (max - min))
 
+function contactStatus(): ContactStatus {
+  if (rand() < 0.45) return 'Lead'
+  if (rand() < 0.8) return 'Customer'
+  return 'Churned'
+}
+
 const FIRST = [
   'Ada',
   'Kwame',
@@ -206,7 +212,7 @@ export const contacts: Contact[] = Array.from({ length: 5000 }, (_, i) => {
     company,
     title: pick(TITLES),
     city: pick(CITIES),
-    status: rand() < 0.45 ? 'Lead' : rand() < 0.8 ? 'Customer' : 'Churned',
+    status: contactStatus(),
     value: between(800, 120_000),
     lastContacted: NOW - between(0, 180) * DAY,
     tags: Array.from({ length: between(0, 4) }, () => pick(TAGS)).filter((t, j, a) => a.indexOf(t) === j),
@@ -304,11 +310,9 @@ export const OWNER_NAMES = OWNERS
 export const TODAY = NOW
 
 export function money(n: number): string {
-  return n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(1)}M`
-    : n >= 1000
-      ? `$${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k`
-      : `$${n}`
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`
+  if (n >= 1000) return `$${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k`
+  return `$${n}`
 }
 
 export function relativeDate(t: number): string {

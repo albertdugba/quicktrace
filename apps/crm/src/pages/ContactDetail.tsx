@@ -50,9 +50,7 @@ export function ContactDetail() {
             {contact.title} at {contact.company}
           </p>
         </div>
-        <Badge tone={contact.status === 'Customer' ? 'green' : contact.status === 'Lead' ? 'blue' : 'neutral'}>
-          {contact.status}
-        </Badge>
+        <Badge tone={contactTone(contact.status)}>{contact.status}</Badge>
       </header>
 
       <div className="tabs">
@@ -149,6 +147,12 @@ export function ContactDetail() {
       )}
     </div>
   )
+}
+
+function contactTone(status: (typeof contacts)[number]['status']) {
+  if (status === 'Customer') return 'green'
+  if (status === 'Lead') return 'blue'
+  return 'neutral'
 }
 
 function markdown(src: string) {

@@ -12,6 +12,12 @@ interface Result {
   score: number
 }
 
+function resultIcon(kind: Result['kind']) {
+  if (kind === 'contact') return User
+  if (kind === 'deal') return KanbanSquare
+  return FileText
+}
+
 const PAGES = [
   ['Dashboard', '/'],
   ['Contacts', '/contacts'],
@@ -115,7 +121,7 @@ export function CommandPalette() {
         />
         <ul>
           {results.map((r, i) => {
-            const Icon = r.kind === 'contact' ? User : r.kind === 'deal' ? KanbanSquare : FileText
+            const Icon = resultIcon(r.kind)
             return (
               <li key={r.to + r.label}>
                 <button

@@ -67,7 +67,7 @@ export function Dashboard() {
     .sort((a, b) => b.value - a.value)
     .slice(0, 6)
   const hour = now.getHours()
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const greeting = greetingFor(hour)
 
   return (
     <div className="page">
@@ -161,4 +161,10 @@ export function Dashboard() {
       </div>
     </div>
   )
+}
+
+function greetingFor(hour: number) {
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
 }

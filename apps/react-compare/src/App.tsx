@@ -165,20 +165,25 @@ export function App() {
         <Ticker />
         <Nav path={path} go={go} />
       </header>
-      {person ? (
-        <PersonPage id={person} />
-      ) : path === '/settings' ? (
-        <div className="grid">
-          <SettingsCard />
-          <ThrashCard />
-        </div>
-      ) : (
-        <div className="grid">
-          <SettingsCard />
-          <SearchCard />
-          <ThrashCard />
-        </div>
-      )}
+      <Page path={path} person={person} />
     </main>
+  )
+}
+
+function Page({ path, person }: { path: string; person?: string }) {
+  if (person) return <PersonPage id={person} />
+  if (path === '/settings')
+    return (
+      <div className="grid">
+        <SettingsCard />
+        <ThrashCard />
+      </div>
+    )
+  return (
+    <div className="grid">
+      <SettingsCard />
+      <SearchCard />
+      <ThrashCard />
+    </div>
   )
 }

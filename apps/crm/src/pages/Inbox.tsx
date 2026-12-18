@@ -14,7 +14,7 @@ function renderBody(body: string): string {
   for (let pass = 0; pass < 40; pass++) {
     html = ''
     for (const ch of body) {
-      html += ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch
+      html += escapeCharacter(ch)
     }
   }
   return html
@@ -30,9 +30,7 @@ export function Inbox() {
   const [filter, setFilter] = useState<'all' | 'unread' | 'starred'>('all')
   const toast = useToast()
 
-  const list = messages.filter((m) =>
-    filter === 'unread' ? m.unread && !readIds.has(m.id) : filter === 'starred' ? m.starred : true,
-  )
+  const list = messages.filter((message) => matchesFilter(message, filter, readIds))
   const open = messages.find((m) => m.id === openId)
 
   const select = (id: number) => {
@@ -108,4 +106,17 @@ export function Inbox() {
       </div>
     </div>
   )
+}
+
+function escapeCharacter(character: string): string {
+  if (character === '<') return '&lt;'
+  if (character === '>') return '&gt;'
+  if (character === '&') return '&amp;'
+  return character
+}
+
+function matchesFilter(message: (typeof messages)[number], filter: 'all' | 'unread' | 'starred', readIds: Set<number>) {
+  if (filter === 'unread') return message.unread && !readIds.has(message.id)
+  if (filter === 'starred') return message.starred
+  return true
 }

@@ -17,7 +17,7 @@ function aggregate(range: Range, region: Region) {
   cache ??= generateTransactions()
   const since = TODAY - range * DAY
   const rows = cache.filter((t) => t.at >= since && (region === 'All' || t.region === region))
-  const buckets = range === 30 ? 30 : range === 90 ? 13 : 12
+  const buckets = bucketCount(range)
   const size = (range * DAY) / buckets
   const series = { Starter: Array(buckets).fill(0), Growth: Array(buckets).fill(0), Scale: Array(buckets).fill(0) }
   for (const t of rows) {
@@ -38,6 +38,12 @@ function aggregate(range: Range, region: Region) {
   }))
   const total = rows.reduce((s, t) => s + t.amount, 0)
   return { series, medians, byRegion, total, orders: rows.length, buckets }
+}
+
+function bucketCount(range: Range) {
+  if (range === 30) return 30
+  if (range === 90) return 13
+  return 12
 }
 
 export function Reports() {
