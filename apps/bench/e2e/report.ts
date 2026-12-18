@@ -10,26 +10,32 @@ interface Loc {
 }
 
 /** Every {file, line} anywhere in an issue: source, call site, stack, scripts, profile, element. */
-function locations(x: unknown, out: Loc[] = [], depth = 0): Loc[] {
-  if (!x || typeof x !== 'object' || depth > 6) return out
-  const o = x as Record<string, unknown>
-  if (typeof o.file === 'string' && typeof o.line === 'number') out.push({ file: o.file, line: o.line })
-  for (const v of Object.values(o)) locations(v, out, depth + 1)
+function locations(value: unknown, out: Loc[] = [], depth = 0): Loc[] {
+  if (!value || typeof value !== 'object' || depth > 6) return out
+
+  const record = value as Record<string, unknown>
+
+  if (typeof record.file === 'string' && typeof record.line === 'number')
+    out.push({ file: record.file, line: record.line })
+  for (const child of Object.values(record)) locations(child, out, depth + 1)
+
   return out
 }
 
 /** Component names an issue mentions: `<Name>` in text, and component fields anywhere. */
-function componentNames(x: unknown, out = new Set<string>(), depth = 0): Set<string> {
-  if (typeof x === 'string') for (const m of x.matchAll(/<([A-Z][\w.]*)>/g)) out.add(m[1]!)
-  if (!x || typeof x !== 'object' || depth > 6) return out
-  for (const [k, v] of Object.entries(x as Record<string, unknown>)) {
-    if (k === 'component' && typeof v === 'string') out.add(v.replace(/[<>]/g, ''))
-    componentNames(v, out, depth + 1)
+function componentNames(value: unknown, out = new Set<string>(), depth = 0): Set<string> {
+  if (typeof value === 'string') for (const match of value.matchAll(/<([A-Z][\w.]*)>/g)) out.add(match[1]!)
+  if (!value || typeof value !== 'object' || depth > 6) return out
+
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    if (key === 'component' && typeof child === 'string') out.add(child.replace(/[<>]/g, ''))
+    componentNames(child, out, depth + 1)
   }
+
   return out
 }
 
-const sameFile = (a: string, b: string) => a.endsWith(b) || b.endsWith(a)
+const sameFile = (left: string, right: string) => left.endsWith(right) || right.endsWith(left)
 
 export interface Score {
   found: boolean
@@ -40,46 +46,56 @@ export interface Score {
   noise: number
 }
 
-export function scoreQt(c: Case, issues: QtIssue[]): Score {
-  const isMount = (i: QtIssue) =>
-    ['initial', 'mount'].includes(String((i.details as Record<string, unknown> | undefined)?.cause))
-  const matching = issues.filter((i) => c.kinds.includes(i.kind) && !(c.updateOnly && isMount(i)))
-  const hitLine = (i: QtIssue) =>
-    locations(i).some((l) => sameFile(l.file, c.file) && c.lines.some((b) => Math.abs(b - l.line) <= 1)) ||
-    (!!c.resource && String(i.resourceURL ?? i.title).includes(c.resource))
-  const hitComp = (i: QtIssue) => c.components.some((n) => componentNames(i).has(n))
-  const best = matching.find(hitLine) ?? matching.find(hitComp) ?? matching[0]
+export function scoreQt(benchCase: Case, issues: QtIssue[]): Score {
+  const isMount = (item: QtIssue) =>
+    ['initial', 'mount'].includes(String((item.details as Record<string, unknown> | undefined)?.cause))
+  const matching = issues.filter(
+    (item) => benchCase.kinds.includes(item.kind) && !(benchCase.updateOnly && isMount(item)),
+  )
+  const hitLine = (item: QtIssue) =>
+    locations(item).some(
+      (location) =>
+        sameFile(location.file, benchCase.file) &&
+        benchCase.lines.some((right) => Math.abs(right - location.line) <= 1),
+    ) ||
+    (!!benchCase.resource && String(item.resourceURL ?? item.title).includes(benchCase.resource))
+  const hitsComponent = (item: QtIssue) => benchCase.components.some((name) => componentNames(item).has(name))
+  const best = matching.find(hitLine) ?? matching.find(hitsComponent) ?? matching[0]
   const where =
     best &&
-    (locations(best).find((l) => sameFile(l.file, c.file) && c.lines.some((b) => Math.abs(b - l.line) <= 1)) ??
-      locations(best).find((l) => sameFile(l.file, c.file)) ??
+    (locations(best).find(
+      (location) =>
+        sameFile(location.file, benchCase.file) &&
+        benchCase.lines.some((right) => Math.abs(right - location.line) <= 1),
+    ) ??
+      locations(best).find((location) => sameFile(location.file, benchCase.file)) ??
       locations(best)[0])
-  const related = (i: QtIssue) =>
-    c.kinds.includes(i.kind) || locations(i).some((l) => sameFile(l.file, c.file)) || hitComp(i)
+  const related = (item: QtIssue) =>
+    benchCase.kinds.includes(item.kind) ||
+    locations(item).some((location) => sameFile(location.file, benchCase.file)) ||
+    hitsComponent(item)
+
   return {
     found: matching.length > 0,
-    component: c.components.length ? matching.some(hitComp) : matching.length > 0,
+    component: benchCase.components.length ? matching.some(hitsComponent) : matching.length > 0,
     line: matching.some(hitLine),
     best: best?.title,
-    where: where
-      ? `${where.file}:${where.line}`
-      : best?.resourceURL
-        ? String(best.resourceURL).split('/').pop()
-        : undefined,
-    noise: issues.filter((i) => !related(i)).length,
+    where: formatIssueLocation(where, best?.resourceURL),
+    noise: issues.filter((item) => !related(item)).length,
   }
 }
 
 /** react-scan's own grading: interactions under 200ms and dropped frames under 50ms are shown green ("low"). */
-export const rsFlagged = (e: RsEvent) => e.latency >= (e.kind === 'interaction' ? 200 : 50)
+export const rsFlagged = (event: RsEvent) => event.latency >= (event.kind === 'interaction' ? 200 : 50)
 
-export function scoreRs(c: Case, rs: { events: RsEvent[] } | undefined): Score {
-  const events = (rs?.events ?? []).filter(rsFlagged)
-  const names = new Set(events.flatMap((e) => [...e.path, ...e.top.slice(0, 3).map((t) => t.name)]))
-  const best = events.sort((a, b) => b.latency - a.latency)[0]
+export function scoreRs(benchCase: Case, reactScan: { events: RsEvent[] } | undefined): Score {
+  const events = (reactScan?.events ?? []).filter(rsFlagged)
+  const names = new Set(events.flatMap((event) => [...event.path, ...event.top.slice(0, 3).map((frame) => frame.name)]))
+  const best = events.sort((left, right) => right.latency - left.latency)[0]
+
   return {
     found: events.length > 0,
-    component: c.components.some((n) => names.has(n)),
+    component: benchCase.components.some((name) => names.has(name)),
     // react-scan reports component names only; it has no file or line attribution.
     line: false,
     best:
@@ -89,153 +105,171 @@ export function scoreRs(c: Case, rs: { events: RsEvent[] } | undefined): Score {
     where: best?.top.length
       ? best.top
           .slice(0, 3)
-          .map((t) => t.name)
+          .map((frame) => frame.name)
           .join(', ')
       : undefined,
     noise: 0,
   }
 }
 
-const mark = (b: boolean) => (b ? '✅' : '❌')
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b)
-  return s.length ? s[Math.floor(s.length / 2)]! : 0
+const mark = (right: boolean) => (right ? '✅' : '❌')
+const median = (values: number[]) => {
+  const sorted = [...values].sort((left, right) => left - right)
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)]! : 0
 }
-const fmt = (n: number, unit: string) =>
-  unit === 'B'
-    ? `${(n / 1024).toFixed(0)} KB`
-    : unit === ''
-      ? n.toFixed(3)
-      : unit === '×'
-        ? `${n.toFixed(1)}×`
-        : `${Math.round(n)} ${unit}`
+function formatIssueLocation(where: Loc | undefined, resourceURL: unknown): string | undefined {
+  if (where) return `${where.file}:${where.line}`
+  if (resourceURL) return String(resourceURL).split('/').pop()
+  return undefined
+}
+
+function fmt(value: number, unit: string) {
+  if (unit === 'B') return `${(value / 1024).toFixed(0)} KB`
+  if (unit === '') return value.toFixed(3)
+  if (unit === '×') return `${value.toFixed(1)}×`
+
+  return `${Math.round(value)} ${unit}`
+}
 
 export function writeReport(runs: Run[], cases: Case[], path: string) {
   const get = (tool: string, id: string, fixed = false) =>
-    runs.find((r) => r.tool === tool && r.caseId === id && r.fixed === fixed)
-  const L: string[] = []
-  L.push('# Quicktrace bench results', '')
-  L.push(
+    runs.find((run) => run.tool === tool && run.caseId === id && run.fixed === fixed)
+  const lines: string[] = []
+
+  lines.push('# Quicktrace bench results', '')
+  lines.push(
     `Generated ${new Date().toISOString()} · Chromium (Playwright, new headless) · React 19 dev build, StrictMode · real mouse and keyboard input`,
     '',
   )
 
   // 1. Detection
-  L.push('## 1. Planted bugs: found, component, exact line', '')
-  L.push(
+  lines.push('## 1. Planted bugs: found, component, exact line', '')
+  lines.push(
     '| Bug | Kind | Quicktrace found | component | line | react-scan found | component | line |',
     '|---|---|:-:|:-:|:-:|:-:|:-:|:-:|',
   )
   const totals = { qt: [0, 0, 0], rs: [0, 0, 0] }
   const details: string[] = []
-  for (const c of cases) {
-    const q = scoreQt(c, get('quicktrace', c.id)?.qt?.issues ?? [])
-    const r = scoreRs(c, get('reactscan', c.id)?.rs)
-    addScore(totals.qt, [q.found, q.component, q.line])
-    addScore(totals.rs, [r.found, r.component, r.line])
-    L.push(
-      `| ${c.title} | ${c.kinds[0]} | ${mark(q.found)} | ${mark(q.component)} | ${mark(q.line)} | ${mark(r.found)} | ${mark(r.component)} | ${mark(r.line)} |`,
+
+  for (const benchCase of cases) {
+    const quicktraceScore = scoreQt(benchCase, get('quicktrace', benchCase.id)?.qt?.issues ?? [])
+    const reactScanScore = scoreRs(benchCase, get('reactscan', benchCase.id)?.rs)
+    addScore(totals.qt, [quicktraceScore.found, quicktraceScore.component, quicktraceScore.line])
+    addScore(totals.rs, [reactScanScore.found, reactScanScore.component, reactScanScore.line])
+    lines.push(
+      `| ${benchCase.title} | ${benchCase.kinds[0]} | ${mark(quicktraceScore.found)} | ${mark(quicktraceScore.component)} | ${mark(quicktraceScore.line)} | ${mark(reactScanScore.found)} | ${mark(reactScanScore.component)} | ${mark(reactScanScore.line)} |`,
     )
     details.push(
-      `- **${c.title}** (answer: ${c.components.map((n) => `<${n}>`).join(' / ') || '—'}, \`${c.file}:${c.lines.join(',')}\`${c.resource ? `, ${c.resource}` : ''})`,
-      `  - Quicktrace: ${q.best ? `“${q.best}” → ${q.where ?? 'no location'}` : 'nothing'}${q.noise ? ` (+${q.noise} unrelated)` : ''}`,
-      `  - react-scan: ${r.best ? `${r.best}; top renders: ${r.where ?? '—'}` : 'nothing'}`,
+      `- **${benchCase.title}** (answer: ${benchCase.components.map((name) => `<${name}>`).join(' / ') || '—'}, \`${benchCase.file}:${benchCase.lines.join(',')}\`${benchCase.resource ? `, ${benchCase.resource}` : ''})`,
+      `  - Quicktrace: ${quicktraceScore.best ? `“${quicktraceScore.best}” → ${quicktraceScore.where ?? 'no location'}` : 'nothing'}${quicktraceScore.noise ? ` (+${quicktraceScore.noise} unrelated)` : ''}`,
+      `  - react-scan: ${reactScanScore.best ? `${reactScanScore.best}; top renders: ${reactScanScore.where ?? '—'}` : 'nothing'}`,
     )
   }
-  const n = cases.length
-  L.push(
-    `| **Total (of ${n})** | | **${totals.qt[0]}** | **${totals.qt[1]}** | **${totals.qt[2]}** | **${totals.rs[0]}** | **${totals.rs[1]}** | **${totals.rs[2]}** |`,
+  const caseCount = cases.length
+
+  lines.push(
+    `| **Total (of ${caseCount})** | | **${totals.qt[0]}** | **${totals.qt[1]}** | **${totals.qt[2]}** | **${totals.rs[0]}** | **${totals.rs[1]}** | **${totals.rs[2]}** |`,
     '',
   )
-  L.push(
+  lines.push(
     '“Line” means the tool pointed at a line marked `@bug` (±1): the line to change, or the declaration of the function that contains it (CPU sampling resolves to functions, not lines), or for the layout shift the inserted element. Issues about the first render do not count for bugs that live in updates. For network issues, naming the resource counts. react-scan never reports source locations, so its line column is ❌ by design, not by failure.',
     '',
   )
-  L.push('### What each tool said', '', ...details, '')
+  lines.push('### What each tool said', '', ...details, '')
 
   // 2. Control
   const ctlQ = get('quicktrace', 'clean')?.qt?.issues ?? []
   const ctlAll = get('reactscan', 'clean')?.rs?.events ?? []
   const ctlR = ctlAll.filter(rsFlagged)
-  L.push('## 2. Control page (no bugs): false positives', '')
-  L.push(
-    `- Quicktrace: **${ctlQ.length}** issue(s)${ctlQ.length ? `: ${ctlQ.map((i) => `“${i.title}”`).join(', ')}` : ''}`,
+
+  lines.push('## 2. Control page (no bugs): false positives', '')
+  lines.push(
+    `- Quicktrace: **${ctlQ.length}** issue(s)${ctlQ.length ? `: ${ctlQ.map((item) => `“${item.title}”`).join(', ')}` : ''}`,
   )
-  L.push(
-    `- react-scan: **${ctlR.length}** notification(s)${ctlR.length ? `: ${ctlR.map((e) => `${e.kind} ${Math.round(e.latency)}ms`).join(', ')}` : ''} graded above “low” (${ctlAll.length} shown in total, all green)`,
+  lines.push(
+    `- react-scan: **${ctlR.length}** notification(s)${ctlR.length ? `: ${ctlR.map((event) => `${event.kind} ${Math.round(event.latency)}ms`).join(', ')}` : ''} graded above “low” (${ctlAll.length} shown in total, all green)`,
     '',
   )
 
   // 3. Fix and re-measure
-  L.push(
+  lines.push(
     '## 3. Fix and re-measure',
     '',
     'Browser numbers recorded with no tool loaded, before and after applying the known fix; then whether Quicktrace still reports the bug.',
     '',
   )
-  L.push('| Bug | Metric | Before | After | Quicktrace after fix |', '|---|---|--:|--:|---|')
-  for (const c of cases) {
-    const before = get('none', c.id),
-      after = get('none', c.id, true),
-      qtFixed = get('quicktrace', c.id, true)
+  lines.push('| Bug | Metric | Before | After | Quicktrace after fix |', '|---|---|--:|--:|---|')
+  for (const benchCase of cases) {
+    const before = get('none', benchCase.id),
+      after = get('none', benchCase.id, true),
+      qtFixed = get('quicktrace', benchCase.id, true)
     if (!before || !after) continue
     // For bugs in updates, first-render costs at page load are real but are a different problem.
-    const atLoad = (i: QtIssue) =>
-      ['initial', 'mount'].includes(String((i.details as Record<string, unknown>)?.cause)) ||
-      Number((i.at as { start?: number } | undefined)?.start ?? 1e9) < 1000
-    const fixedIssues = (qtFixed?.qt?.issues ?? []).filter((i) => c.kinds.includes(i.kind))
-    const still = fixedIssues.filter((i) => !(c.updateOnly && atLoad(i)))
-    const load = fixedIssues.filter((i) => c.updateOnly && atLoad(i))
-    const verdict = still.length ? `still reports: ${still.map((i) => `“${i.title}”`).join(', ')}` : 'quiet ✅'
-    L.push(
-      `| ${c.title} | ${c.metric.name} | ${fmt(c.metric.read(before.raw), c.metric.unit)} | ${fmt(c.metric.read(after.raw), c.metric.unit)} | ${verdict}${load.length ? `<br><sub>separately flags page-load cost: ${load.map((i) => `“${i.title}”`).join(', ')}</sub>` : ''} |`,
+    const atLoad = (item: QtIssue) =>
+      ['initial', 'mount'].includes(String((item.details as Record<string, unknown>)?.cause)) ||
+      Number((item.at as { start?: number } | undefined)?.start ?? 1e9) < 1000
+    const fixedIssues = (qtFixed?.qt?.issues ?? []).filter((item) => benchCase.kinds.includes(item.kind))
+    const still = fixedIssues.filter((item) => !(benchCase.updateOnly && atLoad(item)))
+    const load = fixedIssues.filter((item) => benchCase.updateOnly && atLoad(item))
+    const verdict = still.length ? `still reports: ${still.map((item) => `“${item.title}”`).join(', ')}` : 'quiet ✅'
+    lines.push(
+      `| ${benchCase.title} | ${benchCase.metric.name} | ${fmt(benchCase.metric.read(before.raw), benchCase.metric.unit)} | ${fmt(benchCase.metric.read(after.raw), benchCase.metric.unit)} | ${verdict}${load.length ? `<br><sub>separately flags page-load cost: ${load.map((item) => `“${item.title}”`).join(', ')}</sub>` : ''} |`,
     )
   }
-  L.push('')
+  lines.push('')
 
   // 4. Overhead
-  L.push(
+  lines.push(
     '## 4. Overhead',
     '',
     'Median of repeated runs of the same workload. Interaction cases: worst interaction latency; ticker: main-thread blocking over 3.5s.',
     '',
   )
-  L.push('| Workload | No tool | Quicktrace | react-scan |', '|---|--:|--:|--:|')
+  lines.push('| Workload | No tool | Quicktrace | react-scan |', '|---|--:|--:|--:|')
   for (const id of ['checkout', 'search', 'dashboard', 'reflow', 'ticker']) {
-    const c = cases.find((x) => x.id === id)!
-    const val = (tool: string) =>
-      median(runs.filter((r) => r.caseId === `overhead:${id}` && r.tool === tool).map((r) => c.metric.read(r.raw)))
-    const base = val('none')
+    const benchCase = cases.find((candidate) => candidate.id === id)!
+    const medianFor = (tool: string) =>
+      median(
+        runs
+          .filter((run) => run.caseId === `overhead:${id}` && run.tool === tool)
+          .map((run) => benchCase.metric.read(run.raw)),
+      )
+    const base = medianFor('none')
     const cell = (tool: string) => {
-      const v = val(tool)
-      const d = base ? ((v - base) / base) * 100 : 0
-      return `${Math.round(v)} ms (${d >= 0 ? '+' : ''}${d.toFixed(0)}%)`
+      const value = medianFor(tool)
+      const delta = base ? ((value - base) / base) * 100 : 0
+      return `${Math.round(value)} ms (${delta >= 0 ? '+' : ''}${delta.toFixed(0)}%)`
     }
-    L.push(`| ${c.title} | ${Math.round(base)} ms | ${cell('quicktrace')} | ${cell('reactscan')} |`)
+    lines.push(`| ${benchCase.title} | ${Math.round(base)} ms | ${cell('quicktrace')} | ${cell('reactscan')} |`)
   }
-  L.push('')
+  lines.push('')
 
   // 5. Accuracy
-  L.push(
+  lines.push(
     '## 5. Accuracy against the browser',
     '',
     'Quicktrace’s page metrics compared with the browser’s own entries, recorded by an independent observer in the same run.',
     '',
   )
-  L.push('| Run | Metric | Browser | Quicktrace |', '|---|---|--:|--:|')
-  for (const c of cases) {
-    const r = get('quicktrace', c.id)
-    const route = r?.qt?.route
-    if (!r || !route) continue
-    const ints = interactions(r.raw)
+  lines.push('| Run | Metric | Browser | Quicktrace |', '|---|---|--:|--:|')
+  for (const benchCase of cases) {
+    const run = get('quicktrace', benchCase.id)
+    const route = run?.qt?.route
+    if (!run || !route) continue
+    const ints = interactions(run.raw)
     if (ints.length)
-      L.push(`| ${c.id} | INP (worst of ${ints.length}) | ${Math.round(ints[0]!)} ms | ${Math.round(route.inp)} ms |`)
-    if (c.id === 'news') L.push(`| ${c.id} | CLS | ${metrics.cls(r.raw).toFixed(3)} | ${route.cls.toFixed(3)} |`)
-    if (c.id === 'landing')
-      L.push(`| ${c.id} | LCP | ${Math.round(metrics.lcp(r.raw))} ms | ${Math.round(route.lcp ?? 0)} ms |`)
+      lines.push(
+        `| ${benchCase.id} | INP (worst of ${ints.length}) | ${Math.round(ints[0]!)} ms | ${Math.round(route.inp)} ms |`,
+      )
+    if (benchCase.id === 'news')
+      lines.push(`| ${benchCase.id} | CLS | ${metrics.cls(run.raw).toFixed(3)} | ${route.cls.toFixed(3)} |`)
+    if (benchCase.id === 'landing')
+      lines.push(
+        `| ${benchCase.id} | LCP | ${Math.round(metrics.lcp(run.raw))} ms | ${Math.round(route.lcp ?? 0)} ms |`,
+      )
   }
-  L.push('')
-  writeFileSync(path, L.join('\n'))
+  lines.push('')
+  writeFileSync(path, lines.join('\n'))
 }
 
 function addScore(totals: number[], hits: boolean[]) {

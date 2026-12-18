@@ -65,115 +65,128 @@ export interface RsEvent {
   top: Array<{ name: string; self: number; count: number }>
 }
 
-async function run(
-  browser: Browser,
-  tool: Tool,
-  c: { id: string; path?: string; scenario: BenchCase['scenario'] },
-  fixed: boolean,
-  shot?: string,
-): Promise<Run> {
+interface RunOptions {
+  id: string
+  path?: string
+  scenario: BenchCase['scenario']
+}
+
+async function run(browser: Browser, tool: Tool, benchCase: RunOptions, fixed: boolean, shot?: string): Promise<Run> {
   const context = await browser.newContext()
+
   await context.addInitScript(RAW_RECORDER)
   const page = await context.newPage()
-  await page.goto(`http://localhost:${PORTS[tool]}${urlFor(c, fixed)}`, { waitUntil: 'load' })
+
+  await page.goto(`http://localhost:${PORTS[tool]}${urlFor(benchCase, fixed)}`, { waitUntil: 'load' })
   await page.waitForTimeout(300)
-  await c.scenario(page)
+  await benchCase.scenario(page)
   await page.waitForTimeout(SETTLE_MS)
 
   const raw = (await page.evaluate(() => {
-    const r = (window as unknown as { __RAW__: Raw }).__RAW__
-    const images = [...document.images].map((img) => ({
-      src: img.currentSrc,
-      natural: img.naturalWidth * img.naturalHeight,
-      shown: img.clientWidth * img.clientHeight * devicePixelRatio ** 2,
+    const raw = (window as unknown as { __RAW__: Raw }).__RAW__
+    const images = [...document.images].map((image) => ({
+      src: image.currentSrc,
+      natural: image.naturalWidth * image.naturalHeight,
+      shown: image.clientWidth * image.clientHeight * devicePixelRatio ** 2,
     }))
-    return { ...r, images }
+    return { ...raw, images }
   })) as Raw
 
-  const result: Run = { tool, caseId: c.id, fixed, raw }
+  const result: Run = { tool, caseId: benchCase.id, fixed, raw }
+
   if (tool === 'quicktrace') {
     result.qt = await page.evaluate(() => {
-      const q = (window as unknown as { __QUICKTRACE__?: QuicktraceGlobal }).__QUICKTRACE__
-      if (!q) return { issues: [] }
-      const plain = (v: unknown) =>
+      const quicktrace = (window as unknown as { __QUICKTRACE__?: QuicktraceGlobal }).__QUICKTRACE__
+      if (!quicktrace) return { issues: [] }
+
+      const plain = (value: unknown) =>
         JSON.parse(
-          JSON.stringify(v, (_k, x) =>
-            (typeof WeakRef !== 'undefined' && x instanceof WeakRef) || x instanceof Node ? undefined : x,
+          JSON.stringify(value, (_key, value) =>
+            (typeof WeakRef !== 'undefined' && value instanceof WeakRef) || value instanceof Node ? undefined : value,
           ),
         )
-      const route = q.routes.get(q.routes.current())
+      const route = quicktrace.routes.get(quicktrace.routes.current())
+
       return {
-        issues: plain(q.store.list()) as QtIssue[],
+        issues: plain(quicktrace.store.list()) as QtIssue[],
         route: route && { inp: route.inp, cls: route.cls, lcp: route.lcp, interactions: route.interactions },
       }
     })
   }
   if (tool === 'reactscan') {
     result.rs = await page.evaluate(() => {
-      const g = globalThis as unknown as ReactScanGlobals
-      const events = [...(g.__RS_EVENTS__?.() ?? [])].map((e) => {
-        const meta = e.data?.meta ?? {}
-        const fr = meta.fiberRenders ?? meta.detailedTiming?.fiberRenders ?? {}
-        const top = Object.entries(fr)
-          .map(([name, v]) => ({
+      const globals = globalThis as unknown as ReactScanGlobals
+      const events = [...(globals.__RS_EVENTS__?.() ?? [])].map((event) => {
+        const meta = event.data?.meta ?? {}
+        const fiberRenders = meta.fiberRenders ?? meta.detailedTiming?.fiberRenders ?? {}
+        const top = Object.entries(fiberRenders)
+          .map(([name, value]) => ({
             name,
-            self: Number(v.selfTime ?? 0),
-            count: Number(v.renderCount ?? 0),
+            self: Number(value.selfTime ?? 0),
+            count: Number(value.renderCount ?? 0),
           }))
-          .sort((a, b) => b.self - a.self)
+          .sort((left, right) => right.self - left.self)
           .slice(0, 5)
-        return { kind: e.kind, latency: Number(meta.latency ?? 0), path: meta.detailedTiming?.componentPath ?? [], top }
+
+        return {
+          kind: event.kind,
+          latency: Number(meta.latency ?? 0),
+          path: meta.detailedTiming?.componentPath ?? [],
+          top,
+        }
       })
-      const renders = [...(g.__RS_RENDERS__ ?? new Map<string, ReactScanRender>())]
+      const renders = [...(globals.__RS_RENDERS__ ?? new Map<string, ReactScanRender>())]
         .map(([name, render]) => ({
           name,
           count: render.count ?? 0,
           time: render.time,
           unnecessary: render.unnecessary ?? 0,
         }))
-        .sort((a, b) => b.time - a.time)
+        .sort((left, right) => right.time - left.time)
         .slice(0, 5)
+
       return { events, renders }
     })
   }
   if (shot) await page.screenshot({ path: resolve(OUT, 'shots', shot) })
   await context.close()
+
   return result
 }
 
 test('Quicktrace bench', async ({ browser }) => {
   mkdirSync(resolve(OUT, 'shots'), { recursive: true })
   const runs: Run[] = []
-  const save = (r: Run) => {
-    runs.push(r)
+  const save = (finished: Run) => {
+    runs.push(finished)
     writeFileSync(resolve(OUT, 'runs.json'), JSON.stringify(runs, null, 1))
   }
 
   // 1. Detection and attribution: each tool on each planted bug, plus the control page.
   if (PHASES.includes('detect'))
-    for (const c of [...CASES, { ...CONTROL, path: undefined }]) {
+    for (const benchCase of [...CASES, { ...CONTROL, path: undefined }]) {
       for (const tool of ['quicktrace', 'reactscan'] as const) {
-        save(await run(browser, tool, c, false, `${c.id}-${tool}.png`))
-        console.log(`detect  ${c.id.padEnd(10)} ${tool}`)
+        save(await run(browser, tool, benchCase, false, `${benchCase.id}-${tool}.png`))
+        console.log(`detect  ${benchCase.id.padEnd(10)} ${tool}`)
       }
     }
   // 2. Fix and re-measure: browser numbers without any tool, before and after the fix;
   //    and whether Quicktrace goes quiet once it's fixed.
   if (PHASES.includes('fix'))
-    for (const c of CASES) {
-      save(await run(browser, 'none', c, false))
-      save(await run(browser, 'none', c, true))
-      save(await run(browser, 'quicktrace', c, true))
-      console.log(`fix     ${c.id}`)
+    for (const benchCase of CASES) {
+      save(await run(browser, 'none', benchCase, false))
+      save(await run(browser, 'none', benchCase, true))
+      save(await run(browser, 'quicktrace', benchCase, true))
+      console.log(`fix     ${benchCase.id}`)
     }
   // 3. Overhead: the same workloads with each tool and with none.
   if (PHASES.includes('overhead'))
     for (const id of ['checkout', 'search', 'dashboard', 'reflow', 'ticker']) {
-      const c = CASES.find((x) => x.id === id)!
-      for (let i = 0; i < REPEATS; i++) {
+      const benchCase = CASES.find((candidate) => candidate.id === id)!
+      for (let item = 0; item < REPEATS; item++) {
         for (const tool of ['none', 'quicktrace', 'reactscan'] as const) {
-          const r = await run(browser, tool, c, false)
-          save({ ...r, caseId: `overhead:${id}` })
+          const result = await run(browser, tool, benchCase, false)
+          save({ ...result, caseId: `overhead:${id}` })
         }
       }
       console.log(`overhead ${id}`)
@@ -181,7 +194,7 @@ test('Quicktrace bench', async ({ browser }) => {
 
   writeReport(
     runs,
-    CASES.map((c) => ({ ...c, lines: bugLines(c.file) })),
+    CASES.map((benchCase) => ({ ...benchCase, lines: bugLines(benchCase.file) })),
     resolve(OUT, 'report.md'),
   )
 })

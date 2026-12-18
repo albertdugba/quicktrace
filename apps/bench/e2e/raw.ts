@@ -32,17 +32,18 @@ export interface Raw {
 
 /** Interaction latency per interaction (max over its events), longest first. */
 export function interactions(raw: Raw): number[] {
-  const by = new Map<number, number>()
-  for (const e of raw.events) by.set(e.id, Math.max(by.get(e.id) ?? 0, e.duration))
-  return [...by.values()].sort((a, b) => b - a)
+  const byTime = new Map<number, number>()
+  for (const event of raw.events) byTime.set(event.id, Math.max(byTime.get(event.id) ?? 0, event.duration))
+  return [...byTime.values()].sort((left, right) => right - left)
 }
 
 export const metrics = {
-  worstInteraction: (r: Raw) => interactions(r)[0] ?? 0,
-  cls: (r: Raw) => r.shifts.filter((s) => !s.recent).reduce((a, s) => a + s.value, 0),
-  lcp: (r: Raw) => r.lcp.at(-1)?.start ?? 0,
-  blockingTime: (r: Raw) => r.loaf.reduce((a, f) => a + f.blocking, 0),
-  fcp: (r: Raw) => r.fcp ?? 0,
-  imageRatio: (r: Raw) => Math.max(0, ...r.images.map((i) => i.natural / Math.max(1, i.shown))),
-  imageBytes: (r: Raw) => Math.max(0, ...r.resources.filter((x) => x.type === 'img').map((x) => x.bytes)),
+  worstInteraction: (run: Raw) => interactions(run)[0] ?? 0,
+  cls: (run: Raw) => run.shifts.filter((shift) => !shift.recent).reduce((left, shift) => left + shift.value, 0),
+  lcp: (run: Raw) => run.lcp.at(-1)?.start ?? 0,
+  blockingTime: (run: Raw) => run.loaf.reduce((left, frame) => left + frame.blocking, 0),
+  fcp: (run: Raw) => run.fcp ?? 0,
+  imageRatio: (run: Raw) => Math.max(0, ...run.images.map((image) => image.natural / Math.max(1, image.shown))),
+  imageBytes: (run: Raw) =>
+    Math.max(0, ...run.resources.filter((resource) => resource.type === 'img').map((resource) => resource.bytes)),
 }

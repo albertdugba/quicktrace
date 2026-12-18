@@ -25,7 +25,7 @@ export interface BenchCase {
   updateOnly?: boolean
 }
 
-const wait = (ms: number) => (page: Page) => page.waitForTimeout(ms)
+const wait = (delay: number) => (page: Page) => page.waitForTimeout(delay)
 
 export const CASES: BenchCase[] = [
   {
@@ -36,7 +36,7 @@ export const CASES: BenchCase[] = [
     kinds: ['forced-reflow'],
     components: ['Reflow'],
     scenario: async (page) => {
-      for (let i = 0; i < 3; i++) {
+      for (let item = 0; item < 3; item++) {
         await page.getByRole('button', { name: 'Equalize heights' }).click()
         await page.waitForTimeout(700)
       }
@@ -51,7 +51,7 @@ export const CASES: BenchCase[] = [
     kinds: ['slow-interaction', 'long-frame'],
     components: ['Checkout'],
     scenario: async (page) => {
-      for (let i = 0; i < 2; i++) {
+      for (let item = 0; item < 2; item++) {
         await page.getByRole('button', { name: 'Calculate total' }).click()
         await page.waitForTimeout(700)
       }
@@ -81,7 +81,7 @@ export const CASES: BenchCase[] = [
     kinds: ['slow-interaction', 'slow-render'],
     components: ['Chart'],
     scenario: async (page) => {
-      for (let i = 0; i < 3; i++) {
+      for (let item = 0; item < 3; item++) {
         await page.getByRole('button', { name: 'Toggle chart theme' }).click()
         await page.waitForTimeout(700)
       }
@@ -178,10 +178,15 @@ export const CONTROL = {
 /** Lines marked `@bug` in a case's file. */
 export function bugLines(file: string): number[] {
   const text = readFileSync(resolve(import.meta.dirname, '..', file), 'utf8')
-  return text.split('\n').flatMap((line, i) => (line.includes('@bug') ? [i + 1] : []))
+  return text.split('\n').flatMap((line, item) => (line.includes('@bug') ? [item + 1] : []))
 }
 
-export function urlFor(c: { id: string; path?: string }, fixed = false): string {
-  const path = c.path === '/blocking.html' && fixed ? '/unblocked.html' : (c.path ?? '/')
-  return `${path}?case=${c.id}${fixed ? '&fixed' : ''}`
+interface CaseLocation {
+  id: string
+  path?: string
+}
+
+export function urlFor(benchCase: CaseLocation, fixed = false): string {
+  const path = benchCase.path === '/blocking.html' && fixed ? '/unblocked.html' : (benchCase.path ?? '/')
+  return `${path}?case=${benchCase.id}${fixed ? '&fixed' : ''}`
 }
