@@ -1,6 +1,8 @@
 # Quicktrace
 
-Find what makes your app slow while you build it, see the exact line, and know what to fix first.
+Find the slow line. Let your agent fix it.
+
+Quicktrace finds what makes your app slow while you build it, shows the exact line, and hands it to Claude Code, Codex or Cursor over MCP, then measures again to prove the fix worked.
 
 ![Quicktrace](docs/images/banner.png)
 
@@ -33,13 +35,55 @@ Open the panel from the mascot in the corner, or with <kbd>⌥</kbd><kbd>⇧</kb
 
 ## What you get
 
+![The Quicktrace panel on Relay, a React CRM demo: vitals for every page, issues ranked by what hurts users, and one slow render opened with why React re-rendered 14,827 components](docs/images/panel.png)
+
 - **Fixes, not symptoms:** issues with one root cause become one action with its payoff, like "Batch the layout reads in `arrange()` · −807ms per click".
 - **The exact line:** forced reflows are pinned to the line that read layout. Slow handlers are traced to your function with CPU sampling.
 - **What happened, drawn to scale:** frames a long task swallowed, elements that jumped and what pushed them, pixels an image wastes.
 - **Inspect mode:** click any element to measure it live, including its interactions, the renders inside it and its layout shifts.
 - **Copy prompt:** the measurement, code, call stack and fix guidance, ready for Claude, Codex or any agent.
+- **Verified fixes:** after an edit, Quicktrace measures the problem again and shows before → after ("Fixed: 400ms → 48ms"), or that it is still over budget. Checks survive the reload your edit causes.
 
 Works with any framework. React also gets render costs and the reason each component re-rendered. Measurement is most complete in Chromium.
+
+## Let your agent fix and verify
+
+With the Vite plugin, the dev server also serves an MCP server at `/__quicktrace/mcp` (the URL is printed when Vite starts). Its tools run against the app open in your browser.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http quicktrace http://localhost:5173/__quicktrace/mcp
+```
+
+**Codex** (`~/.codex/config.toml`), through the stdio shim in `@quicktrace/mcp`:
+
+```toml
+[mcp_servers.quicktrace]
+command = "npx"
+args = ["-y", "-p", "@quicktrace/mcp", "quicktrace-mcp", "http://localhost:5173/__quicktrace/mcp"]
+```
+
+**Cursor** (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "quicktrace": { "url": "http://localhost:5173/__quicktrace/mcp" }
+  }
+}
+```
+
+Any other MCP client works the same way: over HTTP at that URL, or over stdio with `quicktrace-mcp <url>`.
+
+| Tool                 | What it does                                                               |
+| -------------------- | -------------------------------------------------------------------------- |
+| `list_issues`        | What is slow right now, worst first, with the component and `file:line`.   |
+| `get_issue`          | The full evidence for one issue: measurement, code, call stack, fix guide. |
+| `verify_fix`         | After an edit, measures again and says what to do in the browser to test.  |
+| `wait_for_fix_check` | Waits for that measurement, so the agent sees before → after.              |
+
+No MCP? Every issue has a **Copy prompt** button with the same evidence in plain text. Turn the server off with `quicktrace({ agent: false })`.
 
 ## Does it work?
 
@@ -50,6 +94,7 @@ On a benchmark of 11 planted bugs, Quicktrace finds all 11, with the right compo
 ```bash
 pnpm install
 pnpm dev        # playground on http://localhost:5199
+pnpm --filter site dev   # landing page on http://localhost:5190
 pnpm test
 ```
 

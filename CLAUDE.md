@@ -11,7 +11,8 @@ prompt. Read `README.md` for the product; this file is how we write the code.
 | `packages/core`       | Collectors, attribution, store, fixes, diagnosis, prompt. Browser-only, no UI. |
 | `packages/react`      | React adapter (commits, render cost, causes).                                  |
 | `packages/overlay`    | Panel, Tracer mascot, stories, highlights. Preact in a Shadow DOM.             |
-| `packages/unplugin`   | Vite plugin: runtime injection, source annotation, profiling header.           |
+| `packages/unplugin`   | Vite plugin: runtime, source annotation, profiling header, MCP relay.          |
+| `packages/mcp`        | MCP over HTTP (and a stdio shim) for coding agents. Node-only.                 |
 | `packages/quicktrace` | The installable package: `init()`, `setTheme()`, `quicktrace/auto`.            |
 | `apps/*`              | Demo apps and the benchmark. Their bugs are deliberate; don't "fix" them.      |
 
@@ -86,7 +87,7 @@ overlay, whose tree, splitters, radio group and menu are ARIA widget patterns th
 
 ## UI
 
-- The panel follows React DevTools' structure in Quicktrace's own palette: warm graphite/bone, teal accent, brass keys.
+- The panel follows React DevTools' structure in Quicktrace's own palette: near-black neutral in dark, white neutral in light (both Vercel-like), teal accent, brass keys.
   Tokens live in the overlay theme; never hard-code colours in components.
 - The Tracer's iris and trace are the status colour. Severity colour only on the part that is wrong.
 - Ask before a wholesale redesign.
