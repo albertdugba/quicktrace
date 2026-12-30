@@ -112,6 +112,41 @@ test.describe('agent loop over MCP', () => {
     expect(await callTool('wait_for_fix_check', { id, timeoutSeconds: 30 })).toMatch(/^Fixed/)
   })
 
+  test('still verifies an issue when the edit reloaded the page first', async ({ page }) => {
+    const id = await reproduce(page, 'checkout', false)
+
+    await openCase(page, 'checkout', true)
+    expect(await callTool('list_issues')).toContain(id)
+    expect(await callTool('verify_fix', { id })).toContain('click button "Calculate total" again')
+    await page.getByRole('button', { name: 'Calculate total' }).click()
+    expect(await callTool('wait_for_fix_check', { id, timeoutSeconds: 20 })).toMatch(/^Fixed: \d+ms → \d+ms/)
+  })
+
+  test('does not call a click fixed when it now throws', async ({ page }) => {
+    const id = await reproduce(page, 'checkout', false)
+
+    await callTool('verify_fix', { id })
+    await openCase(page, 'checkout', true)
+    await page.evaluate(() => {
+      document.addEventListener('click', () => {
+        throw new Error('total is not defined')
+      })
+    })
+    await page.getByRole('button', { name: 'Calculate total' }).click()
+    expect(await callTool('wait_for_fix_check', { id, timeoutSeconds: 20 })).toMatch(
+      /^Can't confirm the fix: .*total is not defined/,
+    )
+  })
+
+  test('does not call a late paint fixed when the app no longer loads', async ({ page }) => {
+    const id = await reproduce(page, 'landing', false)
+
+    await callTool('verify_fix', { id })
+    await page.route('**/src/main.*', (route) => route.fulfill({ status: 500 }))
+    await openCase(page, 'landing', true)
+    expect(await callTool('wait_for_fix_check', { id, timeoutSeconds: 30 })).toMatch(/^Can't confirm the fix/)
+  })
+
   test('refuses requests from other sites', async () => {
     const response = await fetch(MCP, {
       method: 'POST',
