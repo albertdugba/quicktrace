@@ -304,9 +304,6 @@ importers:
       '@quicktrace/protocol':
         specifier: workspace:*
         version: link:../protocol
-      web-vitals:
-        specifier: ^6.2.3
-        version: 6.2.3
     devDependencies:
       '@quicktrace/tsconfig':
         specifier: workspace:*
@@ -320,6 +317,9 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.97.3)(yaml@2.9.1))
+      web-vitals:
+        specifier: ^6.2.3
+        version: 6.2.3
 
   packages/mcp:
     devDependencies:
@@ -341,22 +341,22 @@ importers:
 
   packages/overlay:
     dependencies:
-      '@floating-ui/dom':
-        specifier: ^1.8.0
-        version: 1.8.0
       '@quicktrace/core':
         specifier: workspace:*
         version: link:../core
       '@quicktrace/protocol':
         specifier: workspace:*
         version: link:../protocol
-      preact:
-        specifier: ^11.2.0
-        version: 11.2.0
     devDependencies:
+      '@floating-ui/dom':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@quicktrace/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      preact:
+        specifier: ^11.2.0
+        version: 11.2.0
       tsdown:
         specifier: ^0.23.7
         version: 0.23.7(oxc-resolver@11.24.2)(typescript@6.0.3)
