@@ -1,6 +1,5 @@
 import type { IssueKind, Severity } from '@quicktrace/core'
 
-/** On-page highlight colours (canvas). The panel itself stays neutral. */
 export const KIND_COLOR: Record<IssueKind, string> = {
   'slow-interaction': '#f2555a',
   'layout-shift': '#8e7cf0',
@@ -24,7 +23,6 @@ export const RATING_COLOR = {
   poor: '#f2555a',
 } as const
 
-/** Inspector cursor outline on the canvas. */
 export const ACCENT = '#14a394'
 
 export type Theme = 'system' | 'light' | 'dark'

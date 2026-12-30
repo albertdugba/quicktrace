@@ -4,12 +4,10 @@ import { costScale } from './detail-model'
 
 const percent = (fraction: number) => `${(fraction * 100).toFixed(2)}%`
 
-/** The value against its budget on one line, to scale: neutral up to the budget, severity colour past it. */
 export function CostLine({ issue }: { issue: Issue }) {
   const budget = issue.threshold.needsImprovement
   const { budgetAt, valueAt } = costScale(issue.value, budget)
   const isOver = issue.value > budget
-  // Labels closer than this on the line would run into each other; the end label wins.
   const isBudgetLabelled = Math.abs(valueAt - budgetAt) > 0.18
   const isZeroLabelled = budgetAt > 0.1
 

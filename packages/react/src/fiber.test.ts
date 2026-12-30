@@ -2,7 +2,6 @@ import type { Fiber } from 'bippy'
 import { describe, expect, it } from 'vitest'
 import { changedProps, contextChanged, hasTimings, isStrictMode, selfTime, stateChanged } from './fiber'
 
-// Minimal fiber-shaped objects: only the fields the helpers read.
 const fiber = (fields: Record<string, unknown>) =>
   ({
     tag: 0,
@@ -30,7 +29,7 @@ describe('fiber helpers', () => {
 
   it('counts only state hooks as state changes, not effects or refs', () => {
     const previousEffect = hook({ create: () => {} }, null)
-    const nextEffect = hook({ create: () => {} }, null) // new object every render
+    const nextEffect = hook({ create: () => {} }, null)
     const previous = fiber({ memoizedState: hook(1, {}, previousEffect) })
     const same = fiber({ alternate: previous, memoizedState: hook(1, {}, nextEffect) })
     expect(stateChanged(same)).toBe(false)

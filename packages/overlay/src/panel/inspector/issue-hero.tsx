@@ -4,7 +4,6 @@ import { treeName } from '../issue-names'
 import { Value } from '../parts'
 import { overBudgetLabel } from '../text'
 
-/** Headline, value against its budget, and where it happened. */
 export function IssueHero({ issue }: { issue: Issue }) {
   const budget = issue.threshold.needsImprovement
   const scale = Math.max(issue.threshold.poor * 1.4, issue.value * 1.05)

@@ -4,18 +4,12 @@ import { Avatar, PageHeader } from '../components/ui'
 import { type Deal, deals as initialDeals, money, STAGES, type Stage } from '../lib/data'
 import { useToast } from '../lib/state'
 
-/**
- * Kanban with native drag and drop. Finding the drop position is done the
- * common naive way: for every card in the column, reset its transform (a
- * write) and then read its position (a read). That alternation forces a
- * synchronous layout per card on every dragover event.
- */
 function dropIndex(column: HTMLElement, y: number): number {
   const cards = [...column.querySelectorAll<HTMLElement>('.deal-card:not(.dragging)')]
   let index = cards.length
   for (let i = 0; i < cards.length; i++) {
     const card = cards[i]!
-    card.style.transform = '' // write
+    card.style.transform = ''
     const rect = card.getBoundingClientRect() // read: forces layout
     if (y < rect.top + rect.height / 2) {
       index = Math.min(index, i)

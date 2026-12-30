@@ -1,4 +1,3 @@
-/** DevTools layout: panel frame and toolbar. */
 export const toolbar = /* css */ `
 .qt-panel { font-size: 12px; border-radius: 10px; border-color: var(--panel-edge); box-shadow: var(--panel-shadow); }
 .qt-panel.split { min-height: 320px; }

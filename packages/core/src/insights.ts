@@ -22,11 +22,7 @@ const INSIGHTS: Record<IssueKind, (issue: InsightIssue) => Insight> = {
   'slow-render': (issue) => quicktrace(issue.details.cascading ? 'CascadingUpdate' : 'WastedRender'),
 }
 
-/**
- * The matching Chrome DevTools Performance insight (also Lighthouse 13 audit and
- * Chrome DevTools MCP insight name), so agents and people see one vocabulary
- * across tools. Issues Chrome has no insight for get Quicktrace names.
- */
+/** The matching Chrome DevTools Performance insight. */
 export function insightFor(issue: InsightIssue): Insight {
   return INSIGHTS[issue.kind](issue)
 }

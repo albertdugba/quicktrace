@@ -4,19 +4,15 @@ import { Icon } from '../icons'
 import type { PanelProps } from './types'
 
 interface ToolButtonProps {
-  /** What the button does, for screen readers. */
   label: string
-  /** The hover hint; leave out when the icon says it all. */
   tip?: string
   onClick: () => void
   isPressed?: boolean
   isDisabled?: boolean
-  /** A word shown beside the icon where the header has room for it. */
   text?: string
   children: ComponentChildren
 }
 
-/** A small icon button for panel headers and toolbars. */
 export function ToolButton({ label, tip, onClick, isPressed, isDisabled, text, children }: ToolButtonProps) {
   return (
     <button

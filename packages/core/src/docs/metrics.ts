@@ -4,7 +4,6 @@ export interface MetricDoc {
   name: string
   full: string
   description: string
-  /** Thresholds as shown: good / needs improvement / poor. */
   thresholds: [string, string, string]
   links: DocLink[]
 }

@@ -1,4 +1,3 @@
-/** The main-thread flame chart: recent long frames, the work inside them and the layout they forced. */
 export const thread = /* css */ `
 .qt-thread {
   --script: #e0a526; --render: #8e7cf0; --forced: #e45ca0;

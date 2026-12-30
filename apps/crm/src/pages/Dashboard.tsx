@@ -24,7 +24,6 @@ interface Kpi {
 
 const ACTIVITY_ICON = { call: Phone, email: Mail, meeting: Calendar, deal: TrendingUp, note: StickyNote }
 
-/** Weekly revenue for the chart. Recomputed on every render (no memo), which is every second. */
 function weeklyRevenue() {
   const weeks = 26
   const a: number[] = []

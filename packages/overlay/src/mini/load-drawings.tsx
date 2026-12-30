@@ -2,7 +2,6 @@
 import type { Issue } from '@quicktrace/core'
 import { clamp, numeric, TRACK_WIDTH, trackScale } from './scale'
 
-/** The page before and after: a block pushed down by one that appeared above it. */
 export function ShiftMini() {
   return (
     <>
@@ -16,7 +15,6 @@ export function ShiftMini() {
   )
 }
 
-/** Downloaded vs shown, to scale (by area). */
 export function OversizedMini({ issue }: { issue: Issue }) {
   const side = clamp(1 / Math.sqrt(Math.max(1, issue.value)), 0.12, 1)
 
@@ -28,7 +26,6 @@ export function OversizedMini({ issue }: { issue: Issue }) {
   )
 }
 
-/** File size against the budget. */
 export function HeavyMini({ issue }: { issue: Issue }) {
   const scaleX = trackScale(issue, issue.threshold.poor)
   const budget = scaleX(issue.threshold.needsImprovement)
@@ -44,7 +41,6 @@ export function HeavyMini({ issue }: { issue: Issue }) {
   )
 }
 
-/** Server response, then the image download, then the wait until the main content paints. */
 export function LcpMini({ issue }: { issue: Issue }) {
   const scaleX = trackScale(issue)
   const serverResponse = numeric(issue, 'ttfb')
@@ -77,7 +73,6 @@ export function LcpMini({ issue }: { issue: Issue }) {
   )
 }
 
-/** Blank screen until the file arrives, then paint. */
 export function BlockingMini() {
   return (
     <>

@@ -1,6 +1,5 @@
 import { observableValue } from '../observable-value'
 
-/** The latest tool a coding agent ran in this page over MCP, and when, as an epoch time. */
 export interface AgentCall {
   tool: string
   at: number

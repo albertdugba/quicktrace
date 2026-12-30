@@ -3,41 +3,33 @@ import { forcedLayoutMs } from './collectors/frames/scripts'
 import type { LoAFEntry, LoAFScript } from './loaf'
 import { libraryOf } from './sourcemap'
 
-/** One piece of work inside a frame: a script, or the frame's own rendering. */
 export interface ThreadSlice {
   label: string
   kind: 'script' | 'render'
-  /** Offset from the frame's start. */
   offset: number
   duration: number
-  /** Style and layout the script forced while it ran. */
   forcedLayout: number
 }
 
-/** A long animation frame on the main thread (50 ms and up, per the LoAF spec). */
 export interface ThreadFrame {
   start: number
   duration: number
   blocking: number
   page: string
   slices: ThreadSlice[]
-  /** Fingerprints of the issues that happened during this frame. */
   causes: string[]
 }
 
 export interface ThreadLog {
   add: (frame: ThreadFrame) => void
   list: () => ThreadFrame[]
-  /** Marks the frames an issue occurrence overlaps as caused by it. */
   tag: (at: TimeSpan, fingerprint: string) => void
-  /** Moves frames from an issue that was replaced to the issue that replaced it. */
   retag: (from: string, to: string) => void
   subscribe: (listener: () => void) => () => void
 }
 
 const MAX_FRAMES = 120
 const MAX_SLICES = 6
-// Some issues are reported before the browser delivers their frame; tags wait here for it.
 const MAX_PENDING = 50
 
 interface Tag {
@@ -127,10 +119,6 @@ function scriptSlice(entry: LoAFEntry, script: LoAFScript): ThreadSlice {
   }
 }
 
-/**
- * App functions by name. A framework's wrapper (Vue's `invoker`, React's `dispatchEvent`) says nothing, so those are
- * named by what triggered them: `BUTTON.onclick` becomes `click`, `TimerHandler:setTimeout` becomes `setTimeout`.
- */
 function scriptLabel(script: LoAFScript): string {
   if (script.sourceFunctionName && !libraryOf(script.sourceURL)) return `${script.sourceFunctionName}()`
 
@@ -141,7 +129,7 @@ function scriptLabel(script: LoAFScript): string {
   return trigger || 'script'
 }
 
-// renderStart is 0 when the frame never rendered (no visual update).
+// renderStart is 0 when the frame never rendered.
 function renderSlice(entry: LoAFEntry): ThreadSlice | null {
   if (!entry.renderStart) return null
 

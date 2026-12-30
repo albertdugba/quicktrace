@@ -11,18 +11,11 @@ import { reportInteraction } from './frames/interaction'
 import { reportLongFrame } from './frames/long-frame'
 import { isOwnScript, toAttribution } from './frames/scripts'
 
-// Event Timing and LoAF entries for the same moment arrive in separate callbacks; wait for both.
 const BATCH_MS = 250
-// The smallest threshold the spec allows; anything higher silently drops interactions and skews INP.
+// The smallest threshold the spec allows; a higher one skews INP.
 const EVENT_THRESHOLD_MS = 16
 
-/**
- * Slow interactions, long animation frames and forced reflows.
- *
- * Event Timing and LoAF entries arrive in separate observer callbacks, so both
- * are buffered and processed together shortly after, which lets an interaction
- * claim the frames it caused instead of reporting them twice.
- */
+/** Slow interactions, long animation frames and forced reflows. */
 export function collectFrames(context: CollectorContext): () => void {
   trackVisibility()
   const pendingEvents: EventTimingEntry[] = []
@@ -59,15 +52,12 @@ export function collectFrames(context: CollectorContext): () => void {
 
     pendingFrames.push(...frames)
     for (const frame of frames) logFrame(context, frame)
-    // Arm exact-line reflow capture right away: reporting waits on CPU samples
-    // and source maps, and a repeat (the next dragover) can come before that.
     if (frames.some((frame) => hasForcedReflow(context, frame))) context.armReflowCapture?.()
     schedule()
   }
 
   const observers = [
     observe('event', onEvents, { durationThreshold: EVENT_THRESHOLD_MS }),
-    // The very first interaction is reported here even if it predates the observer.
     observe('first-input', onEvents),
     observe('long-animation-frame', onFrames),
   ].filter((observer): observer is PerformanceObserver => !!observer)

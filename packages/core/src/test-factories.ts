@@ -1,8 +1,6 @@
 import type { HotFrame, Issue, ScriptAttribution, SourceLocation } from '@quicktrace/protocol'
 import type { EventTimingEntry, LoAFEntry, LoAFScript } from './loaf'
 
-// Test-only builders: small, explicit inputs with only the fields a test cares about overridden.
-
 let sequence = 0
 
 export const location = (file: string, line: number): SourceLocation => ({ file, line, column: 1 })

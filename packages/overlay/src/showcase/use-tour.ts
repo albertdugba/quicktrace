@@ -1,12 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks'
 
-/** Anything a visitor does to take the panel over. Hovering only pauses the tour; these end it. */
 const TAKEOVER_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
 
 interface TourOptions {
-  /** The element the panel lives in: events from inside its shadow root reach it. */
   host: HTMLElement
-  /** Issue ids to open, in order; the tour loops. Empty means no tour. */
   stops: string[]
   intervalMs: number
   open: (id: string) => void
@@ -23,10 +20,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/**
- * Opens one issue after another while the panel is on screen and not hovered, and stops for good the moment the
- * visitor clicks, scrolls, types or touches inside it. With reduced motion it never starts.
- */
+/** Opens one issue after another while on screen, until the visitor interacts. */
 export function useTour({ host, stops, intervalMs, open }: TourOptions): void {
   const latestOpen = useRef(open)
 

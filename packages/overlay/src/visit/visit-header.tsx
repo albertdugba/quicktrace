@@ -8,7 +8,6 @@ import { HeaderVitals } from './header-vitals'
 import { progressOf, progressText } from './session-progress'
 import { useNow } from './use-now'
 
-/** The page you're looking at and how it feels to use, what this session's fixes have won, and the panel's controls. */
 export function VisitHeader(props: PanelProps & { route: string }) {
   const progress = progressText(progressOf(props.fixChecks, props.route))
   const agent = agentStatus(props.agentCall, useNow(15_000))

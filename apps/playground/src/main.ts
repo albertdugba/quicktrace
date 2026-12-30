@@ -6,7 +6,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 mountComponentDemos($('component-demos'))
 
-// --- Layout thrashing ------------------------------------------------------
 const boxes = $('boxes')
 for (let i = 0; i < 400; i++) boxes.appendChild(document.createElement('span'))
 
@@ -18,7 +17,6 @@ $('resize-boxes').addEventListener('click', function resizeBoxes() {
   }
 })
 
-// --- Late banner (layout shift) ---------------------------------------------
 function insertBanner(text: string) {
   const banner = document.createElement('div')
   banner.className = 'promo'
@@ -33,7 +31,6 @@ $('show-promo').addEventListener('click', () => {
   setTimeout(() => insertBanner('📣 One more announcement nobody asked for'), 900)
 })
 
-// --- Theme toggle -----------------------------------------------------------
 const SUN =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
 const MOON =
@@ -41,7 +38,7 @@ const MOON =
 
 function applyTheme(theme: 'light' | 'dark') {
   document.documentElement.dataset.theme = theme
-  setTheme(theme) // keep the Quicktrace panel in step with the page
+  setTheme(theme)
   const toggle = $('theme-toggle')
   toggle.innerHTML = theme === 'dark' ? SUN : MOON
   toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode')

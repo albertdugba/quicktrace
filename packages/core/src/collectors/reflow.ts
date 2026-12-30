@@ -5,22 +5,8 @@ import { addRead, type CallSite, type ReflowRead } from './reflow/call-sites'
 import { type TimedRead, wrapLayoutReads } from './reflow/layout-wrappers'
 import { reportCallSite } from './reflow/report-site'
 
-/**
- * Forced reflow detection at the exact line of code.
- *
- * Layout-reading APIs are wrapped and timed. A read that's clean costs
- * microseconds; a read that forces the browser to recalculate layout takes
- * measurably longer. Only those slow reads capture a stack trace, so the cost
- * stays low, and they're grouped by call site within the current task.
- */
-
 const MIN_READ_MS = 0.03
 
-/**
- * 'auto' (default): Long Animation Frames report forced reflows cheaply; the
- * wrappers install the first time one is seen, so repeats get the exact line.
- * 'always': install up front (also used when the browser has no LoAF).
- */
 export type ReflowCapture = 'auto' | 'always' | 'off'
 
 export function collectReflows(context: CollectorContext, mode: ReflowCapture = 'auto'): () => void {
@@ -51,7 +37,6 @@ export function collectReflows(context: CollectorContext, mode: ReflowCapture = 
   }
 
   function record(read: ReflowRead) {
-    // Quicktrace measuring its own UI is not the app's problem.
     if (isRecording || (read.target instanceof Node && isOwnNode(read.target))) return
 
     isRecording = true

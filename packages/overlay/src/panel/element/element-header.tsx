@@ -13,7 +13,6 @@ interface ElementHeaderProps {
   onStop: () => void
 }
 
-/** The measured element's header: show it, open its source, stop measuring, copy a prompt. */
 export function ElementHeader({ element, report, back, onStop }: ElementHeaderProps) {
   const source = report.source
   const reveal = () => element.scrollIntoView({ block: 'center', behavior: 'smooth' })

@@ -1,13 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { FLY_BACK_MS, fly } from './fly'
 
-// If the return flight's promise never settles, close anyway after this many flight lengths.
 const CLOSE_FALLBACK_FLIGHTS = 12
 
-/**
- * Opens and closes the panel with the Tracer flying between the dock and the panel's edge.
- * `closing` stays true while it flies back, so the panel can animate out.
- */
+/** Opens and closes the panel with the Tracer flying between the dock and the panel's edge. */
 export function usePanelFlight(onOpen: () => void) {
   const [isOpen, setOpen] = useState(false)
   const [isClosing, setClosing] = useState(false)
@@ -32,7 +28,6 @@ export function usePanelFlight(onOpen: () => void) {
     flightBack.current = flight
     setClosing(true)
 
-    // Swap back to the docked Tracer only once the flight has landed on it.
     let isDone = false
     const finish = () => {
       if (isDone) return

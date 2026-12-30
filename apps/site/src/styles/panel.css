@@ -1,14 +1,9 @@
-/* The real panel, with the Tracer on top, and three notes on what it shows. */
 .panel-shot {
   display: grid;
   gap: var(--space-6);
   margin: 0;
 }
 
-/*
- * The live panel replaces the still image in place, at the same height, so nothing below it moves. The box leaves
- * room above the panel for the Tracer perched on it, and below for the panel's shadow; the still includes both.
- */
 .panel-live {
   --qt-perch-room: 58px;
   --qt-shadow-room: 24px;
@@ -32,7 +27,6 @@
   list-style: none;
 }
 
-/* Notes share a row height; without align-content each one spreads its lines out to fill it. */
 .panel-notes li {
   display: grid;
   align-content: start;

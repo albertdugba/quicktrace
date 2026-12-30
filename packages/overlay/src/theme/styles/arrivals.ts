@@ -1,4 +1,3 @@
-/** Labelled header buttons, and rows that just arrived. */
 export const arrivals = /* css */ `
 /* Header buttons say what they do where the header is wide enough; narrow, they fall back to icons. */
 .qt-ihead { container-type: inline-size; }

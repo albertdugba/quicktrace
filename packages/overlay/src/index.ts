@@ -11,11 +11,7 @@ export { mountPanelFrame } from './frame/mount-frame'
 export { mountShowcase, type ShowcaseOptions, type ShowcaseRecording } from './showcase/showcase'
 export type { Theme } from './theme'
 
-/**
- * Mounts the mascot, panel and highlight canvas inside a Shadow DOM host on
- * <html>. The host is a manual popover so it renders in the top layer, above
- * the app's own dialogs. Returns an unmount function.
- */
+/** Mounts the mascot, panel and highlight canvas inside a Shadow DOM host on <html>. */
 export function mount(qt: Quicktrace, options: AppOptions = {}): () => void {
   document.querySelector(HOST_TAG)?.remove()
 
@@ -30,7 +26,6 @@ export function mount(qt: Quicktrace, options: AppOptions = {}): () => void {
 
   shadow.append(style, layer.canvas, root)
 
-  // A theme picked in the panel's menu outlasts the one the app passed in.
   const pageTheme = (window as { __QUICKTRACE_THEME__?: AppOptions['theme'] }).__QUICKTRACE_THEME__ ?? options.theme
 
   writeHostTheme(host, load().theme ?? pageTheme ?? 'system')
@@ -40,7 +35,7 @@ export function mount(qt: Quicktrace, options: AppOptions = {}): () => void {
     try {
       host.showPopover()
     } catch {
-      // Not connected or unsupported: fixed positioning + z-index still works.
+      // Not connected or unsupported: fixed positioning still works.
     }
   }
 

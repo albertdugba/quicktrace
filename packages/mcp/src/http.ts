@@ -4,10 +4,7 @@ import type { RunToolOptions } from './run-tool'
 
 const MAX_BODY_BYTES = 1_000_000
 
-/**
- * MCP over Streamable HTTP, without sessions or streaming: every POST carries
- * one message and gets one JSON answer, which every client supports.
- */
+/** MCP over Streamable HTTP, without sessions or streaming. */
 export function createMcpMiddleware(options: RunToolOptions) {
   return async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     if (!isLocalOrigin(request.headers.origin))
@@ -34,10 +31,7 @@ export function createMcpMiddleware(options: RunToolOptions) {
   }
 }
 
-/**
- * Browsers send Origin; agents don't. Refusing other sites' origins stops a
- * page the developer visits from driving the tools (DNS rebinding included).
- */
+/** Browsers send Origin and agents don't, so other sites are refused. */
 export function isLocalOrigin(origin: string | undefined): boolean {
   if (!origin) return true
   try {

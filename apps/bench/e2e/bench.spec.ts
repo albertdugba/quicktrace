@@ -6,7 +6,6 @@ import { type BenchCase, bugLines, CASES, CONTROL, urlFor } from './cases'
 import { RAW_RECORDER, type Raw } from './raw'
 import { writeReport } from './report'
 
-/** The slice of window.__QUICKTRACE__ the benchmark reads. */
 interface QuicktraceGlobal {
   store: { list(): unknown[] }
   routes: {
@@ -37,7 +36,6 @@ interface ReactScanRender {
   unnecessary?: number
 }
 
-/** Hooks the react-scan harness exposes on the page. */
 interface ReactScanGlobals {
   __RS_EVENTS__?: () => ReactScanEvent[]
   __RS_RENDERS__?: Map<string, ReactScanRender>
@@ -162,7 +160,6 @@ test('Quicktrace bench', async ({ browser }) => {
     writeFileSync(resolve(OUT, 'runs.json'), JSON.stringify(runs, null, 1))
   }
 
-  // 1. Detection and attribution: each tool on each planted bug, plus the control page.
   if (PHASES.includes('detect'))
     for (const benchCase of [...CASES, { ...CONTROL, path: undefined }]) {
       for (const tool of ['quicktrace', 'reactscan'] as const) {
@@ -170,8 +167,6 @@ test('Quicktrace bench', async ({ browser }) => {
         console.log(`detect  ${benchCase.id.padEnd(10)} ${tool}`)
       }
     }
-  // 2. Fix and re-measure: browser numbers without any tool, before and after the fix;
-  //    and whether Quicktrace goes quiet once it's fixed.
   if (PHASES.includes('fix'))
     for (const benchCase of CASES) {
       save(await run(browser, 'none', benchCase, false))
@@ -179,7 +174,6 @@ test('Quicktrace bench', async ({ browser }) => {
       save(await run(browser, 'quicktrace', benchCase, true))
       console.log(`fix     ${benchCase.id}`)
     }
-  // 3. Overhead: the same workloads with each tool and with none.
   if (PHASES.includes('overhead'))
     for (const id of ['checkout', 'search', 'dashboard', 'reflow', 'ticker']) {
       const benchCase = CASES.find((candidate) => candidate.id === id)!

@@ -26,7 +26,6 @@ interface Props {
   onWake: () => void
 }
 
-/** The docked Tracer and, beside it, the readout for the page you're on. */
 export function Dock(props: Props) {
   const { sides, drag, isOpen, issues } = props
   const onKeyDown = (event: KeyboardEvent) => {

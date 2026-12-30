@@ -4,11 +4,6 @@ import { Avatar, PageHeader } from '../components/ui'
 import { messages, relativeDate } from '../lib/data'
 import { useApp, useToast } from '../lib/state'
 
-/**
- * "Sanitise" and linkify a message body the slow way: character by character,
- * rebuilding strings, re-scanning for links on every paragraph, and running a
- * few passes for good measure. Runs synchronously when a message is opened.
- */
 function renderBody(body: string): string {
   let html = ''
   for (let pass = 0; pass < 40; pass++) {

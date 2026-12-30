@@ -3,7 +3,6 @@ import type { Aggregate, Commit } from './model'
 
 const MAX_RANKED = 8
 const MAX_REASONS = 4
-// Library components below this self time are noise in a render list.
 const LIBRARY_MIN_MS = 1
 
 export const commitCost = (commit: Commit) => commit.aggregates.reduce((sum, left) => sum + left.selfMs, 0)
@@ -51,7 +50,6 @@ export function toSummary(aggregate: Aggregate): RenderSummary {
   }
 }
 
-/** Where the component is defined, else where its first element is. */
 function sourceOfAggregate(aggregate: Aggregate): RenderSummary['source'] {
   const { definition } = aggregate
   if (definition) return { file: definition.file, line: definition.line, column: 1 }

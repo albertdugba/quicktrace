@@ -1,6 +1,5 @@
 import type { AnyFunction } from '../../stack'
 
-/** One layout read a wrapper timed: which API, on what, and the wrapper to cut the stack at. */
 export interface TimedRead {
   api: string
   target: unknown
@@ -10,7 +9,6 @@ export interface TimedRead {
 
 type Prototype = Record<string, unknown>
 
-/** Layout-reading properties, by prototype. Built on use: the prototypes only exist in a browser. */
 const layoutGetters = (): Array<[object, string[]]> => [
   [HTMLElement.prototype, ['offsetWidth', 'offsetHeight', 'offsetTop', 'offsetLeft', 'offsetParent', 'innerText']],
   [
@@ -61,7 +59,7 @@ function wrapMethod(prototype: Prototype, name: string, time: (read: TimedRead) 
   }
 }
 
-/** Wraps every layout-reading API so `time` sees each read. Returns the undo for each wrapper. */
+/** Wraps every layout-reading API so `time` sees each read. */
 export function wrapLayoutReads(time: (read: TimedRead) => unknown): Array<() => void> {
   const restorers: Array<(() => void) | undefined> = []
 

@@ -9,7 +9,6 @@ import type { PanelProps } from './types'
 
 type ElementViewProps = PanelProps & { element: Element; back: boolean }
 
-/** The element picked in inspect mode, measured live while it's selected. */
 export function ElementView(props: ElementViewProps) {
   const report = useElementReport(props.element, props.watchElement)
   return (

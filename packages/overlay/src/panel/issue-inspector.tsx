@@ -12,7 +12,6 @@ import type { PanelProps } from './types'
 
 type IssueInspectorProps = PanelProps & { issue: Issue; back: boolean }
 
-/** One issue, answer first: headline and value, the story, findings, where, how to fix, then raw data. */
 export function IssueInspector(props: IssueInspectorProps) {
   const { issue } = props
   return (

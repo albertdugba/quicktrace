@@ -5,15 +5,10 @@ type RecordedShift = NonNullable<Evidence['shifts']>[number]
 
 const MAX_DRAWN_SHIFTS = 4
 
-/** Shifts were recorded at the scroll position of the moment; draw them where they are now. */
 function toViewport(rect: Rect, shift: RecordedShift): Rect {
   return { ...rect, x: rect.x + shift.scrollX - scrollX, y: rect.y + shift.scrollY - scrollY }
 }
 
-/**
- * No ghost for elements that newly appeared (empty rect) or that had no
- * layout yet (recorded at the page origin).
- */
 const hadPreviousLayout = ({ previous }: RecordedShift) =>
   previous.width > 0 && previous.height > 0 && !(previous.x <= 1 && previous.y <= 1)
 

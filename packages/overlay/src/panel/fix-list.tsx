@@ -9,7 +9,6 @@ import type { PanelProps } from './types'
 
 type FixListProps = PanelProps & { fixes: Fix[]; onKey: (event: KeyboardEvent) => void }
 
-/** The default list: what to do, most worth doing first, each with a tiny picture of the problem. */
 export function FixList(props: FixListProps) {
   const { fixes } = props
   const first = fixes.filter((fix) => fix.severity === 'poor')
@@ -58,7 +57,6 @@ function FixSection(props: FixSectionProps) {
   )
 }
 
-/** One fix: what to do, where, why, and what it buys. */
 export function FixRow({ fix, selected, onSelect, onHover, scope }: PanelProps & { fix: Fix }) {
   const isSelected = !!selected && fix.issues.some((issue) => issue.id === selected.id)
   const where = fixLocation(fix)

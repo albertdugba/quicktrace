@@ -1,11 +1,9 @@
-/** What the page answers for one tool call. */
 export interface PageResult {
   text: string
   isError?: boolean
   isSettled?: boolean
 }
 
-/** Runs a tool in the developer's open tab. Rejects when no tab answers. */
 export type CallPage = (tool: string, args: Record<string, unknown>) => Promise<PageResult>
 
 export interface RunToolOptions {
@@ -18,7 +16,7 @@ const DEFAULT_WAIT_S = 60
 const MAX_WAIT_S = 300
 const POLL_MS = 1000
 
-/** Runs one MCP tool. Waiting happens here, so it survives the page reloading under it. */
+/** Runs one MCP tool. */
 export async function runTool(tool: string, args: Record<string, unknown>, options: RunToolOptions) {
   if (tool !== 'wait_for_fix_check') return callOrExplain(options.callPage, tool, args)
   return waitForFixCheck(args, options)
@@ -33,7 +31,6 @@ async function waitForFixCheck(args: Record<string, unknown>, options: RunToolOp
   let latest: PageResult = { text: 'No open tab answered.', isError: true }
 
   while (true) {
-    // A missing tab is usually one reloading after the edit: keep waiting for it.
     latest = await options.callPage('get_fix_check', { id: args.id }).catch(() => latest)
     if (latest.isSettled || (latest.isError && latest.text.startsWith('No fix check'))) return latest
     if (now() >= deadline) break

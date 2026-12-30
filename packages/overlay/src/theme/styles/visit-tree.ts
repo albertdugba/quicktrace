@@ -1,4 +1,3 @@
-/** The new panel's Components tab: a React DevTools-style tree with plain-language badges. */
 export const visitTree = /* css */ `
 .qt-ctree { flex: 1; overflow: auto; padding: 6px 6px 0; outline: none; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; }
 .qt-cnode { position: relative; display: flex; align-items: center; gap: 4px; min-height: 30px; padding-right: 8px; border-radius: 7px; font: 12.5px var(--mono); letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; outline: none; }

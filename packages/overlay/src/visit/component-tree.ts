@@ -1,12 +1,9 @@
 import { formatValue, type Issue, type IssueKind } from '@quicktrace/core'
 
-/** Where an issue sits in the page: its owning components, outermost first, and the element it is about. */
 export interface Placement {
   issue?: Issue
   path: string[]
-  /** The element the issue is about, when it is not a component's own root. */
   element?: { tag: string; text?: string }
-  /** For code with no element or component to hang on: the function or script, `resizeBoxes()`. */
   code?: string
 }
 
@@ -14,11 +11,9 @@ export interface TreeNode {
   key: string
   type: 'component' | 'element' | 'code'
   name: string
-  /** For elements: the text or file shown after the tag. */
   text?: string
   issues: Issue[]
   children: TreeNode[]
-  /** Whether this node or anything under it has an issue. */
   hasIssues: boolean
 }
 
@@ -67,7 +62,6 @@ function markIssues(node: TreeNode): boolean {
   return node.hasIssues
 }
 
-// Branches with problems first, in the order the page renders them; quiet branches after.
 function sortChildren(nodes: TreeNode[]): TreeNode[] {
   for (const node of nodes) node.children = sortChildren(node.children)
   return [...nodes].sort((left, right) => Number(right.hasIssues) - Number(left.hasIssues))

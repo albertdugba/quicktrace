@@ -8,8 +8,7 @@ import { createPageRelay } from './page-relay'
 import { isPanelDocument, loopbackAddressOf, PANEL_ID, panelModule, servePanelFrame } from './panel-frame'
 
 const CLIENT_ID = '\0quicktrace:client'
-// Imports run before a module's own statements, so the config lives in its own
-// module, imported first, to exist before the runtime starts.
+// Imports run before statements, so the config needs its own module, imported first.
 const CONFIG_ID = '\0quicktrace:config'
 const CLIENT_URL = '/@id/__x00__quicktrace:client'
 const JSX_FILE = /\.[jt]sx$/
@@ -20,7 +19,7 @@ export interface QuicktraceViteOptions {
   enabled?: boolean
   /** Tag elements with their source file and component (default true). */
   annotate?: boolean
-  /** Load the React adapter. Default: on when react-dom is installed. */
+  /** Load the React adapter (default: on when react-dom is installed). */
   react?: boolean
   /** Sample CPU stacks via the JS Self-Profiling API (default true, Chromium). */
   profiling?: boolean
@@ -44,7 +43,6 @@ interface ClientFeatures {
   isAgentEnabled: boolean
 }
 
-/** The injected entry. Order matters: the runtime starts first, then framework adapters, all before app code. */
 function clientModule({ isReactEnabled, isAgentEnabled }: ClientFeatures): string {
   const lines = [`import ${JSON.stringify(CONFIG_ID)}`, `import 'quicktrace/auto'`]
 
@@ -62,11 +60,9 @@ function clientModule({ isReactEnabled, isAgentEnabled }: ClientFeatures): strin
 const configModule = (root: string, serverAddress: string | undefined) =>
   `globalThis.__QUICKTRACE_CONFIG__ = ${JSON.stringify({ root, mode: 'development', serverAddress })}\n`
 
-// Never tag dependencies or Quicktrace's own UI (served from source in this monorepo).
 const isUntaggable = (path: string) =>
   /\/node_modules\/|\/quicktrace\/packages\/|@quicktrace/.test(path) || path.startsWith('\0')
 
-/** Source-annotates one module: JSX files, and Vue templates before @vitejs/plugin-vue compiles them. */
 function annotateModule(code: string, id: string, root: string) {
   const path = id.split('?')[0]!
   if (isUntaggable(path)) return undefined
@@ -79,26 +75,15 @@ function annotateModule(code: string, id: string, root: string) {
   return undefined
 }
 
-/**
- * Opts the page into the JS Self-Profiling API, so slow work inside framework
- * event dispatch can be traced to the app's own functions.
- */
 function allowProfiling(server: ViteDevServer): void {
   server.middlewares.use((_request, response, next) => {
-    // js-profiling-mode is the current spec name; js-profiling keeps older Chromium working.
+    // js-profiling keeps older Chromium working.
     response.setHeader('Document-Policy', 'js-profiling, js-profiling-mode=lazy')
     next()
   })
 }
 
-/**
- * Dev-only Vite plugin:
- * - injects the Quicktrace runtime before any app code
- * - tags JSX and index.html elements with `data-qt-src` / `data-qt-comp`, so
- *   every issue can name the component and file:line that rendered it
- * - "Open in editor" uses Vite's built-in `/__open-in-editor` endpoint
- * - serves MCP tools that run in the open tab, so agents can verify their fixes
- */
+/** Dev-only Vite plugin: injects the runtime, tags elements with their source, and serves the MCP tools. */
 export default function quicktrace(options: QuicktraceViteOptions = {}): Plugin {
   const isEnabled = options.enabled ?? true
   const isAnnotating = isEnabled && (options.annotate ?? true)
@@ -128,7 +113,6 @@ export default function quicktrace(options: QuicktraceViteOptions = {}): Plugin 
     transformIndexHtml: {
       order: 'pre',
       handler(html, context) {
-        // The panel frame shows the panel; the runtime that measures runs in the page around it.
         if (!isEnabled || isPanelDocument(context.path)) return
         return {
           html: isAnnotating ? annotateHTML(html, 'index.html') : html,
@@ -141,8 +125,6 @@ export default function quicktrace(options: QuicktraceViteOptions = {}): Plugin 
       if (source === CLIENT_ID) return CLIENT_ID
       if (source === PANEL_ID) return PANEL_ID
       if (source === CONFIG_ID && importer === CLIENT_ID) return CONFIG_ID
-      // Resolve the runtime from this plugin's own dependencies, so the app
-      // doesn't need to install `quicktrace` separately.
       if (RUNTIME_IDS.has(source) && (importer === CLIENT_ID || importer === PANEL_ID)) {
         return this.resolve(source, fileURLToPath(import.meta.url), { skipSelf: true })
       }

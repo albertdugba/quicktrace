@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { anIssue } from '../test-factories'
 import { issuesInside } from './summaries'
 
-/** A stand-in element: `contains` answers from a fixed list of descendants. */
 function fakeElement(descendants: object[] = []): Element {
   return { contains: (node: object) => descendants.includes(node) } as unknown as Element
 }

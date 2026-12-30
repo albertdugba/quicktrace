@@ -1,12 +1,4 @@
-/**
- * CPU sampling through the JS Self-Profiling API (Chromium). Requires the page
- * to be served with `Document-Policy: js-profiling`, which the bundler plugin
- * adds in dev. This is what sees *inside* framework event dispatch: React's
- * `dispatchDiscreteEvent` → your `saveSettings` → your `blockFor`.
- */
-
 export interface ProfilerTrace {
-  /** The interval the browser actually used (it may be coarser than requested). */
   sampleInterval?: number
   resources: string[]
   frames: Array<{
@@ -38,9 +30,7 @@ declare const Profiler:
 const ROTATE_MS = 20_000
 
 export interface Sampler {
-  /** Effective sampling interval in ms (10ms on most platforms, 16ms on Windows). */
   interval(): number
-  /** Stops the current profile, starts a fresh one, and returns what was recorded. */
   snapshot(): Promise<ProfilerTrace | null>
   stop(): void
 }
@@ -63,7 +53,6 @@ export function createSampler(): Sampler | null {
   let last: ProfilerTrace | null = null
   let pending: Promise<ProfilerTrace | null> | null = null
   const snapshot = () => {
-    // Concurrent callers share one stop/restart.
     pending ??= (async () => {
       const parent = current
 
@@ -71,7 +60,7 @@ export function createSampler(): Sampler | null {
       const trace = parent ? await parent.stop().catch(() => null) : null
 
       if (trace) trace.sampleInterval = parent!.sampleInterval
-      // Keep the previous trace too, so a window spanning a rotation still resolves.
+      // Keep the previous trace, so a window spanning a rotation still resolves.
       const merged = trace && last ? { ...merge(last, trace), sampleInterval: trace.sampleInterval } : trace
 
       last = trace
@@ -81,7 +70,6 @@ export function createSampler(): Sampler | null {
     })()
     return pending
   }
-  // Rotate regularly so the buffer never fills up.
   const timer = setInterval(() => void snapshot(), ROTATE_MS)
 
   return {

@@ -1,5 +1,3 @@
-/** Screenshots of the issue tree in the CRM demo, grouped by kind and by component. */
-
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 

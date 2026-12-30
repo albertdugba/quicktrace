@@ -1,8 +1,3 @@
-/**
- * When the page was hidden. A hidden page doesn't paint, so an interaction that
- * overlaps a hidden period gets a "next paint" far in the future (seconds, not
- * milliseconds). Those latencies measure the tab switch, not the code.
- */
 const spans: Array<[number, number]> = []
 let hiddenSince: number | undefined
 let installed = false
@@ -11,8 +6,7 @@ export function trackVisibility(): void {
   if (installed || typeof document === 'undefined') return
 
   installed = true
-  // Chromium records visibility changes from page start, so we see the ones
-  // that happened before Quicktrace loaded.
+  // Chromium records visibility changes from before Quicktrace loaded.
   for (const entry of performance.getEntriesByType?.('visibility-state') ?? []) {
     if (entry.name === 'hidden') hiddenSince ??= entry.startTime
     else if (hiddenSince !== undefined) {

@@ -28,11 +28,7 @@ export function reasonsFor(fiber: Fiber, phase: string): RenderReasons {
 
 const isIn = (set: Set<Fiber>, fiber: Fiber) => set.has(fiber) || (!!fiber.alternate && set.has(fiber.alternate))
 
-/**
- * Walks up from the costliest fiber to what caused it: the nearest app
- * component whose state changed, or, for a subtree that just mounted (a route
- * change), the top-most app component of that new subtree.
- */
+/** Walks up from the costliest fiber to what caused it. */
 export function causeOf(fiber: Fiber, changed: Set<Fiber>, mounted: Set<Fiber>): Cause | undefined {
   const own = getDisplayName(fiber.type)
   let mountRoot: string | undefined
@@ -54,18 +50,12 @@ export function causeOf(fiber: Fiber, changed: Set<Fiber>, mounted: Set<Fiber>):
   }
 
   if (!mountRoot) return undefined
-  // Everything up to the root mounted: this is the page's first render. Naming the
-  // root provider would be useless, so name the component that owns the costly part.
   if (!hasLeftMount) return { name: nearestAppParent ?? mountRoot, kind: 'initial' }
 
   return { name: mountRoot, kind: 'mount' }
 }
 
-/**
- * Components that scheduled this update, from React's own updater tracking
- * (root.memoizedUpdaters, present in development and profiling builds). More
- * reliable than inferring the cause from state diffs.
- */
+/** Components that scheduled this update, from React's own updater tracking. */
 export function updaterNames(root: FiberRoot): string[] {
   const updaters = (root as unknown as { memoizedUpdaters?: Set<Fiber> }).memoizedUpdaters
   if (!updaters?.size) return []

@@ -22,7 +22,7 @@ const INSTRUCTIONS =
   'Use list_issues and get_issue to find what to fix. After editing, call verify_fix, ' +
   'then wait_for_fix_check to confirm the fix with a fresh measurement before calling it done.'
 
-/** Answers one MCP message. Notifications get no answer (null). */
+/** Answers one MCP message. */
 export async function handleMessage(message: unknown, options: RunToolOptions): Promise<JsonRpcResponse | null> {
   if (!isRequest(message)) return failure(null, -32600, 'Invalid request')
   if (message.id === undefined) return null

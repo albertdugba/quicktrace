@@ -11,12 +11,6 @@ const TipContext = createContext<TipApi | null>(null)
 
 const OPEN_DELAY = 380
 
-/**
- * One floating layer for every tooltip in the overlay, positioned by Floating
- * UI so it flips and shifts instead of being clipped. Two ways in:
- * - `data-tip="Label"` on any element: a short label (event delegation, no wiring);
- * - `useTip(() => <Card />)`: a rich hover card.
- */
 export function TipProvider({ children }: { children: ComponentChildren }) {
   const [tip, api] = useTipController()
   const root = useRef<HTMLDivElement>(null)
@@ -62,7 +56,6 @@ interface UseTipOptions {
   delay?: number
 }
 
-/** Spread the returned handlers onto any element to give it a rich hover card. */
 export function useTip(content: () => ComponentChildren, options: UseTipOptions = {}) {
   const api = useContext(TipContext)
   const show = useCallback(

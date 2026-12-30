@@ -1,8 +1,3 @@
-/**
- * Deterministic fake data for Relay, a fictional CRM used to exercise
- * Quicktrace on a realistic app. Seeded, so every reload is identical.
- */
-
 function mulberry32(seed: number) {
   return () => {
     seed |= 0
@@ -293,7 +288,6 @@ export const activity: Activity[] = Array.from({ length: 40 }, (_, i) => {
   return { id: i + 1, kind, text, who: pick(OWNERS), at: NOW - i * between(15, 120) * 60_000 }
 })
 
-/** 60,000 raw transactions for the reports page, generated on demand (it's a lot). */
 export function generateTransactions(): Transaction[] {
   const r = mulberry32(7)
   const regions = ['EMEA', 'Americas', 'APAC'] as const

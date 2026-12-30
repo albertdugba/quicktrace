@@ -1,7 +1,6 @@
 import type { AnyFunction } from '../../stack'
 import { captureStack, firstAppFrame, isIgnoredURL, type RawFrame } from '../../stack'
 
-/** One synchronous layout read the wrappers caught. */
 export interface ReflowRead {
   api: string
   target: unknown
@@ -9,7 +8,6 @@ export interface ReflowRead {
   wrapper: AnyFunction
 }
 
-/** Every slow read from one line of code within the current task. */
 export interface CallSite {
   key: string
   frames: RawFrame[]
@@ -22,7 +20,6 @@ export interface CallSite {
 
 const increment = <Key>(counts: Map<Key, number>, key: Key) => counts.set(key, (counts.get(key) ?? 0) + 1)
 
-/** `file.js:12:4` for the first app frame, or undefined when only dev tools were reading layout. */
 function siteKey(frames: RawFrame[]): string | undefined {
   const top = firstAppFrame(frames) ?? frames.find((frame) => !isIgnoredURL(frame.url))
   return top ? `${top.url.split('?')[0]}:${top.line}:${top.column}` : undefined

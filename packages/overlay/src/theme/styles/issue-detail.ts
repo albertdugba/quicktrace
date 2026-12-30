@@ -1,7 +1,3 @@
-/**
- * One fix, answer first. Each fact appears once; headings stay quiet and the
- * severity colour sits only on the part over budget.
- */
 export const issueDetail = /* css */ `
 .qt-detail .qt-section { padding: 16px 18px 18px; }
 .qt-detail .qt-section h4 { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--text); }

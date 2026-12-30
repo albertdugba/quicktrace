@@ -2,7 +2,6 @@
 import type { RenderFacts } from './render-facts'
 import { triggerLabel } from './render-words'
 
-// One dot per component, or per group when there are many.
 const MAX_DOTS = 120
 
 interface DotClassOptions {
@@ -18,7 +17,6 @@ function dotClass({ isMount, index, dots, wastedDots }: DotClassOptions) {
   return ''
 }
 
-/** The trigger, then a dot for every component it rendered; the needless ones stand out. */
 export function RenderCascade({ facts }: { facts: RenderFacts }) {
   const { rendered, wasted, isMount, trigger } = facts
   const perDot = Math.max(1, Math.ceil(rendered / MAX_DOTS))

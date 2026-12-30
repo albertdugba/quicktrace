@@ -1,4 +1,4 @@
-/** A list saved earlier in this tab. Storage can be blocked or corrupt: then empty. */
+/** A list saved earlier in this tab, or empty when storage is blocked or corrupt. */
 export function readSessionList(key: string): unknown[] {
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]')
@@ -8,7 +8,7 @@ export function readSessionList(key: string): unknown[] {
   }
 }
 
-/** Saves a list for later loads of this tab. Returns quietly when storage is full or disabled. */
+/** Saves a list for later loads of this tab. */
 export function writeSessionList(key: string, list: unknown[]): void {
   try {
     sessionStorage.setItem(key, JSON.stringify(list))

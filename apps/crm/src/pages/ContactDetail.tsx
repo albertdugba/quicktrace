@@ -4,10 +4,6 @@ import { Link, useParams } from 'react-router'
 import { Avatar, Badge, Card, Skeleton } from '../components/ui'
 import { activity, contacts, deals, messages, money, relativeDate } from '../lib/data'
 
-/**
- * The well-built page: data "loads" behind a skeleton of the same size (no
- * layout shift), derived lists are memoised, and the notes preview is cheap.
- */
 export function ContactDetail() {
   const { id } = useParams()
   const contact = contacts.find((c) => c.id === Number(id))

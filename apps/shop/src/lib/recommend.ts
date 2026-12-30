@@ -6,7 +6,6 @@ const copyOf = (product: Product) =>
     .map((review) => review.body)
     .join(' ')}`
 
-/** How alike two products are, by the words their copy and their reviews share. */
 function affinity(candidate: Product, owned: Product) {
   const candidateWords = words(copyOf(candidate))
   const ownedWords = words(copyOf(owned)) // @bug
@@ -15,7 +14,6 @@ function affinity(candidate: Product, owned: Product) {
   return shared + (candidate.category === owned.category ? 3 : 0) + (candidate.brand === owned.brand ? 1 : 0)
 }
 
-/** "Goes well with": the products closest to everything already in the basket. */
 export function goesWellWith(productIds: number[], limit = 4): Product[] {
   const basket = productIds.map(productById).filter((p): p is Product => !!p)
   if (basket.length === 0) return []

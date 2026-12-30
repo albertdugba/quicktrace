@@ -7,7 +7,6 @@ import { badgeFor, buildComponentTree, type TreeNode, type TreeRow, visibleRows 
 
 type Props = PanelProps & { onKey: (event: KeyboardEvent) => void }
 
-/** The page as a component tree, React DevTools style: each node says in a few words what is wrong with it. */
 export function ComponentTreeView(props: Props) {
   const [toggled, setToggled] = useState<Set<string>>(new Set())
   const tree = useMemo(
@@ -96,7 +95,6 @@ function Tag({ node }: { node: TreeNode }) {
         <span class="angle">&gt;</span>
       </span>
     )
-  // Files, ids and classes read as attributes inside the tag; visible text follows it, as DevTools shows children.
   const isAttribute = !!node.text && /^[.#]|\.\w{2,5}$/.test(node.text)
 
   return (

@@ -1,7 +1,3 @@
-/**
- * Long Animation Frames API types. Declared here because not every TypeScript
- * DOM lib ships them yet. Chromium 123+.
- */
 export interface LoAFScript {
   invoker: string
   invokerType: string
@@ -11,7 +7,6 @@ export interface LoAFScript {
   duration: number
   startTime: number
   forcedStyleAndLayoutDuration: number
-  // Newer LoAF fields (2026 spec): feature-detected, absent in older Chromium.
   forcedStyleDuration?: number
   forcedLayoutDuration?: number
   sourceLine?: number
@@ -30,7 +25,6 @@ export interface EventTimingEntry extends PerformanceEntry {
   readonly processingStart: number
   readonly processingEnd: number
   readonly target: Node | null
-  /** Newer spec field: a selector for the target, kept even after the node is removed. */
   readonly targetSelector?: string
 }
 

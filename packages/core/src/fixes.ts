@@ -5,37 +5,21 @@ import { reasonFor } from './fixes/reasons'
 import { CODE_KINDS, codeFunction, method } from './fixes/shared'
 import { primaryLocation } from './format'
 
-/**
- * Issues turned into fixes: what to do, what it fixes, and roughly what it buys.
- *
- * Issues with one root cause become one fix: a slow click and the forced reflow
- * inside its handler; a heavy image and that same image being oversized. Each
- * fix leads with an action ("Batch the layout reads in `arrange()`") and an
- * estimated payoff ("−787ms per click"), so the list answers "what do I do?".
- */
 export interface Fix {
-  /** The issue the fix is about (its root cause); selecting the fix opens it. */
   primary: Issue
-  /** Every issue this fix resolves, primary first. */
   issues: Issue[]
   severity: Severity
-  /** The action, with `code` spans: "Batch the layout reads in `arrange()`". */
   action: string
-  /** What's wrong, briefly: 'makes the click on "Arrange tiles" take 832ms'. */
   why: string
-  /** Where to make the change. */
   where?: SourceLocation
   payoff: Payoff
-  /** Bigger is more worth fixing; used for ordering. */
   weight: number
 }
 
-/** Within a code fix, the cause leads, the symptom follows. */
 const CAUSE_ORDER: IssueKind[] = ['forced-reflow', 'long-frame', 'slow-render', 'slow-interaction']
 
 const pathOf = (url: string) => url.split('?')[0]!
 
-/** One code change or one file fixes it everywhere, so these group across pages. */
 function rootKey(issue: Issue, heavyFiles: ReadonlySet<string>): string {
   const source = issue.element?.source
   if (issue.kind === 'oversized-image' && source && !heavyFiles.has(pathOf(issue.resourceURL ?? ''))) {
@@ -73,7 +57,6 @@ const heavyFirst = (issue: Issue) => (issue.kind === 'heavy-resource' ? -1 : 0)
 const isPoor = (issue: Issue) => Number(issue.severity === 'poor')
 const overPoor = (issue: Issue) => issue.value / issue.threshold.poor
 
-/** The heavy file leads a file fix; in a code fix the cause leads; then the worst. */
 function orderWithinFix(group: Issue[]): Issue[] {
   return [...group].sort(
     (left, right) =>

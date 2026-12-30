@@ -1,14 +1,11 @@
 import { buildFixes, EXPLAIN, type Fix, formatValue, type Issue } from '@quicktrace/core'
 
-/** Where the budget and the measured value sit on the cost line, as fractions of its width. */
 export interface CostScale {
   budgetAt: number
   valueAt: number
 }
 
-// The value lands short of the end, so the line reads as "this far", not "full".
 const VALUE_AT = 0.86
-// An issue within budget still shows the budget well inside the line.
 const BUDGET_AT_MOST = 0.6
 
 /** Places the budget and the value on one line drawn to scale. */
@@ -17,17 +14,12 @@ export function costScale(value: number, budget: number): CostScale {
   return { budgetAt: budget / scale, valueAt: value / scale }
 }
 
-/** The overrun, which takes the severity colour, and the rest of the sentence about the budget. */
 export interface Overrun {
   over: string
   rest: string
 }
 
-/**
- * "553ms over · the 100ms budget" for times and sizes, where the overrun is a quantity;
- * "3× over · the 0.1 budget" for scores; "over · a 2× budget" for ratios,
- * where a multiple of a multiple would read as nonsense.
- */
+/** "553ms over · the 100ms budget"; scores and ratios read as multiples instead. */
 export function overrunOf(issue: Pick<Issue, 'value' | 'unit' | 'threshold'>): Overrun {
   const budget = issue.threshold.needsImprovement
   const budgetText = formatValue(budget, issue.unit)
@@ -56,7 +48,6 @@ export function payoffText(fix: Pick<Fix, 'payoff'>): string {
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 
-/** Whether a resource is served from somewhere other than the dev server: relative URLs never are. */
 function isThirdParty(url: string): boolean {
   if (!/^https?:\/\//.test(url)) return false
   return !LOCAL_HOSTS.has(new URL(url).hostname)
@@ -65,10 +56,7 @@ function isThirdParty(url: string): boolean {
 const isFirstRender = (details: Issue['details'] | undefined) =>
   details?.cause === 'initial' || details?.cause === 'mount'
 
-/**
- * The general fixes for the issue's kind, minus the ones that can't apply: re-render advice
- * for a first render, script advice for a stylesheet, CSS advice for a script, and preconnecting to a file on your own server.
- */
+/** The general fixes for the issue's kind, minus the ones that can't apply. */
 export function tipsFor(issue: Pick<Issue, 'kind' | 'resourceURL'> & Partial<Pick<Issue, 'details'>>): string[] {
   const tips = EXPLAIN[issue.kind].fixes
   if (issue.kind === 'slow-render' && isFirstRender(issue.details)) {

@@ -23,7 +23,6 @@ interface Props extends PanelProps {
   onProof: (id: string) => void
 }
 
-/** The left pane: the visit's moments with their fixes, or the page by component. */
 export function IssuesPane(props: Props) {
   const [tab, setTab] = useState<Tab>(() => (localStorage.getItem(TAB_KEY) === 'components' ? 'components' : 'fixes'))
   const leads = leadIssues(props.moments)
@@ -96,7 +95,6 @@ interface TabButtonProps {
   tab: Tab
   current: Tab
   count?: number
-  /** Fixes that arrived in the last moment. */
   fresh?: number
   onChoose: (tab: Tab) => void
   children: string

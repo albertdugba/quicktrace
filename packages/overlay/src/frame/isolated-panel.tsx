@@ -11,7 +11,6 @@ interface IsolatedPanelProps {
   onStatus: (status: FrameStatus) => void
 }
 
-/** The panel in a cross-site frame, so it stays responsive while the page's main thread is busy. */
 export function IsolatedPanel({ url, panel, isShown, onStatus }: IsolatedPanelProps) {
   const frame = usePanelBridge({
     url,

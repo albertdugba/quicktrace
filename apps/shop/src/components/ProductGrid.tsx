@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import type { Product } from '../lib/data'
 import { ProductCard } from './ProductCard'
 
-/** A grid of product cards whose rows line up: every card as tall as the tallest. */
 export function ProductGrid({ products }: { products: Product[] }) {
   const grid = useRef<HTMLDivElement>(null)
 

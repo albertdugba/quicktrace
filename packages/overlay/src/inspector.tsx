@@ -12,11 +12,6 @@ interface InspectorProps {
   onExit: () => void
 }
 
-/**
- * Cursor mode: hover any element to see which component and file rendered it
- * and what issues it has. Click selects it and measures it live in the panel;
- * ⌘/Ctrl-click opens its source in the editor instead.
- */
 export function Inspector(props: InspectorProps) {
   const hover = useInspectMode(props)
 

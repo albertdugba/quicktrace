@@ -1,9 +1,7 @@
 /** @jsxImportSource preact */
 import { FRAME_MS, formatDuration } from '../measure'
 
-// Normal frames either side of the long one, for scale.
 const PADDING_FRAMES = 3
-// A part needs this share of the frame before its label fits.
 const MIN_LABELLED_SHARE = 0.3
 
 export interface FrameBreakdown {
@@ -24,7 +22,6 @@ function PaddingFrames({ widthOf }: { widthOf: (value: number) => string }) {
   )
 }
 
-/** The long frame to scale between normal ones, split into script, layout and the rest. */
 export function FrameStrip({ breakdown, culprit }: { breakdown: FrameBreakdown; culprit: string | undefined }) {
   const { frame, script, layout, other, missed } = breakdown
   const total = frame + PADDING_FRAMES * 2 * FRAME_MS

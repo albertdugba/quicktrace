@@ -1,6 +1,5 @@
 import type { Issue } from '@quicktrace/core'
 
-/** Drawable width inside the 64px-wide picture, after a 3px margin either side. */
 export const TRACK_WIDTH = 58
 
 export const numeric = (issue: Issue, key: string) => Number(issue.details[key] ?? 0)

@@ -1,4 +1,3 @@
-/** Findings and their item rows. */
 export const detail = /* css */ `
 @keyframes qt-grow { from { transform: scaleX(0); } }
 

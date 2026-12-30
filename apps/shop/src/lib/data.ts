@@ -1,9 +1,3 @@
-/**
- * Deterministic fake catalogue for Fieldhouse, a fictional outdoor-goods store
- * used to exercise Quicktrace on a realistic storefront. Seeded, so every
- * reload is identical.
- */
-
 function mulberry32(seed: number) {
   return () => {
     seed |= 0

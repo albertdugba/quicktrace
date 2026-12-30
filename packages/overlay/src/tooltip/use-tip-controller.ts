@@ -5,10 +5,7 @@ const CLOSE_DELAY = 140
 
 type Timer = ReturnType<typeof setTimeout> | undefined
 
-/**
- * The one tooltip on screen, opened and closed after short delays. Once one is
- * showing, opening another switches instantly, so moving along a toolbar feels quick.
- */
+/** The one tooltip on screen, opened and closed after short delays. */
 export function useTipController(): [Tip | null, TipApi] {
   const [tip, setTip] = useState<Tip | null>(null)
   const openTimer = useRef<Timer>(undefined)

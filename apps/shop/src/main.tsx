@@ -20,7 +20,6 @@ function NotFound() {
   )
 }
 
-/** The header's category links change only the query string: start the catalogue afresh for each. */
 function CatalogueRoute() {
   const { search } = useLocation()
   return <Catalogue key={search} />

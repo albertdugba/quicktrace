@@ -23,7 +23,6 @@ import { TipProvider } from '../tooltip'
 import { VisitPanel } from '../visit/visit-panel'
 import { useTour } from './use-tour'
 
-/** What the panel showed at one moment of a real visit, as plain data that can be saved to JSON. */
 export interface ShowcaseRecording {
   issues: Issue[]
   frames: ThreadFrame[]
@@ -37,11 +36,8 @@ export interface ShowcaseRecording {
 
 export interface ShowcaseOptions {
   theme?: Theme
-  /** The issue open when the panel first shows. */
   selectedId?: string
-  /** 'current' follows the recorded page; 'all' shows every page. */
   scope?: string
-  /** Issue ids to open one after another until the visitor takes over. Starts on the first. */
   tour?: string[]
 }
 
@@ -51,12 +47,6 @@ interface ShowcaseProps {
   options: ShowcaseOptions
 }
 
-/*
- * The overlay's host covers the viewport in the top layer; here it sits in the page's flow and fills its container.
- * The Tracer perches on the panel's top edge as it does in the overlay, in the room the host leaves above the panel.
- * The showcase has no page to point at, so the controls that act on the page (select an element, clear, close, the
- * corner and style menu) are hidden; everything inside the panel still works.
- */
 const SHOWCASE_CSS = `
 :host { display: block; position: relative; inset: auto; width: 100%; height: 100%; z-index: auto; pointer-events: auto; }
 .qt-showcase-root, .qt-showcase .qt-panel.qt-visit { height: 100%; max-height: none; }
@@ -68,15 +58,12 @@ const SHOWCASE_CSS = `
 
 const NO_OP = () => {}
 
-/** How long the Tracer looks around after you open an issue, as it does when it measures something new. */
 const SCAN_MS = 1400
 
-/** Long enough to read an issue's headline and glance at its story. */
 const TOUR_STOP_MS = 4500
 
 const NO_TOUR: string[] = []
 
-/** Scrolls the list, not the page, so the issue the tour opened is in view. */
 function revealSelectedRow(panel: HTMLElement | null) {
   const row = panel?.querySelector<HTMLElement>('[role="treeitem"][aria-selected="true"]')
   let list = row?.parentElement
@@ -173,10 +160,7 @@ function Showcase({ host, recording, options }: ShowcaseProps) {
   )
 }
 
-/**
- * Renders the panel inline in `container` from a recording, for docs and the website: the Tracer perched on top, no
- * measuring, nothing on the page highlighted. Returns an unmount function.
- */
+/** Renders the panel inline in `container` from a recording. */
 export function mountShowcase(
   container: HTMLElement,
   recording: ShowcaseRecording,
@@ -191,8 +175,6 @@ export function mountShowcase(
   shadow.replaceChildren(style, root)
   writeHostTheme(container, options.theme ?? 'system')
 
-  // A narrow panel shows one pane at a time: open on the list there, so the first thing seen is every issue, and
-  // don't tour, which would keep swapping the list for one issue.
   const isWide = container.clientWidth >= SPLIT_AT
   const opening = isWide
     ? { ...options, selectedId: options.selectedId ?? options.tour?.[0] }

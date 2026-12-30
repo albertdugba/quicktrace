@@ -1,10 +1,8 @@
 import type { CodeFrame } from '@quicktrace/protocol'
 import { libraryOf, libraryOfSource, resolveLineColumn } from './sourcemap'
 
-/** Quicktrace's own code: never blamed. */
 export const OWN_CODE =
   /(@quicktrace|quicktrace\/packages|node_modules\/quicktrace|\.vite\/deps\/@?quicktrace|quicktrace:client)/
-/** Other dev tools sharing the page (also never blamed). */
 export const DEVTOOLS_CODE = /(react-scan|bippy|@vite\/client|@react-refresh|react-devtools|\/__vite)/
 
 export interface RawFrame {
@@ -18,7 +16,7 @@ export function isIgnoredURL(url: string): boolean {
   return OWN_CODE.test(url) || DEVTOOLS_CODE.test(url)
 }
 
-/** Parses a V8 `Error().stack` string. Other engines return []. */
+/** Parses a V8 `Error().stack` string. */
 export function parseStack(stack: string | undefined): RawFrame[] {
   if (!stack) return []
 
@@ -33,17 +31,10 @@ export function parseStack(stack: string | undefined): RawFrame[] {
   return frames
 }
 
-/** Any function: stack capture only needs its identity. */
 export type AnyFunction = (...args: never[]) => unknown
 
-/**
- * Captures the current call stack, excluding Quicktrace's own frames. Pass the
- * outermost Quicktrace function (a layout-read wrapper) as `below`: the stack
- * then starts at its caller, which works even when Quicktrace is bundled into
- * the same chunk as the app and can't be told apart by URL.
- */
+/** Captures the current call stack, excluding Quicktrace's own frames. */
 export function captureStack(below?: AnyFunction): RawFrame[] {
-  // V8-only knobs; harmless elsewhere.
   const ErrorWithCapture = Error as ErrorConstructor & {
     stackTraceLimit?: number
     captureStackTrace?: (target: object, constructorOpt?: AnyFunction) => void
@@ -75,7 +66,7 @@ export function cleanFunctionName(name: string): string {
   return name
     .replace(/^(Object|Module|HTMLElement|HTMLButtonElement|Window)\./, '')
     .replace(/^async /, '')
-    .replace(/^_+([A-Z]\w*\.)/, '$1') // `_Board.arrange` (esbuild-renamed class) → `Board.arrange`
+    .replace(/^_+([A-Z]\w*\.)/, '$1')
 }
 
 /** Resolves raw frames to original sources; dependency frames are labelled, not resolved. */
@@ -89,7 +80,6 @@ export async function resolveFrames(frames: RawFrame[]): Promise<CodeFrame[]> {
 
       const source = await resolveLineColumn(frame.url, frame.line, frame.column)
       const name = source?.functionName && !functionName ? source.functionName : functionName
-      // Bundled dev servers: classify by where the code really comes from.
       if (source && isOwnSource(source.file)) return null
 
       const sourceLibrary = source && libraryOfSource(source.file)

@@ -4,10 +4,7 @@ import type { Theme } from '../theme'
 import { readHostTheme, writeHostTheme } from './host-theme'
 import { save } from './persist'
 
-/**
- * The overlay's theme, read from its host element so a theme set from code
- * (`setTheme`) shows in the menu too. Picking one in the menu is remembered.
- */
+/** The overlay's theme, including one set from code with `setTheme`. */
 export function useHostTheme(): [Theme, (theme: Theme) => void] {
   const [theme, setTheme] = useState<Theme>(() => readHostTheme())
 

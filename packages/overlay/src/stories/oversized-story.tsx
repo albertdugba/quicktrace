@@ -11,7 +11,6 @@ interface ImageSizes {
   pixelRatio: number
 }
 
-/** `2400×1600` → `[2400, 1600]`. */
 const parseSize = (value: unknown) =>
   String(value ?? '0×0')
     .split('×')
@@ -25,7 +24,6 @@ function imageSizes(issue: Issue): ImageSizes {
   return { naturalWidth, naturalHeight, shownWidth, shownHeight, pixelRatio }
 }
 
-/** The downloaded image as a frame, with the part the screen shows drawn inside it to scale. */
 function PixelsDiagram({ sizes }: { sizes: ImageSizes }) {
   const { naturalWidth, naturalHeight, shownWidth, shownHeight, pixelRatio } = sizes
   const frameWidth = 100

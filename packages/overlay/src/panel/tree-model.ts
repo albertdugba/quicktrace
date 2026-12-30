@@ -21,13 +21,11 @@ export const GROUP_KEY = 'quicktrace:groupBy'
 export interface Bucket {
   key: string
   label: string
-  /** File the component lives in, shown quietly next to it. */
   sub?: string
   kind?: Issue['kind']
   rows: GroupedIssue[]
 }
 
-/** The worst occurrence of a problem, with how many more there were like it. */
 export interface GroupedIssue {
   issue: Issue
   more: number
@@ -45,8 +43,6 @@ export function buckets(rows: Bucket['rows'], groupBy: GroupBy): Bucket[] {
       rows: rows.filter((row) => row.issue.kind === kind),
     }))
   }
-  // By component: your components, each with everything wrong in it. Network and
-  // page-level issues without an owner go last.
   const map = new Map<string, Bucket>()
 
   for (const row of rows) {
@@ -135,7 +131,6 @@ export function severityCounts(rows: GroupedIssue[]): SeverityCounts {
 }
 
 interface GaugeFill {
-  /** How much of the gauge to fill, from 0 to 1. */
   fill: number
   over: boolean
 }

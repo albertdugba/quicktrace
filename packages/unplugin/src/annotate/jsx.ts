@@ -5,19 +5,8 @@ import { isComponentName, type Node, parseModule } from './ast'
 import { type Annotated, finish, SOURCE_ATTR, sourceAttributes } from './attributes'
 import { componentRegistry, topLevelComponents } from './components'
 
-/**
- * Adds `data-qt-src="file:line:col"` (and `data-qt-comp="Component"`) to every
- * intrinsic JSX element (`<div>`, `<button>`…). Works for any JSX runtime:
- * React, Preact, Solid. Component elements (`<Card>`) are left alone because
- * they may not forward unknown props to the DOM. Also registers the module's
- * components, so adapters can tell app components from library ones.
- */
-export function annotateJSX(
-  code: string,
-  file: string,
-  /** Absolute module id, used as the source-map source so paths resolve correctly. */
-  sourceId = file,
-): Annotated | null {
+/** Adds `data-qt-src="file:line:col"` and `data-qt-comp` to every intrinsic JSX element. */
+export function annotateJSX(code: string, file: string, sourceId = file): Annotated | null {
   if (!code.includes('<')) return null
 
   const ast = parseModule(code)
@@ -33,7 +22,6 @@ export function annotateJSX(
   return finish(edits, sourceId)
 }
 
-/** Walks the tree, tagging intrinsic elements with their position and enclosing component. Returns how many. */
 function tagElements(ast: Node, edits: MagicString, file: string): number {
   let count = 0
   traverse(ast as unknown as File, {
@@ -44,7 +32,6 @@ function tagElements(ast: Node, edits: MagicString, file: string): number {
   return count
 }
 
-/** Returns the nearest named component declaration containing a JSX element. */
 function componentFor(path: NodePath): string | undefined {
   for (let parent = path.parentPath; parent; parent = parent.parentPath) {
     if (!parent.isFunctionDeclaration() && !parent.isClassDeclaration() && !parent.isVariableDeclarator()) continue

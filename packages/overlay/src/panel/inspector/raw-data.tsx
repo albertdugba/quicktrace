@@ -5,7 +5,6 @@ import { Icon } from '../../icons'
 import { KeyValues, NodeRow } from '../parts'
 import { camel, formatDetail } from '../text'
 
-/** Details already shown elsewhere (the interaction phases, the event name). */
 const SHOWN_ELSEWHERE = new Set(['inputDelay', 'processing', 'presentationDelay', 'event', 'invoker'])
 
 const MAX_STACK_FRAMES = 6
@@ -87,13 +86,11 @@ function rawPartsOf(issue: Issue) {
   }
 }
 
-/** Whether the issue has anything beyond what the panel already shows. */
 export function hasRawData(issue: Issue): boolean {
   const { measurements, stack, profile, renders } = rawPartsOf(issue)
   return measurements.length + stack.length + profile.length + renders.length > 0
 }
 
-/** Everything measured, folded away for digging deeper. */
 export function RawData({ issue }: { issue: Issue }) {
   if (!hasRawData(issue)) return null
   return (
@@ -108,7 +105,6 @@ export function RawData({ issue }: { issue: Issue }) {
   )
 }
 
-/** The measurements, stack, profile and renders, unwrapped, for a pane that folds them its own way. */
 export function RawBlocks({ issue }: { issue: Issue }) {
   const { measurements, stack, profile, renders } = rawPartsOf(issue)
   return (

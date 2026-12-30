@@ -1,4 +1,3 @@
-/** Fix checks strip between the thread strip and the panes. Colour marks only the status. */
 export const fixChecks = /* css */ `
 .qt-checks { list-style: none; margin: 0; padding: 4px 6px; flex: none; max-height: 112px; overflow-y: auto; border-bottom: 1px solid var(--border); }
 .qt-check { display: grid; grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 28px; padding: 0 0 0 8px; border-radius: 6px; font-size: 11.5px; }

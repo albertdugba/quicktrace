@@ -1,4 +1,3 @@
-/** Custom properties for the dark (default) and light themes, spliced into `:host`. */
 export const DARK = `
   /* Quicktrace dark: near-black and neutral like Vercel's toolbar, with the mascot's teal signal and brass keys. */
   --bg: #0a0a0a;

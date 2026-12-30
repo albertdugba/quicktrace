@@ -1,19 +1,13 @@
 import type { Aggregate, Commit } from './model'
 
-/** The facts a slow-render issue is written from. */
 export interface CommitShape {
   totalMs: number
   phase: 'initial' | 'mount' | 'update'
-  /** The component whose update or mount started the commit. */
   trigger: Aggregate
-  /** The costliest component other than the trigger. */
   heaviest: Aggregate
-  /** The heaviest is a component rendered many times (a wide render). */
   isMany: boolean
-  /** One app component did most of the work (an expensive render, not a wide one). */
   dominant?: Aggregate
   componentCount: number
-  /** Renders whose only reason was a parent re-render. */
   parentOnlyCount: number
 }
 
@@ -28,7 +22,6 @@ export function shapeOf(commit: Commit, totalMs: number): CommitShape {
   const byCost = [...aggregates].sort((left, right) => right.selfMs - left.selfMs)
   const heaviest =
     byCost.find((left) => left !== trigger && left.app) ?? byCost.find((left) => left !== trigger) ?? trigger
-  // Unnamed library components (icons, wrappers) don't make a useful headline.
   const isMany = heaviest !== trigger && heaviest.count > 1 && (heaviest.app || heaviest.component !== 'Anonymous')
   const isDominant =
     phase === 'update' && !isMany && heaviest !== trigger && heaviest.app && heaviest.selfMs >= totalMs / 2
@@ -51,7 +44,6 @@ function phaseOf(commit: Commit): CommitShape['phase'] {
   return 'update'
 }
 
-/** Aggregates are in tree order, so the first app one is the root-most app component. */
 function triggerOf({ aggregates, cause }: Commit): Aggregate {
   return (
     aggregates.find((left) => left.component === cause) ??

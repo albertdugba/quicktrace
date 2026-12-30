@@ -8,10 +8,8 @@ import { navigationIdOf } from '../entry'
 
 type ShiftSource = LayoutShiftEntry['sources'][number]
 
-/** A shift source whose node is a real app element. */
 export type MovedSource = ShiftSource & { node: Element }
 
-/** Element labels start with their component (`<News> div.card`); drop it when the title names it. */
 const bare = (label: string) => label.replace(/^<[^>]+>\s*/, '')
 
 const nameOf = (element: ElementRef) => (element.component ? `<${element.component}>` : element.label)

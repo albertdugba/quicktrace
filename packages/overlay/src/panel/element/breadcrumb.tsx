@@ -3,7 +3,6 @@ import { COMPONENT_ATTR } from '@quicktrace/core'
 
 const MAX_DEPTH = 6
 
-/** The element's parents, closest last, like React DevTools' owner path. */
 export function ancestry(element: Element, depth = MAX_DEPTH): Element[] {
   const chain: Element[] = []
   for (
@@ -16,13 +15,11 @@ export function ancestry(element: Element, depth = MAX_DEPTH): Element[] {
   return chain
 }
 
-/** `div.card`: tag plus first class, enough to recognise an element. */
 export function shortLabel(node: Element): string {
   const firstClass = typeof node.className === 'string' ? node.className.trim().split(/\s+/)[0] : ''
   return node.tagName.toLowerCase() + (firstClass ? `.${firstClass}` : '')
 }
 
-/** The component an element is the first DOM node of, if any. */
 export function componentRootOf(node: Element): string | undefined {
   const component = node.getAttribute(COMPONENT_ATTR) ?? undefined
   const parentComponent = node.parentElement?.getAttribute(COMPONENT_ATTR) ?? undefined
@@ -34,7 +31,6 @@ interface BreadcrumbProps {
   onPick: (element: Element) => void
 }
 
-/** A click widens the measurement to a parent; component roots are marked. */
 export function Breadcrumb({ element, onPick }: BreadcrumbProps) {
   return (
     <nav class="qt-crumbs" aria-label="Select a parent element">

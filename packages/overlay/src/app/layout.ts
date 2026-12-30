@@ -30,7 +30,6 @@ export function panelStyle({ vertical, horizontal }: Sides, size: PanelSize): Re
     '--origin': `${horizontal} ${vertical}`,
     '--dy': vertical === 'bottom' ? '6px' : '-6px',
     ...(size.width ? { '--qt-w': `${size.width}px` } : {}),
-    // A height the user chose replaces the default cap, but never the viewport.
     ...(size.height ? { '--qt-h': `${size.height}px`, '--qt-hmax': 'calc(100vh - 96px)' } : {}),
   }
 }

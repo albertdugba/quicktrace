@@ -3,7 +3,6 @@ import { buildFixes, type Issue } from '@quicktrace/core'
 import { IssueLink } from '../issue-link'
 import type { PanelProps } from '../types'
 
-/** When one fix resolves several issues, say so and link the others. */
 export function AlsoFixes(props: PanelProps & { issue: Issue }) {
   const fix = buildFixes(props.issues).find((candidate) =>
     candidate.issues.some((issue) => issue.id === props.issue.id),

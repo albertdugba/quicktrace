@@ -2,14 +2,8 @@ import { expect, type Page, test } from '@playwright/test'
 import { PORTS } from '../playwright.config'
 import { CASES, urlFor } from './cases'
 
-/**
- * The agent loop through the real MCP endpoint: find an issue, start a fix
- * check, load the case's `?fixed` variant in the same tab (what an agent's edit
- * and the reload after it amount to), repeat the action, and read the verdict.
- */
 const BASE = `http://localhost:${PORTS.quicktrace}`
 const MCP = `${BASE}/__quicktrace/mcp`
-// Reports land a few seconds after the gesture: frame batching, source maps, CPU samples.
 const REPORT_MS = 3000
 
 let rpcId = 0
@@ -35,7 +29,6 @@ async function openCase(page: Page, id: string, fixed = false): Promise<void> {
   await page.waitForTimeout(300)
 }
 
-/** The id of the case's issue of this kind, as the page's store holds it. */
 async function issueId(page: Page, kind: string): Promise<string> {
   const id = await page.evaluate((wanted) => {
     const store = (window as unknown as { __QUICKTRACE__: { store: { list(): Array<{ id: string; kind: string }> } } })

@@ -1,10 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline'
 
-/**
- * `quicktrace-mcp [url]`: for agents that only speak MCP over stdio. Forwards
- * each line to the dev server's endpoint and prints the answer.
- */
 const url = process.argv[2] ?? process.env.QUICKTRACE_MCP_URL ?? 'http://localhost:5173/__quicktrace/mcp'
 
 const lines = createInterface({ input: process.stdin })

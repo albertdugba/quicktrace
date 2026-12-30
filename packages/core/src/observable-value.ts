@@ -1,4 +1,3 @@
-/** A value that tells its listeners when it changes. */
 export interface ObservableValue<Value> {
   get: () => Value
   set: (next: Value) => void

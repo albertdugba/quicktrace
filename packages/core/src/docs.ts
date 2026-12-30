@@ -2,21 +2,15 @@ import type { IssueKind } from '@quicktrace/protocol'
 
 export { METRIC_DOCS, type MetricDoc } from './docs/metrics'
 
-/** A reference worth reading for an issue: guidance (web.dev, Chrome) or API docs (MDN). */
 export interface DocLink {
   title: string
   url: string
   source: 'web.dev' | 'MDN' | 'Chrome' | 'React'
-  /** One line on what the reader will get from it. */
   summary: string
 }
 
 const MDN = 'https://developer.mozilla.org/en-US/docs'
 
-/**
- * Hand-picked references per issue kind, most useful first. Every URL was
- * checked to resolve when this list was written.
- */
 export const DOCS: Record<IssueKind, DocLink[]> = {
   'slow-interaction': [
     {

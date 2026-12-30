@@ -11,7 +11,6 @@ interface SectionProps {
   children: ComponentChildren
 }
 
-/** `badge` is a one-character mark drawn in a circle before the title: `?`, `✓`. */
 export function Section({ title, badge, children }: SectionProps) {
   return (
     <section class="qt-section">
@@ -28,7 +27,6 @@ export function Section({ title, badge, children }: SectionProps) {
   )
 }
 
-/** `key: value` rows, coloured like props in React DevTools. */
 export function KeyValues({ rows }: { rows: Array<[string, ComponentChildren]> }) {
   return (
     <div class="qt-kv mono">
@@ -54,7 +52,6 @@ interface NodeRowProps {
   note?: string
 }
 
-/** One row in a list of functions or components, like "rendered by" in React DevTools. */
 export function NodeRow(props: NodeRowProps) {
   const component = props.name.startsWith('<')
   return (
@@ -89,7 +86,6 @@ function Location({ location, library }: LocationProps) {
   return null
 }
 
-/** Splits "412ms" into ["412", "ms"] so the unit can be set quieter than the number. */
 export function split(value: number, unit: Issue['unit']): [string, string] {
   const text = formatValue(value, unit)
   const match = /^([\d.,]+)(.*)$/.exec(text)

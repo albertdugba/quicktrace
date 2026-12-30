@@ -4,7 +4,6 @@ import { clamp, numeric, trackScale } from './scale'
 
 const FRAME_WIDTH = 4.2
 
-/** Normal frames either side of one long frame, with its 16ms ticks. */
 export function LongFrameMini({ issue }: { issue: Issue }) {
   const frame = numeric(issue, 'frameDuration') || issue.value + 50
   const width = clamp((frame / 16.7) * FRAME_WIDTH, 14, 40)
@@ -25,7 +24,6 @@ export function LongFrameMini({ issue }: { issue: Issue }) {
   )
 }
 
-/** Write, read-forces-layout, repeated. */
 export function ReflowMini() {
   return (
     <>
@@ -44,7 +42,6 @@ interface Phase {
   tone: string
 }
 
-/** Click → work → paint, against the budget; the larger of work and paint is the bad part. */
 export function InteractionMini({ issue }: { issue: Issue }) {
   const scaleX = trackScale(issue)
   const delay = numeric(issue, 'inputDelay')
@@ -75,7 +72,6 @@ export function InteractionMini({ issue }: { issue: Issue }) {
   )
 }
 
-/** A grid of components; the share that re-rendered only because of a parent stands out. */
 export function RenderMini({ issue }: { issue: Issue }) {
   const rendered = numeric(issue, 'componentsRendered') || 20
   const wasted = numeric(issue, 'rerenderedOnlyBecauseParent')

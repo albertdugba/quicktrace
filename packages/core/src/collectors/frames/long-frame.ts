@@ -11,10 +11,7 @@ import { describeScript, elementFromInvoker, scriptKey, scriptsOf } from './scri
 
 const ANONYMOUS = '(anonymous)'
 
-/**
- * The hottest app function in the samples, as a name: a named function first;
- * anonymous callbacks are named by their file and line.
- */
+/** The hottest app function in the samples, as a name. */
 export function hotFunctionName(profile: HotFrame[]): string | undefined {
   const hot =
     profile.find((frame) => !frame.library && frame.functionName !== ANONYMOUS) ??
@@ -28,7 +25,6 @@ export function hotFunctionName(profile: HotFrame[]): string | undefined {
 /** Reports a long animation frame that no interaction claimed. */
 export async function reportLongFrame(context: CollectorContext, frame: LoAFEntry, trace: ProfilerTrace | null) {
   const scripts = await scriptsOf([frame])
-  // A frame that only ran Quicktrace's own code is not the app's problem.
   if (frame.scripts.length > 0 && scripts.length === 0) return
 
   const end = frame.startTime + frame.duration

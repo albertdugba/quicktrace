@@ -9,7 +9,6 @@ interface Loc {
   line: number
 }
 
-/** Every {file, line} anywhere in an issue: source, call site, stack, scripts, profile, element. */
 function locations(value: unknown, out: Loc[] = [], depth = 0): Loc[] {
   if (!value || typeof value !== 'object' || depth > 6) return out
 
@@ -22,7 +21,6 @@ function locations(value: unknown, out: Loc[] = [], depth = 0): Loc[] {
   return out
 }
 
-/** Component names an issue mentions: `<Name>` in text, and component fields anywhere. */
 function componentNames(value: unknown, out = new Set<string>(), depth = 0): Set<string> {
   if (typeof value === 'string') for (const match of value.matchAll(/<([A-Z][\w.]*)>/g)) out.add(match[1]!)
   if (!value || typeof value !== 'object' || depth > 6) return out
@@ -85,7 +83,6 @@ export function scoreQt(benchCase: Case, issues: QtIssue[]): Score {
   }
 }
 
-/** react-scan's own grading: interactions under 200ms and dropped frames under 50ms are shown green ("low"). */
 export const rsFlagged = (event: RsEvent) => event.latency >= (event.kind === 'interaction' ? 200 : 50)
 
 export function scoreRs(benchCase: Case, reactScan: { events: RsEvent[] } | undefined): Score {
@@ -96,7 +93,6 @@ export function scoreRs(benchCase: Case, reactScan: { events: RsEvent[] } | unde
   return {
     found: events.length > 0,
     component: benchCase.components.some((name) => names.has(name)),
-    // react-scan reports component names only; it has no file or line attribution.
     line: false,
     best:
       best &&
@@ -142,7 +138,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
     '',
   )
 
-  // 1. Detection
   lines.push('## 1. Planted bugs: found, component, exact line', '')
   lines.push(
     '| Bug | Kind | Quicktrace found | component | line | react-scan found | component | line |',
@@ -177,7 +172,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
   )
   lines.push('### What each tool said', '', ...details, '')
 
-  // 2. Control
   const ctlQ = get('quicktrace', 'clean')?.qt?.issues ?? []
   const ctlAll = get('reactscan', 'clean')?.rs?.events ?? []
   const ctlR = ctlAll.filter(rsFlagged)
@@ -191,7 +185,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
     '',
   )
 
-  // 3. Fix and re-measure
   lines.push(
     '## 3. Fix and re-measure',
     '',
@@ -204,7 +197,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
       after = get('none', benchCase.id, true),
       qtFixed = get('quicktrace', benchCase.id, true)
     if (!before || !after) continue
-    // For bugs in updates, first-render costs at page load are real but are a different problem.
     const atLoad = (item: QtIssue) =>
       ['initial', 'mount'].includes(String((item.details as Record<string, unknown>)?.cause)) ||
       Number((item.at as { start?: number } | undefined)?.start ?? 1e9) < 1000
@@ -218,7 +210,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
   }
   lines.push('')
 
-  // 4. Overhead
   lines.push(
     '## 4. Overhead',
     '',
@@ -244,7 +235,6 @@ export function writeReport(runs: Run[], cases: Case[], path: string) {
   }
   lines.push('')
 
-  // 5. Accuracy
   lines.push(
     '## 5. Accuracy against the browser',
     '',

@@ -10,7 +10,6 @@ interface ShiftNames {
   culprit: string | undefined
 }
 
-/** Name components when they differ; within one component, name the elements. */
 function shiftNames(issue: Issue): ShiftNames {
   const isSameComponent = !!issue.culprit?.component && issue.culprit.component === issue.element?.component
   const movedComponent = !isSameComponent && issue.element?.component
@@ -23,7 +22,6 @@ function shiftNames(issue: Issue): ShiftNames {
   return { moved, culprit: culpritComponent ? `<${culpritComponent}>` : bare(issue.culprit.label) }
 }
 
-// The inserted block's height on screen tracks the real move, within what fits.
 const pushHeight = (verticalMove: number) => Math.min(46, Math.max(10, Math.abs(verticalMove) / 6))
 
 function BeforeAfter({ names, verticalMove }: { names: ShiftNames; verticalMove: number }) {

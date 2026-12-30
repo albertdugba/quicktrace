@@ -3,7 +3,6 @@ import { ownerOf, treeName } from '../panel/issue-names'
 import type { Placement } from './component-tree'
 import { resourcePath } from './moment'
 
-// Pages with thousands of annotated elements would make the tab slow to open; the first ones cover the visible app.
 const MAX_SCANNED = 5000
 
 /** Where each issue sits in the page, plus every component instance with nothing wrong, read from the DOM. */
@@ -29,7 +28,6 @@ function placeIssue(issue: Issue, store: Pick<IssueStore, 'elementsFor'>, doc: D
   return { issue, path: [], code: treeName(issue) }
 }
 
-/** The components that own an element, outermost first: `data-qt-comp` marks every element a component rendered. */
 function ownersOf(element: Element): string[] {
   const owners: string[] = []
   for (let node: Element | null = element; node; node = node.parentElement) {

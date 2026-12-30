@@ -1,7 +1,6 @@
 import type { Issue, IssueKind } from '@quicktrace/protocol'
 import { bare, codeFunction, type FixRule, fileOf, findKind, gesture, isFirstRender, method } from './shared'
 
-/** `` `arrange()` `` for the app function the issue is about, when there is one. */
 function functionCode(issue: Issue): string | undefined {
   const appFunction = codeFunction(issue)
   return appFunction ? `\`${method(appFunction.name)}()\`` : undefined
@@ -62,7 +61,6 @@ function layoutShiftAction(primary: Issue): string {
   return `Reserve space above \`${bare(primary.element?.label) || 'the content'}\``
 }
 
-/** What to do, per kind of root cause: "Batch the layout reads in `arrange()`". */
 export const ACTIONS: Record<IssueKind, FixRule<string>> = {
   'forced-reflow': forFunction((code) => `Batch the layout reads in ${code}`, 'Batch layout reads and writes'),
   'long-frame': forFunction((code) => `Break up the work in ${code}`, 'Break up the long task'),

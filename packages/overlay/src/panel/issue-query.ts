@@ -3,7 +3,6 @@ import { matcher } from './matcher'
 
 export type Qualifier = 'kind' | 'file' | 'component' | 'page' | 'is'
 
-/** A filter split into `name:value` qualifiers, which all must match, and the free text left over. */
 export interface IssueQuery {
   qualifiers: { name: Qualifier; value: string }[]
   text: string
@@ -18,7 +17,6 @@ const QUALIFIERS: Record<string, Qualifier> = {
   is: 'is',
 }
 
-// `is:` speaks the panel's legend words as well as the severity names.
 const SEVERITY_WORDS: Record<string, Issue['severity']> = {
   poor: 'poor',
   bad: 'poor',
@@ -26,7 +24,7 @@ const SEVERITY_WORDS: Record<string, Issue['severity']> = {
   'needs-improvement': 'needs-improvement',
 }
 
-/** Splits "kind:reflow file:Card resize" into its qualifiers and "resize". Unknown `name:` words stay text. */
+/** Splits "kind:reflow file:Card resize" into its qualifiers and "resize". */
 export function parseQuery(query: string): IssueQuery {
   const qualifiers: IssueQuery['qualifiers'] = []
   const words: string[] = []
@@ -39,7 +37,7 @@ export function parseQuery(query: string): IssueQuery {
   return { qualifiers, text: words.join(' ') }
 }
 
-/** Whether an issue passes every qualifier and its free text; `searchText` is what the text is matched against. */
+/** Whether an issue passes every qualifier and its free text. */
 export function matchesQuery(issue: Issue, query: IssueQuery, searchText: string): boolean {
   return query.qualifiers.every((qualifier) => matchesQualifier(issue, qualifier)) && matcher(query.text)(searchText)
 }

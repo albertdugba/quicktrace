@@ -8,10 +8,6 @@ import { CopyPromptButton } from '../copy-prompt-button'
 import { BackButton, ToolButton } from '../tool-button'
 import type { PanelProps } from '../types'
 
-/**
- * `hasCodeActions` false leaves Open and Check fix to a pane that has its own, larger versions of them; `hasKeys`
- * names each action's shortcut in its tip, where the pane listens for them.
- */
 type IssueHeaderProps = PanelProps & {
   issue: Issue
   back: boolean
@@ -20,7 +16,6 @@ type IssueHeaderProps = PanelProps & {
   hasKeys?: boolean
 }
 
-/** The issue's kind and what you can do with it. `hasPrompt` is false where the pane has its own, larger prompt button. */
 export function IssueHeader(props: IssueHeaderProps) {
   const { issue } = props
   const location = primaryLocation(issue)

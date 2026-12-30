@@ -10,14 +10,7 @@ interface UseFloatingOptions {
   maxHeight?: number
 }
 
-/**
- * Keeps a floating element (tooltip, hover card, menu) attached to its anchor
- * with Floating UI: offset from it, flipped to the other side when there's no
- * room, shifted to stay on screen, and capped in height. `autoUpdate` follows
- * scrolling, resizing and the panel moving.
- *
- * `position: fixed` throughout, so the panel's own clipping never cuts it off.
- */
+/** Keeps a floating element (tooltip, hover card, menu) attached to its anchor with Floating UI. */
 export function useFloating(
   anchor: Element | null,
   floating: HTMLElement | null,
@@ -47,7 +40,6 @@ export function useFloating(
       }).then(({ x, y, placement: final }) => {
         floating.style.left = `${x}px`
         floating.style.top = `${y}px`
-        // Animations slide in from the anchor's side.
         floating.dataset.side = final.split('-')[0]
       })
     return autoUpdate(anchor, floating, update)

@@ -23,7 +23,6 @@ export function reportCapabilities(qt: Quicktrace, root: FiberRoot, facts: Commi
   qt.setCapabilities({
     react: {
       version: (renderer as { version?: string } | null)?.version,
-      // A production renderer that still records timings is react-dom/profiling.
       build: buildType(type, facts.isTimed),
       timings: facts.isTimed,
       strictMode: known.isStrict,

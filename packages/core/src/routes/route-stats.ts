@@ -3,25 +3,12 @@ import { inpOf } from './inp'
 export interface RouteStats {
   route: string
   visits: number
-  /** Worst interaction latency seen on this route. */
   worstInteraction: number
-  /**
-   * INP for the route, computed like the metric: the worst interaction after
-   * ignoring one for every 50 (≈ p98). Interactions under 16ms aren't reported
-   * by the browser, so the count can be low on fast pages.
-   */
   inp: number
   interactions: number
-  /** The 10 longest interaction durations, longest first. */
   longest: number[]
-  /** Unexpected layout shift accumulated during the worst visit. */
   cls: number
-  /**
-   * LCP: from the first page load, or (with soft navigations) measured from the
-   * client-side navigation that opened this route.
-   */
   lcp?: number
-  /** True when lcp came from a soft navigation rather than the initial load. */
   lcpSoft?: boolean
   firstSeen: number
   lastVisit: number

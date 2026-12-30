@@ -1,6 +1,5 @@
 import type { AgentCall } from '@quicktrace/core'
 
-// An agent that called within this window is working with the page now; after the longer one, it has moved on.
 const ACTIVE_MS = 60_000
 const RECENT_MS = 15 * 60_000
 
@@ -16,7 +15,7 @@ export interface AgentStatus {
   isActive: boolean
 }
 
-/** "Agent reading an issue" while a coding agent works with this page, "Agent idle · 5m" after, nothing once it's gone. */
+/** What the coding agent is doing with this page, or nothing once it has gone. */
 export function agentStatus(call: AgentCall | undefined, now: number): AgentStatus | undefined {
   if (!call) return undefined
   const since = now - call.at

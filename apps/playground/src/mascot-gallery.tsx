@@ -1,5 +1,4 @@
 /** @jsxImportSource preact */
-// Dev-only gallery of every mascot mood, rendered with the overlay's own styles.
 import { render } from 'preact'
 import { type Light, Mascot, type Mood } from '../../../packages/overlay/src/mascot'
 import { CSS } from '../../../packages/overlay/src/theme'
@@ -17,7 +16,6 @@ const MOODS: Array<[Mood, Light, string]> = [
 const host = document.getElementById('gallery')!
 const shadow = host.attachShadow({ mode: 'open' })
 const style = document.createElement('style')
-// The overlay CSS targets :host; scope it to this gallery instead.
 style.textContent =
   CSS.replace(
     ':host {',

@@ -30,7 +30,6 @@ export function ActionItem({ onClick, children }: { onClick: () => void; childre
   )
 }
 
-/** Four buttons laid out like the screen's corners; the pressed one is where the dock sits. */
 export function CornerPicker({ corner, onCorner }: { corner: Corner; onCorner: (corner: Corner) => void }) {
   return (
     <>

@@ -1,4 +1,3 @@
-/** "What happened": the illustrated story per issue kind. */
 export const story = /* css */ `
 .qt-story { --bad: var(--poor); --mid: color-mix(in srgb, var(--text-3) 55%, transparent); --quiet: var(--active); }
 .qt-story.needs-improvement { --bad: var(--warn); }

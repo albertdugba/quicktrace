@@ -1,4 +1,3 @@
-/** The new panel: frame and header. */
 export const visitShell = /* css */ `
 .qt-panel.qt-visit { height: var(--qt-h, min(620px, calc(100vh - 120px))); max-height: var(--qt-hmax, min(760px, calc(100vh - 120px))); }
 .qt-panel-wrap:has(.qt-visit) { width: min(var(--qt-w, 860px), calc(100vw - 24px)); }

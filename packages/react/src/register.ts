@@ -3,9 +3,7 @@ import { commits } from './commit-log'
 import type { Watch } from './model'
 import { commitCost, merge, rank, toSummary } from './summary'
 
-// One frame of slack: a commit can land just after the interaction's window closes.
 const WINDOW_SLACK_MS = 16
-// Ignore trivial commits (a ticking clock elsewhere on the page) so they don't drown the signal.
 const TRIVIAL_COMMIT_MS = 1
 
 let isRegistered = false

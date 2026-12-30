@@ -14,14 +14,8 @@ interface Props {
   onHover: (issue: Issue | null) => void
 }
 
-/**
- * The main thread as a flame chart of its recent long frames: each frame on a squeezed time axis, the scripts and
- * rendering inside it, and the layout those scripts forced. Frames that caused an issue stand out; the selected one
- * gets the playhead.
- */
 export function ThreadStrip({ frames, issues, route, selected, onSelect, onHover }: Props) {
   const { blocks, fill } = buildStrip(frames, issues, route)
-  // The playhead rests on the latest frame the selected issue happened in.
   const at = blocks.findLastIndex((block) => holds(block, selected))
   const slow = blocks.filter((block) => block.issues.length).length
 
@@ -71,7 +65,6 @@ interface FrameProps {
   onHover: (issue: Issue | null) => void
 }
 
-/** The frame's hover hint: its issue, length and forced layout. */
 function frameTip(block: StripBlock, issue: Issue | null): string {
   const duration = formatValue(block.frame.duration, 'ms')
   const forcedLayout = block.forced.reduce((sum, span) => sum + span.duration, 0)
@@ -81,7 +74,6 @@ function frameTip(block: StripBlock, issue: Issue | null): string {
 }
 
 function frameStyle(block: StripBlock) {
-  // Like a profiler's long-task marker: the part of the frame past 50ms is hatched.
   const overShare = Math.max(0, 1 - LONG_TASK_MS / block.frame.duration)
 
   return {
@@ -109,7 +101,6 @@ function FrameBody({ block }: { block: StripBlock }) {
 
 function Frame({ block, selected, onSelect, onHover }: FrameProps) {
   const isSelected = holds(block, selected)
-  // Clicking a frame shows the issue already selected in it, else its worst one.
   const issue = isSelected ? selected : block.issues[0]
   const shared = {
     class: `th-frame ${toneOf(isSelected, issue)}${block.afterBreak ? ' after-break' : ''}`,

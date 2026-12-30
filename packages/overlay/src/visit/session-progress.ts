@@ -3,7 +3,6 @@ import { type FixCheck, formatValue } from '@quicktrace/core'
 export interface SessionProgress {
   fixed: number
   checking: number
-  /** Time taken off, at least, by fixes measured in ms; absent when none were. */
   savedMs?: number
 }
 

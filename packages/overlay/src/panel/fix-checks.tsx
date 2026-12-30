@@ -16,7 +16,6 @@ interface FixChecksProps {
   onDismiss: (id: string) => void
 }
 
-/** Fix checks above the panes: what each is waiting for, or its before → after. */
 export function FixChecks(props: FixChecksProps) {
   if (!props.checks.length) return null
   const newestFirst = [...props.checks].sort((left, right) => right.startedAt - left.startedAt)

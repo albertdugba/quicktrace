@@ -1,6 +1,5 @@
 export type IssueAction = 'show' | 'open' | 'ask' | 'check' | 'ignore'
 
-/** One letter per action on the open issue, shown in each button's tooltip. */
 export const ISSUE_KEYS: Record<IssueAction, string> = {
   show: 'S',
   open: 'O',
@@ -24,7 +23,7 @@ export function actionForKey(press: KeyLike): IssueAction | undefined {
   return (Object.keys(ISSUE_KEYS) as IssueAction[]).find((action) => ISSUE_KEYS[action] === letter)
 }
 
-/** "Show on page  S", the panel's way of putting a shortcut in a tooltip. */
+/** "Show on page S", the panel's way of putting a shortcut in a tooltip. */
 export function withKey(tip: string, action: IssueAction): string {
   return `${tip}  ${ISSUE_KEYS[action]}`
 }

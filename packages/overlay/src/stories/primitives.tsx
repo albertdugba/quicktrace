@@ -5,7 +5,6 @@ import { formatDuration } from './measure'
 
 export type Tone = 'bad' | 'mid' | 'quiet'
 
-/** One stretch of a track: how long it took, what it was, how bad. */
 export interface TrackSegment {
   duration: number
   label: string
@@ -20,10 +19,8 @@ interface TrackProps {
   end?: string
 }
 
-// Labels only fit inside segments wider than this share of the track.
 const MIN_LABELLED_PERCENT = 22
 
-/** A horizontal track to scale, with an optional budget marker. */
 export function Track({ segments, total, budget, start, end }: TrackProps) {
   const percentOf = (value: number) => `${Math.min(100, (value / total) * 100)}%`
   const isWideEnough = (segment: TrackSegment) => (segment.duration / total) * 100 > MIN_LABELLED_PERCENT
@@ -58,7 +55,6 @@ export function Track({ segments, total, budget, start, end }: TrackProps) {
   )
 }
 
-/** One line of a story: what happened, optionally when, coloured by how bad it was. */
 export interface StoryStep {
   text: ComponentChildren
   at?: string
@@ -67,10 +63,6 @@ export interface StoryStep {
 
 const isStep = (step: StoryStep | false | undefined): step is StoryStep => !!step
 
-/**
- * The narrative: a short vertical sequence, the bad step marked.
- * Steps left out with `false` or `undefined` let callers write `condition && step` inline.
- */
 export function Steps({ steps }: { steps: Array<StoryStep | false | undefined> }) {
   return (
     <ol class="qt-steps">
@@ -86,7 +78,6 @@ export function Steps({ steps }: { steps: Array<StoryStep | false | undefined> }
 
 export const Code = ({ children }: { children: ComponentChildren }) => <code>{children}</code>
 
-/** `<Code>arrange()</Code> {rest}`, or the fallback when the function is unknown. */
 export const withCulprit = (culprit: string | undefined, rest: string, fallback: string): ComponentChildren =>
   culprit ? (
     <>

@@ -3,10 +3,6 @@ import quicktrace from '@quicktrace/unplugin/vite'
 import react from '@vitejs/plugin-react'
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite'
 
-/**
- * Relay CRM: a realistic multi-page app for trying Quicktrace on something
- * bigger than a demo. A tiny mock API and image generator stand in for a backend.
- */
 export default defineConfig({
   plugins: [quicktrace(), react(), mockBackend()],
   resolve: { conditions: ['source', ...defaultClientConditions] },
@@ -69,7 +65,6 @@ function mockBackend(): Plugin {
   }
 }
 
-/** A soft gradient with noise: looks like a photo placeholder and doesn't compress. */
 function gradientNoisePNG(width: number, height: number): Buffer {
   const row = width * 3 + 1
   const raw = Buffer.alloc(row * height)

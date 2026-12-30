@@ -9,7 +9,6 @@ import { navigationIdOf } from '../entry'
 import { rendersIn } from './renders'
 import { describeScript, elementFromInvoker, isOwnScript, scriptKey, toAttribution } from './scripts'
 
-// Renders can commit up to a frame after the script that forced layout.
 const RENDER_SLACK_MS = 16
 
 type CallSite = { functionName: string; source: NonNullable<ScriptAttribution['source']> }
@@ -22,7 +21,6 @@ export async function reportForcedReflows(context: CollectorContext, frame: LoAF
   for (const script of frame.scripts) {
     if (isOwnScript(script)) continue
     if (toAttribution(script).forcedLayoutDuration < context.thresholds['forced-reflow'].needsImprovement) continue
-    // Seen one: turn on exact-line capture for the next time it happens.
     context.armReflowCapture?.()
     await reportReflow({ context, frame, raw: script, trace })
   }
@@ -42,9 +40,6 @@ async function reportReflow({ context, frame, raw, trace }: ReportReflowOptions)
 
   const invoker = elementFromInvoker(raw.invoker)
   const element = invoker ? await withElementSnippet(elementRef(invoker)) : undefined
-  // The frame data only names the script that was running (often a framework's
-  // scheduler). CPU samples and render data from the same moment point at the
-  // app code that was actually involved.
   const start = raw.startTime
   const end = raw.startTime + raw.duration
   const profile = trace ? await hotFrames({ trace, start, end }) : []
@@ -80,7 +75,7 @@ async function reportReflow({ context, frame, raw, trace }: ReportReflowOptions)
   )
 }
 
-/** App code the reflow came from: the script itself when it's app code, else the hottest sampled app function. */
+/** App code the reflow came from. */
 export function callSiteOf(script: ScriptAttribution, profile: HotFrame[]): CallSite | undefined {
   if (script.source && !script.library) {
     return { functionName: script.source.functionName ?? script.functionName, source: script.source }

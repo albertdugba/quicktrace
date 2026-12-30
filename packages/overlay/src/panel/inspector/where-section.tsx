@@ -10,7 +10,6 @@ interface WhereSectionProps {
   badge?: string
 }
 
-/** `title` and `badge` let a pane name the section by what it shows, such as `Why · main.ts:40`. */
 export function WhereSection({ issue, title, badge }: WhereSectionProps) {
   const location = primaryLocation(issue)
   if (!location && !issue.resourceURL && !issue.element) return null

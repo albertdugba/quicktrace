@@ -1,4 +1,3 @@
-/** The docked Tracer and its readout pill. */
 export const dock = /* css */ `
 .qt-dock { position: fixed; display: flex; align-items: flex-end; gap: 0; pointer-events: none; }
 .qt-dock.right { flex-direction: row-reverse; }

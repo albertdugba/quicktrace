@@ -15,7 +15,6 @@ import type { LastVisit } from '../visit/last-visit'
 
 const CHANNEL = 'quicktrace:panel'
 
-/** What the page measured and the framed panel shows. Plain data, so it survives postMessage. */
 export interface PanelState {
   issues: Issue[]
   frames: ThreadFrame[]
@@ -36,7 +35,6 @@ export interface PanelState {
   theme: Theme
 }
 
-/** What the framed panel asks the page to do. Issues travel by id: the page owns the store. */
 export type PanelAction =
   | { type: 'select'; id: string | null }
   | { type: 'hover'; id: string | null }

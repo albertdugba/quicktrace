@@ -1,7 +1,6 @@
 /** @jsxImportSource preact */
 import { Code } from '../primitives'
 
-/** Why a component re-rendered, in words; undefined when React didn't say. */
 export function renderReason(reasons: string[]) {
   if (reasons.includes('context')) return 'the context they read changed'
 

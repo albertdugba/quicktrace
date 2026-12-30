@@ -2,8 +2,6 @@ import { setTheme as setQuicktraceTheme } from 'quicktrace'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 import { messages } from './data'
 
-/* ───────────── Theme ───────────── */
-
 export type ThemeChoice = 'light' | 'dark' | 'system'
 interface ThemeState {
   choice: ThemeChoice
@@ -29,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolved
-    setQuicktraceTheme(resolved) // the Quicktrace panel follows the app
+    setQuicktraceTheme(resolved)
   }, [resolved])
 
   const setChoice = useCallback((c: ThemeChoice) => {
@@ -49,11 +47,7 @@ export function useTheme() {
   return useContext(ThemeContext)!
 }
 
-/* ───────────── App state ─────────────
- * Deliberately written the way many real apps are: one big context whose value
- * is a new object on every render, plus a clock that ticks every second. Every
- * consumer re-renders once a second, whether it uses the clock or not.
- */
+/* Deliberately one big context whose value is a new object on every render. */
 
 export interface Notification {
   id: number
@@ -118,8 +112,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 export function useApp() {
   return useContext(AppContext)!
 }
-
-/* ───────────── Toasts ───────────── */
 
 interface Toast {
   id: number

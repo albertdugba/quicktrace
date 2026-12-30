@@ -1,8 +1,3 @@
-/**
- * An independent recorder: the browser's own performance entries, captured by
- * a plain observer installed before any app or tool code runs. Used as ground
- * truth for before/after numbers, overhead and accuracy checks.
- */
 export const RAW_RECORDER = `
 (() => {
   const R = (window.__RAW__ = { events: [], loaf: [], shifts: [], lcp: [], resources: [], fcp: null });
@@ -30,7 +25,6 @@ export interface Raw {
   images: Array<{ src: string; natural: number; shown: number }>
 }
 
-/** Interaction latency per interaction (max over its events), longest first. */
 export function interactions(raw: Raw): number[] {
   const byTime = new Map<number, number>()
   for (const event of raw.events) byTime.set(event.id, Math.max(byTime.get(event.id) ?? 0, event.duration))

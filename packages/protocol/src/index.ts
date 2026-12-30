@@ -1,8 +1,4 @@
-/**
- * The Issue model is the contract shared by the browser runtime, the overlay,
- * the dev-server bridge, the MCP tools and (later) CI. Everything in here must
- * stay JSON-serialisable: no DOM nodes, no functions.
- */
+/** The contract shared by the runtime, the overlay, the dev-server bridge and the MCP tools. */
 
 export type IssueKind =
   | 'slow-interaction'
@@ -15,7 +11,7 @@ export type IssueKind =
   | 'render-blocking'
   | 'slow-render'
 
-/** Mirrors the web-vitals rating scale. Issues are only raised above "good". */
+/** Mirrors the web-vitals rating scale. */
 export type Severity = 'needs-improvement' | 'poor'
 
 /** A stretch of the performance timeline, in ms since the page started. */
@@ -137,10 +133,7 @@ export interface Issue {
   element?: ElementRef
   /** For layout shifts: the element whose insertion above the moved content caused it. */
   culprit?: ElementRef
-  /**
-   * The app component the issue belongs to when it can't be read from an
-   * element: the component whose code contains the call site or hot function.
-   */
+  /** The app component the issue belongs to when it can't be read from an element. */
   component?: string
   /** Extra elements involved, e.g. every node that moved in a layout shift. */
   relatedElements?: ElementRef[]
@@ -176,11 +169,7 @@ export interface VitalsSnapshot {
   lcp?: VitalReading
 }
 
-/**
- * The conditions numbers were measured under. Dev builds, missing browser APIs
- * and sampling limits change what the numbers mean, so every consumer (panel,
- * AI prompt, MCP tools) shows them alongside the data.
- */
+/** The conditions numbers were measured under. */
 export interface Capabilities {
   build: 'development' | 'production' | 'unknown'
   browser: {
@@ -202,23 +191,14 @@ export interface Capabilities {
   }
 }
 
-/**
- * What has to happen again before a fix can be judged:
- * - `load`: the page loads again (LCP, assets, load-time shifts)
- * - `interaction`: the developer repeats the gesture on the element
- * - `recurring`: the problem repeated on its own about every `everyMs`
- * - `repeat`: a one-off; any interaction on the page gives it a chance to recur
- */
+/** What must happen again before a fix can be judged: `recurring` problems repeat alone, `repeat` ones need any interaction. */
 export type FixTrigger =
   | { type: 'load' }
   | { type: 'interaction'; selector: string; label: string; gesture: string }
   | { type: 'recurring'; everyMs: number }
   | { type: 'repeat'; selector?: string; label?: string }
 
-/**
- * `measured`: the same problem was measured again, and `after` is that value.
- * `not-repeated`: its trigger happened again and the problem did not.
- */
+/** `measured`: measured again, as `after`. `not-repeated`: its trigger happened again without it. */
 export type FixEvidence = 'measured' | 'not-repeated'
 
 /** A check of whether an edit fixed an issue, kept across reloads of the tab. */
@@ -244,7 +224,7 @@ export interface FixCheck {
   evidence?: FixEvidence
   after?: number
   trigger: FixTrigger
-  /** Until when the problem was being measured before the fix; errors from before then are not the edit's. Epoch ms, like the times below. */
+  /** Epoch ms: errors first raised before this are not the edit's. */
   measuredAt: number
   /** Errors raised before this don't count against the fix. */
   errorsSince: number

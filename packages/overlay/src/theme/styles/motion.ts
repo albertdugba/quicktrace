@@ -1,4 +1,3 @@
-/** Reduced motion. */
 export const motion = /* css */ `
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

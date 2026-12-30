@@ -11,12 +11,7 @@ interface PageLocation {
 
 const hostForURL = (host: string) => (host.includes(':') ? `[${host}]` : host)
 
-/**
- * The framed panel's URL on the page's other loopback name, or null when
- * there is none. Browsers give a cross-site frame its own process and main
- * thread, so the panel keeps responding while the page is busy; `localhost`
- * and a loopback IP are different sites served by the same dev server.
- */
+/** The framed panel's URL on the page's other loopback name, or null when there is none. */
 export function panelFrameURL(page: PageLocation, serverAddress: string | undefined): string | null {
   const otherHost = page.hostname === 'localhost' ? serverAddress && hostForURL(serverAddress) : null
   const host = LOOPBACK_IPS.has(page.hostname) ? 'localhost' : otherHost

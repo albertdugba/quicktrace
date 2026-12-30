@@ -1,6 +1,4 @@
-// Quicktrace first, before Angular: it has to observe from the start. The Angular
-// CLI doesn't take Vite plugins, so this is the no-plugin setup: no template
-// annotations, but every browser-level measurement and source-mapped stacks.
+// Quicktrace must start before Angular; the Angular CLI doesn't take Vite plugins.
 import 'quicktrace/auto'
 import { bootstrapApplication } from '@angular/platform-browser'
 import { App } from './app/app'

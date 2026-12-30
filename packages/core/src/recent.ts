@@ -1,15 +1,8 @@
-/**
- * A short memory of what happened on the page, kept with the nodes involved, so
- * the inspector can answer "what about this element?" for things that were not
- * slow enough to become issues: every interaction (16ms and up) and every shift.
- */
-
 export interface RecentInteraction {
   start: number
   duration: number
   name: string
   target: WeakRef<Element>
-  /** How the target read when it was used: React often replaces the node before anyone asks. */
   label: string
   selector: string
   component?: string
@@ -38,7 +31,6 @@ export const recent = {
     if (this.shifts.length > MAX) this.shifts.shift()
     for (const listener of listeners) listener()
   },
-  /** Called after every new interaction or shift. */
   subscribe(listener: () => void): () => void {
     listeners.add(listener)
     return () => listeners.delete(listener)

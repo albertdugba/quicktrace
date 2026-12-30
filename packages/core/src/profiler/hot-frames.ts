@@ -10,22 +10,18 @@ interface HotFramesOptions {
   interval?: number
 }
 
-/** Per frame id: samples it was on the stack for, and samples it was the innermost app frame for. */
 interface SampleCounts {
   total: Map<number, number>
   self: Map<number, number>
   counted: number
 }
 
-/** One function's samples, summed over every frame id it appears under. */
 interface FrameGroup {
   frameId: number
   total: number
   self: number
 }
 
-// Take extra app candidates: in bundled dev builds some "app" frames turn out to be
-// dependencies or Quicktrace once source-mapped, and are dropped or reclassified.
 const APP_CANDIDATES = 12
 const APP_RESULTS = 5
 const LIBRARY_RESULTS = 2
@@ -37,7 +33,6 @@ const urlOf = (trace: ProfilerTrace, frameId: number) => {
   return frame.resourceId === undefined ? '' : (trace.resources[frame.resourceId] ?? '')
 }
 
-/** Frame ids on one sample's stack, innermost first; parent links walk outward. */
 function* stackOf(trace: ProfilerTrace, stackId: number) {
   for (let id: number | undefined = stackId; id !== undefined; id = trace.stacks[id]?.parentId) {
     yield trace.stacks[id]!.frameId
@@ -60,7 +55,7 @@ function countSamples(trace: ProfilerTrace, start: number, end: number): SampleC
 
       const frame = trace.frames[frameId]!
       const key = `${url}|${frame.name}|${frame.line}|${frame.column}`
-      if (seen.has(key)) continue // recursion counts once
+      if (seen.has(key)) continue
       seen.add(key)
 
       increment(counts.total, frameId)
@@ -73,7 +68,6 @@ function countSamples(trace: ProfilerTrace, start: number, end: number): SampleC
   return counts
 }
 
-/** The same function can appear as several frame ids across a merged trace: group by location. */
 function groupByLocation(trace: ProfilerTrace, counts: SampleCounts): FrameGroup[] {
   const groups = new Map<string, FrameGroup>()
 

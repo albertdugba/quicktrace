@@ -3,20 +3,17 @@ import type { Issue } from '@quicktrace/core'
 import { formatDuration, numeric } from './measure'
 import { Code, Steps, type Tone, Track, type TrackSegment } from './primitives'
 
-/** An interaction's three phases, in milliseconds. */
 interface InteractionPhases {
   delay: number
   work: number
   paint: number
 }
 
-/** The function that did most of the handler work, and how long it took. */
 interface TopHandler {
   label: string
   duration: number
 }
 
-// The top handler gets its own block only when it was at least a quarter of the work.
 const OWN_BLOCK_SHARE = 0.25
 
 function eventVerb(event: string) {
@@ -31,7 +28,6 @@ const phasesOf = (issue: Issue): InteractionPhases => ({
   paint: numeric(issue, 'presentationDelay'),
 })
 
-/** Frame data often names the framework's dispatcher; CPU samples name your code, so they win. */
 function topHandler(issue: Issue, work: number): TopHandler | undefined {
   const hot = issue.profile
     ?.filter((frame) => !frame.library && frame.selfMs > 0)
@@ -44,7 +40,6 @@ function topHandler(issue: Issue, work: number): TopHandler | undefined {
   return appPart && { label: appPart.label, duration: appPart.ms }
 }
 
-/** Split processing into its biggest part and the rest, so the culprit has its own block. */
 function trackSegments({ delay, work, paint }: InteractionPhases, top: TopHandler | undefined): TrackSegment[] {
   const workTone: Tone = work >= paint ? 'bad' : 'mid'
   const handlers: TrackSegment[] =

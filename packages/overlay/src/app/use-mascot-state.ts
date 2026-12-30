@@ -4,7 +4,6 @@ import { lightOf, moodOf } from './mood'
 import { useCelebration } from './use-celebration'
 
 interface MascotStateOptions {
-  /** Every issue in the feed: a new list means something changed while the panel was open. */
   issues: Issue[]
   onThisPage: Issue[]
   currentRoute: string
@@ -14,7 +13,7 @@ interface MascotStateOptions {
   isAsleep: boolean
 }
 
-/** The Tracer's mood and status light. Issues stop counting as new once the panel has shown them. */
+/** The Tracer's mood and status light. */
 export function useMascotState({ issues, onThisPage, currentRoute, isOpen, ...state }: MascotStateOptions) {
   const [seenUntil, setSeenUntil] = useState(0)
   const isCelebrating = useCelebration(currentRoute, onThisPage.length)

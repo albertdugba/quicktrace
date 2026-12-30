@@ -14,7 +14,6 @@ export const NO_FILTERS: Filters = { query: '', categories: [], maxPrice: 500, m
 
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-/** Accent- and case-insensitive, so "heritage" finds "Héritage Outdoor". */
 export function matchesQuery(product: Product, query: string) {
   if (!query) return true
   const haystack = fold(`${product.name} ${product.brand} ${product.description} ${product.tags.join(' ')}`)
@@ -34,10 +33,8 @@ export function applyFilters(list: Product[], filters: Filters) {
   )
 }
 
-// Merchandising pushes these harder while the winter campaign runs.
 const SEASONAL_KEYWORDS = ['waterproof', 'insulated', 'down', 'fleece', 'parka', 'quilt', 'lantern']
 
-/** Merchandising score: rating weighted by review volume, boosted for new, discounted and seasonal items. */
 export function recommendedScore(product: Product) {
   const confidence = Math.log10(product.reviewCount + 10)
   const ageDays = (Date.now() - product.addedAt) / 86_400_000

@@ -12,7 +12,6 @@ export interface Persisted {
   theme?: Theme
 }
 
-/** The timeline panel, or the list-first panel it replaces (kept while the new one settles). */
 export type PanelStyle = 'visit' | 'classic'
 
 export function load(): Persisted {
@@ -23,7 +22,7 @@ export function load(): Persisted {
   }
 }
 
-/** Merges into what's stored. Blocked storage is fine: the UI just won't remember. */
+/** Merges into what's stored, so each caller saves only its own fields. */
 export function save(value: Persisted) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...load(), ...value }))

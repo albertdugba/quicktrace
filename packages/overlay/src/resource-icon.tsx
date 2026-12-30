@@ -42,7 +42,6 @@ const AnyFileIcon = () => (
   </IconFrame>
 )
 
-/** Displays the downloaded resource type in a performance issue. */
 export function ResourceIcon({ type }: { type: string }) {
   const Icon = RESOURCE_ICONS[type] ?? AnyFileIcon
   return <Icon />

@@ -12,7 +12,7 @@ describe('inpOf', () => {
     expect(inpOf(longest, 49)).toBe(900)
     expect(inpOf(longest, 50)).toBe(500)
     expect(inpOf(longest, 120)).toBe(400)
-    expect(inpOf(longest, 10_000)).toBe(140) // capped at the 10th longest
+    expect(inpOf(longest, 10_000)).toBe(140)
   })
   it('is 0 with no interactions', () => {
     expect(inpOf([], 0)).toBe(0)

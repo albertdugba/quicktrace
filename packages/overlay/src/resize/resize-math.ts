@@ -5,10 +5,8 @@ export interface PanelSize {
   height?: number
 }
 
-/** Which dimensions a handle changes: the side edge, the top or bottom edge, or the corner grip. */
 export type Axis = 'x' | 'y' | 'xy'
 
-/** +1 when moving the pointer right or down grows the panel, -1 when it shrinks it. */
 export interface Growth {
   x: 1 | -1
   y: 1 | -1
@@ -27,7 +25,6 @@ interface Delta {
 const MIN_WIDTH = 320
 const MIN_HEIGHT = 240
 const VIEWPORT_MARGIN_X = 32
-// Leave room for the mascot riding the top edge and the 16px inset.
 const VIEWPORT_MARGIN_Y = 96
 
 const clampWidth = (width: number) => Math.round(Math.max(MIN_WIDTH, Math.min(width, innerWidth - VIEWPORT_MARGIN_X)))
@@ -38,7 +35,6 @@ const clampHeight = (height: number) =>
 export function freeEdges(corner: Corner) {
   const [vertical, horizontal] = corner.split('-') as ['top' | 'bottom', 'left' | 'right']
 
-  // Growing moves the free edge away from the docked corner.
   const growth: Growth = { x: horizontal === 'left' ? 1 : -1, y: vertical === 'bottom' ? -1 : 1 }
 
   return {

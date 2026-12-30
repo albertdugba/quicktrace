@@ -1,6 +1,5 @@
 import { DARK, LIGHT } from '../palette'
 
-/** Host reset, type, buttons and shared utilities. */
 export const base = /* css */ `
 :host {
   all: initial;

@@ -14,7 +14,6 @@ export interface PanelFrameProps {
   size: PanelSize
   onSize: (size: PanelSize, isDone: boolean) => void
   perch: Ref<HTMLButtonElement>
-  /** Where the cross-site panel frame lives, or null to render the panel in the page. */
   frameURL: string | null
   frame: WarmFrame
   isOpen: boolean
@@ -22,12 +21,10 @@ export interface PanelFrameProps {
   light: Light
 }
 
-/** The panel in its corner: resize handles, the Tracer perched on top, and the panel itself. */
 export function PanelFrame(props: PanelFrameProps) {
   const { panel, size, onSize, perch, frameURL, frame, isOpen, mood, light } = props
   const sides = sidesOf(panel.corner)
   const Body = panel.panelStyle === 'classic' ? Panel : VisitPanel
-  // An element view watches live page elements, which only the page can do.
   const isFramed = frame.status !== 'failed' && !panel.focusedElement
 
   return (

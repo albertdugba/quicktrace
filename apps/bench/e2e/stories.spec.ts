@@ -4,7 +4,6 @@ import { expect, test } from '@playwright/test'
 import { PORTS } from '../playwright.config'
 import { CASES } from './cases'
 
-/** Screenshots of the "What happened" story for each issue kind, light and dark. */
 const SHOTS = resolve(import.meta.dirname, '..', 'results', 'stories')
 const PICK: Array<[caseId: string, row: RegExp]> = [
   ['checkout', /^Slow interaction/],
@@ -38,11 +37,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.waitForTimeout(500)
       const groups = page.locator('[role="group"]').filter({ has: page.locator('.qt-group', { hasText: row }) })
       const rows = groups.locator('.qt-node')
-      // For renders, the update (not the first render) is the story worth showing.
       const rowCount = await rows.count()
 
       expect(rowCount).toBeGreaterThan(0)
-      // Prefer an update over the first render: that's the story worth showing.
       for (let item = rowCount - 1; item >= 0; item--) {
         await rows.nth(item).click()
         await page.waitForTimeout(900)

@@ -2,10 +2,6 @@ import quicktrace from '@quicktrace/unplugin/vite'
 import react from '@vitejs/plugin-react'
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite'
 
-/**
- * Fieldhouse: a mock outdoor-goods storefront for trying Quicktrace on an
- * ecommerce app. A tiny mock API with realistic latency stands in for a backend.
- */
 export default defineConfig({
   plugins: [quicktrace(), react(), mockBackend()],
   resolve: { conditions: ['source', ...defaultClientConditions] },
@@ -42,14 +38,12 @@ function mockBackend(): Plugin {
         const reviews = /^\/api\/reviews\/(\d+)/.exec(url)
         if (reviews) return json(res, { productId: Number(reviews[1]) }, 1100)
         if (url.startsWith('/api/orders')) return json(res, { ok: true }, 500)
-        // Stands in for a hosted web-font stylesheet on a slow CDN.
         if (url.startsWith('/fonts/storefront.css')) {
           return later(650, () => {
             res.setHeader('Content-Type', 'text/css')
             res.end('/* storefront display face */ h1, h2 { font-feature-settings: "ss01"; }')
           })
         }
-        // Product photos come from an image CDN that is slow to first byte.
         if (url.startsWith('/images/')) return later(250, next)
         next()
       })

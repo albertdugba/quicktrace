@@ -7,7 +7,6 @@ export interface ComponentInfo {
 }
 
 declare global {
-  // Filled in by the bundler plugin: every component defined in app code.
   var __QT_COMPONENTS__: WeakMap<object, ComponentInfo> | undefined
 }
 

@@ -1,4 +1,3 @@
-/** The issue list: buckets, rows, gauges, fixes and mini pictures. */
 export const tree = /* css */ `
 .qt-tree { flex: 1; overflow: auto; padding: 2px 0 6px; outline: none; scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; }
 .qt-none, .qt-nothing { padding: 20px 16px; color: var(--text-3); font-size: 12px; text-align: center; }

@@ -9,10 +9,8 @@ type Region = 'All' | Transaction['region']
 const DAY = 86_400_000
 const PRODUCT_COLORS = { Starter: 'var(--chart-3)', Growth: 'var(--chart-2)', Scale: 'var(--accent)' }
 
-// Generated at module level the first time the page is opened (60k rows).
 let cache: Transaction[] | null = null
 
-/** Aggregates computed from scratch on every filter change, synchronously, several passes over 60k rows. */
 function aggregate(range: Range, region: Region) {
   cache ??= generateTransactions()
   const since = TODAY - range * DAY

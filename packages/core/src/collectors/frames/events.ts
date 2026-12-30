@@ -1,20 +1,16 @@
 import type { EventTimingEntry } from '../../loaf'
 
 const EVENT_PRIORITY = ['click', 'keydown', 'input', 'pointerup', 'keyup', 'pointerdown', 'mousedown']
-// Event Timing rounds durations to 8ms, so handler work this close counts as a tie.
+// Event Timing rounds durations to 8ms.
 const TIE_MS = 1
 
-/** One user interaction: the event whose handlers did the work, and the interaction's full extent. */
 export interface Interaction {
   entry: EventTimingEntry
   start: number
   duration: number
 }
 
-/**
- * What the user did, whichever event of the interaction carried the work:
- * keydown/keypress/keyup are one key press, pointerdown/pointerup/click one click.
- */
+/** What the user did, whichever event of the interaction carried the work. */
 export function gesture(eventName: string): string {
   if (eventName.startsWith('key')) return 'keypress'
   if (eventName === 'click' || eventName.startsWith('pointer') || eventName.startsWith('mouse')) return 'click'
@@ -28,18 +24,13 @@ function priorityOf(entry: EventTimingEntry): number {
 
 const handlerMs = (entry: EventTimingEntry) => entry.processingEnd - entry.processingStart
 
-/** Whether `next` better represents the interaction than `current`: more handler work, or a tie and a likelier handler. */
 function isBetterEntry(next: EventTimingEntry, current: EventTimingEntry): boolean {
   const difference = handlerMs(next) - handlerMs(current)
   if (difference > TIE_MS) return true
   return Math.abs(difference) <= TIE_MS && priorityOf(next) < priorityOf(current)
 }
 
-/**
- * One report per interaction. Named after the event whose handlers did the work
- * (click over pointerdown, keydown over keyup), but spanning the earliest start
- * and longest duration across all of its events.
- */
+/** One report per interaction. */
 export function groupInteractions(entries: EventTimingEntry[]): Interaction[] {
   const byId = new Map<number, Interaction>()
   for (const entry of entries) {

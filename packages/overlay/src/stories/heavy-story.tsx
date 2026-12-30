@@ -7,7 +7,6 @@ import { Code, Steps, Track } from './primitives'
 export function HeavyStory({ issue }: { issue: Issue }) {
   const budget = issue.threshold.needsImprovement
   const poor = issue.threshold.poor
-  // Slow 4G as used by Lighthouse: about 1.6 Mbps down.
   const slow4g = (issue.value * 8) / 1_600_000
 
   return (

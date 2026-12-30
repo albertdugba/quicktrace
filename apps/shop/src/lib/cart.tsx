@@ -68,7 +68,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const update = (next: CartLine[]) => {
     setLines(next)
-    // Keep the mini-cart's "goes well with" row in step with the basket.
     setSuggestions(goesWellWith(next.map((line) => line.productId)).map((p) => p.id)) // @bug
   }
 

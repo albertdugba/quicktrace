@@ -4,13 +4,10 @@ import type { CommitScan } from './scan'
 
 const MAX_COMMITS = 300
 
-// Scheduler priorities as passed to onCommitFiberRoot (what React DevTools shows).
 const PRIORITY: Record<number, string> = { 1: 'immediate', 2: 'user-blocking', 3: 'normal', 4: 'low', 5: 'idle' }
 
-/** Recent commits, oldest first, for the render source to search by time. */
 export const commits: Commit[] = []
 
-// A commit while this is set happened in the same task as the previous one.
 let isInSameTask = false
 let lastCause: string | undefined
 
@@ -27,7 +24,6 @@ export function resolveCause(scan: CommitScan, aggregates: Aggregate[], updaters
   }
   if (inferred?.kind !== 'initial' || !heaviest) return inferred
 
-  // Name the component that renders most of the costly instances (e.g. the list, not the sidebar).
   const owner = topOwner(scan.owners.get(heaviest))
 
   return owner ? { name: owner, kind: 'initial' } : inferred

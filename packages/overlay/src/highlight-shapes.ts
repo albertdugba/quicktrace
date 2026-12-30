@@ -1,4 +1,3 @@
-/** Canvas shapes the highlight layer draws: element boxes, shift arrows and value tags. */
 import type { Rect } from '@quicktrace/core'
 
 const FONT = '600 11px Inter, ui-sans-serif, system-ui, sans-serif'
@@ -14,7 +13,6 @@ export function drawBox(context: CanvasRenderingContext2D, { rect, color, dashed
   context.save()
   context.lineWidth = 2
   context.strokeStyle = color
-  // Page-sized elements (a layout root) get an outline, not a screen-wide tint.
   const isHuge = rect.width * rect.height > innerWidth * innerHeight * 0.4
 
   context.fillStyle = color + (dashed || isHuge ? '08' : '1c')

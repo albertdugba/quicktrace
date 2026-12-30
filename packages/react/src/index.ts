@@ -1,8 +1,3 @@
-/**
- * React adapter. Must load before react-dom (the bundler plugin injects it
- * first). Hooks into the React DevTools global hook to see every commit:
- * which components rendered, how long each took, and why.
- */
 import { type FiberRoot, instrument } from 'bippy'
 import { reportCapabilities } from './capabilities'
 import { updaterNames } from './cause'

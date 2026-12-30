@@ -1,6 +1,5 @@
 import { supportsEntry } from './support'
 
-/** An entry that names the soft navigation it belongs to. */
 export type NavigationTaggedEntry = PerformanceEntry & { navigationId?: string | number }
 
 type Unsubscribe = () => void

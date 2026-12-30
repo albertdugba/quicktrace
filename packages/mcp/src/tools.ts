@@ -1,4 +1,3 @@
-/** The tools coding agents see. The page runs all but the wait, which the server runs. */
 export const TOOLS = [
   {
     name: 'list_issues',

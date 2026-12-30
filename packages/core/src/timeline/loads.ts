@@ -1,7 +1,5 @@
-/** One download worth drawing on the page-loading lane. */
 export interface LoadSpan {
   url: string
-  /** Last path segment, for labels: `blocking.css`. */
   name: string
   type: 'document' | 'stylesheet' | 'script' | 'image' | 'font' | 'other'
   start: number
@@ -10,7 +8,6 @@ export interface LoadSpan {
   isRenderBlocking: boolean
 }
 
-/** The fields of a resource entry the lane needs; a navigation entry fits too. */
 export interface ResourceLike {
   name: string
   initiatorType: string
@@ -21,7 +18,6 @@ export interface ResourceLike {
   renderBlockingStatus?: string
 }
 
-// Below this an image or font is not worth a mark of its own on the lane.
 const NOTABLE_BYTES = 50_000
 const MAX_LOADS = 40
 
@@ -39,11 +35,7 @@ export function loadTypeOf(entry: ResourceLike): LoadSpan['type'] {
   return 'other'
 }
 
-/**
- * The downloads that shape a page load: the document, anything render-blocking,
- * and images or fonts big enough to matter. Dev servers fetch hundreds of small
- * modules; drawing them all would bury the few that count.
- */
+/** The downloads that shape a page load. */
 export function toLoadSpan(entry: ResourceLike): LoadSpan | undefined {
   const type = loadTypeOf(entry)
   const bytes = entry.encodedBodySize || entry.transferSize || 0

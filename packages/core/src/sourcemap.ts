@@ -2,13 +2,6 @@ import type { ScriptAttribution, SourceLocation } from '@quicktrace/protocol'
 import { isQuicktraceSource, libraryOf, libraryOfSource, toProjectPath } from './sourcemap/source-path'
 import { lineOf, type Segment, segmentsForLine } from './sourcemap/vlq'
 
-/**
- * Maps a position in a served (transformed) module back to the original file
- * using the module's source map. Dev servers like Vite inline the map with
- * `sourcesContent`, so this works in the browser with no server round trip
- * beyond re-fetching the module (cached by the browser).
- */
-
 interface RawMap {
   version: number
   sources: string[]
@@ -29,13 +22,11 @@ const SNIPPET_AFTER = 3
 const cache = new Map<string, Promise<Loaded | null>>()
 
 declare global {
-  // Set by the bundler plugin so paths can be shown relative to the project.
   var __QUICKTRACE_CONFIG__: { root?: string; mode?: string; serverAddress?: string } | undefined
 }
 
 export { libraryOf, libraryOfSource, toProjectPath } from './sourcemap/source-path'
 
-/** One fetch per script URL, shared by every lookup. */
 function loadCached(url: string): Promise<Loaded | null> {
   let entry = cache.get(url)
   if (!entry) {
@@ -81,7 +72,6 @@ export async function resolvePosition(url: string, charPosition: number): Promis
   const { map } = loaded
 
   if (!map) {
-    // No map: the served file is the source (plain JS).
     const path = toProjectPath(new URL(url).pathname)
     return withSnippet({ file: path, line: generatedLine + 1, column: generatedColumn + 1 }, loaded.code)
   }
@@ -97,8 +87,7 @@ export async function resolvePosition(url: string, charPosition: number): Promis
   if (!best) return undefined
 
   const rawSource = (map.sourceRoot ?? '') + map.sources[best[1]]
-  // Some tools (Vue's SFC compiler) list sources relative to the project root,
-  // not to the module. If the module's own path already ends with it, it is it.
+  // Vue's SFC compiler lists sources relative to the project root, not the module.
   const modulePath = new URL(url).pathname
   const file =
     !/^(\.{1,2}\/|\/|[a-z]+:)/i.test(rawSource) && modulePath.endsWith(`/${rawSource}`)
@@ -130,11 +119,9 @@ export async function resolveScripts(scripts: ScriptAttribution[], rawURLs: Map<
       const raw = rawURLs.get(script) ?? script.sourceURL
       const library = libraryOf(raw)
       if (library) return { ...script, library }
-      // Line/column (newer LoAF) is exact; the character offset is the fallback.
       const source = script.line
         ? await resolveLineColumn(raw, script.line, script.column ?? 1)
         : await resolvePosition(raw, script.charPosition)
-      // Bundled dev servers: the URL is an app chunk, but the source says whose code it is.
       if (source && isQuicktraceSource(source.file)) return { ...script, library: QUICKTRACE_LIBRARY }
 
       const sourceLibrary = source && libraryOfSource(source.file)
@@ -145,7 +132,6 @@ export async function resolveScripts(scripts: ScriptAttribution[], rawURLs: Map<
   )
 }
 
-/** Library label for scripts that turn out to be Quicktrace itself; collectors skip them. */
 export const QUICKTRACE_LIBRARY = 'quicktrace'
 
 /** Adds a code snippet to an element's build-plugin source location (JS/TS modules only). */

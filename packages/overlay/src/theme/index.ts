@@ -23,7 +23,6 @@ import { visitList } from './styles/visit-list'
 import { visitShell } from './styles/visit-shell'
 import { visitTree } from './styles/visit-tree'
 
-/** The overlay stylesheet, in cascade order. */
 export const CSS = [
   base,
   mascot,

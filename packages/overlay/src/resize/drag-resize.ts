@@ -15,13 +15,12 @@ export function measurePanel(handle: HTMLElement) {
 
 function capturePointer(handle: HTMLElement, pointerId: number) {
   try {
-    handle.setPointerCapture(pointerId) // keep receiving moves outside the handle
+    handle.setPointerCapture(pointerId)
   } catch {
-    // Pointer already gone (or synthetic): moves still arrive while over the handle.
+    // Pointer already gone, or synthetic.
   }
 }
 
-/** Stops page text being selected while dragging; returns the undo. */
 function blockTextSelection(): () => void {
   const root = document.documentElement.style
   const previous = root.userSelect

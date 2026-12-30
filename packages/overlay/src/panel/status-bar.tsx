@@ -58,7 +58,6 @@ function rating(value: number, needsImprovement: number, poor: number) {
   return 'good'
 }
 
-/** A quiet badge for non-production measurements; hover lists every condition. */
 function ConditionsBadge({ capabilities }: { capabilities: Capabilities }) {
   const tip = useTip(
     () => (

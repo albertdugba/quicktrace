@@ -15,7 +15,6 @@ type Listener = [type: string, handler: (event: never) => void, options: AddEven
 
 const severityRank = (issue: Issue) => (issue.severity === 'poor' ? 0 : 1)
 
-/** Issues whose element is the hovered element or sits inside it, worst first. */
 function issuesFor(qt: Quicktrace, element: Element): Issue[] {
   const isOnOrInside = (issue: Issue) =>
     qt.store.elementsFor(issue.id).some((candidate) => candidate === element || element.contains(candidate))
@@ -26,7 +25,6 @@ function issuesFor(qt: Quicktrace, element: Element): Issue[] {
     .sort((left, right) => severityRank(left) - severityRank(right) || right.value - left.value)
 }
 
-/** The page element under a point; not Quicktrace's own UI, not the page root. */
 function pick(x: number, y: number): Element | null {
   const top = document.elementFromPoint(x, y)
   if (!top || top.tagName.toLowerCase() === HOST_TAG) return null
@@ -38,7 +36,6 @@ function pick(x: number, y: number): Element | null {
 const isOurs = (event: Event) =>
   event.composedPath().some((node) => (node as Element).tagName?.toLowerCase() === HOST_TAG)
 
-/** Forces a crosshair over the whole page; returns the undo. */
 function crosshairCursor(): () => void {
   const style = document.createElement('style')
 
@@ -79,7 +76,6 @@ export function useInspectMode({ qt, layer, onPick, onExit }: InspectModeOptions
       if (hovered) setHover({ ...hovered, rect: hovered.element.getBoundingClientRect() })
     }
 
-    // Swallow the page's own reactions to presses while inspecting.
     const block = (event: Event) => {
       if (isOurs(event)) return
       event.preventDefault()

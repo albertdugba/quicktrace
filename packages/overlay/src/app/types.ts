@@ -9,11 +9,7 @@ export interface AppOptions {
   highlights?: HighlightMode
   /** Follows the OS by default. */
   theme?: Theme
-  /**
-   * Show the open panel in a cross-site frame, which the browser runs on its
-   * own main thread, so the panel stays responsive while the page is busy.
-   * On by default where the dev server can serve it; false keeps it in the page.
-   */
+  /** Show the open panel in a cross-site frame, which the browser runs on its own main thread. */
   isolatePanel?: boolean
 }
 

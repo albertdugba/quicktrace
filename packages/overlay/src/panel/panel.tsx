@@ -18,7 +18,6 @@ const MIN_LIST_WIDTH = 220
 const MIN_INSPECTOR_WIDTH = 300
 const DEFAULT_LIST_SHARE = 0.42
 
-/** Issues on the chosen page whose names, location or kind match the filter text. */
 function filterIssues(issues: Issue[], route: string, query: string): Issue[] {
   const matches = matcher(query)
   const onRoute = route === 'all' ? issues : issues.filter((issue) => issue.page === route)
@@ -28,7 +27,6 @@ function filterIssues(issues: Issue[], route: string, query: string): Issue[] {
   return onRoute.filter((issue) => matches(searchText(issue)))
 }
 
-/** The list pane's width in split view: what the user dragged it to, kept within both panes' minimums. */
 function useListWidth(panelWidth: number) {
   const [savedWidth, setSavedWidth] = useState(() => Number(localStorage.getItem(LIST_KEY)) || 0)
   const preferred = savedWidth || panelWidth * DEFAULT_LIST_SHARE
@@ -46,7 +44,6 @@ function useListWidth(panelWidth: number) {
   return [listWidth, resizeBy] as const
 }
 
-/** The classic panel: toolbar, thread strip, fix checks, then the list beside (or above) the inspector. */
 export function Panel(props: PanelProps) {
   const { selected } = props
   const ref = useRef<HTMLElement>(null)
@@ -98,7 +95,6 @@ export function Panel(props: PanelProps) {
   )
 }
 
-/** Opens a check's issue when it is still in the list (fixed ones have left it). */
 function selectById(props: PanelProps): (id: string) => void {
   return (id) => {
     const issue = props.issues.find((candidate) => candidate.id === id)

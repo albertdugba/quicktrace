@@ -3,7 +3,6 @@ import { type FormEvent, useState } from 'react'
 import { Card, PageHeader } from '../components/ui'
 import { type ThemeChoice, useApp, useTheme, useToast } from '../lib/state'
 
-/** The control page: plain forms, local state, nothing expensive. It should come out clean. */
 export function Settings() {
   const { user } = useApp()
   const { choice, setChoice } = useTheme()

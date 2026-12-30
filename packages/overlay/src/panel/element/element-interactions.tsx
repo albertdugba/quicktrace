@@ -2,7 +2,6 @@
 import { type ElementReport, formatValue } from '@quicktrace/core'
 import { NodeRow, Section } from '../parts'
 
-/** Severity of the worst interaction against the budget (poor past 500ms, as INP). */
 export function interactionSeverity(worst: number, budget: number): 'good' | 'needs-improvement' | 'poor' {
   if (worst >= 500) return 'poor'
   if (worst >= budget) return 'needs-improvement'

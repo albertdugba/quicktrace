@@ -27,8 +27,6 @@ const MemoRow = memo(function MemoRow({ person, hit }: { person: (typeof PEOPLE)
 })
 
 function FixedList({ query }: { query: string }) {
-  // Typing updates only the input; the list follows at low priority, and only
-  // rows whose match state changed re-render.
   const deferred = useDeferredValue(query)
   return useMemo(
     () => (

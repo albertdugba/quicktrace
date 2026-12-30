@@ -3,7 +3,6 @@ import { componentOf, formatValue, type Issue, sourceOf } from '@quicktrace/core
 import { shortFile } from '../actions'
 import { Icon } from '../icons'
 
-/** The element under the cursor, where it is, and the issues seen on or inside it. */
 export interface Hover {
   element: Element
   rect: DOMRect
@@ -15,7 +14,6 @@ const CARD_HEIGHT_ESTIMATE = 150
 const EDGE_GAP = 8
 const MAX_LISTED_ISSUES = 4
 
-/** Below the element when it fits, else above; always inside the viewport. */
 function cardPosition(rect: DOMRect) {
   const isBelow = rect.bottom + CARD_HEIGHT_ESTIMATE < innerHeight
 
@@ -48,7 +46,6 @@ function IssueLines({ issues }: { issues: Issue[] }) {
   )
 }
 
-/** The card beside the hovered element: its component, tag, size, source and issues. */
 export function InspectCard({ hover }: { hover: Hover }) {
   const { element, rect, issues } = hover
   const component = componentOf(element)

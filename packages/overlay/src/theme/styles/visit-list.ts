@@ -1,4 +1,3 @@
-/** The panel's tabs, and the diagrams and code of its right pane. */
 export const visitList = /* css */ `
 .qt-vtabs { display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 6px 0 8px; flex: none; border-bottom: 1px solid var(--border); }
 /* A tab hangs 1px past the strip so its underline lies on the strip's rule instead of above it. */

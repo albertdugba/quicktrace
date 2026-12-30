@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { CallPage, PageResult } from '@quicktrace/mcp'
 
-/** The slice of Vite's hot channel the relay needs: clients are stable per socket. */
 export interface HotServer<Client> {
   on(event: string, listener: (data: unknown, client: Client) => void): void
 }
@@ -46,7 +45,6 @@ export function createPageRelay<Client extends PageClient>(hot: HotServer<Client
     return new Promise<PageResult>((resolve, reject) => {
       const timer = setTimeout(() => {
         pending.delete(callId)
-        // A tab that doesn't answer has gone (closed or reloading): ask another next time.
         tabs.delete(client)
         reject(new Error(NO_TAB))
       }, CALL_TIMEOUT_MS)

@@ -12,7 +12,7 @@ export function SettingsCard() {
   const [savedAt, setSavedAt] = useState<string>()
 
   function saveSettings() {
-    blockFor(350) // pretend to serialise and validate a huge form
+    blockFor(350)
     setSavedAt(new Date().toLocaleTimeString())
   }
 

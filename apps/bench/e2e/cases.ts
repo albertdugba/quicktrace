@@ -11,17 +11,14 @@ import { metrics, type Raw } from './raw'
 export interface BenchCase {
   id: string
   title: string
-  /** Who would reasonably be expected to catch it. */
   domain: 'react-render' | 'javascript' | 'layout' | 'loading'
   path?: string
   file: string
   kinds: string[]
   components: string[]
-  /** For network issues, the resource is the location. */
   resource?: string
   scenario: (page: Page) => Promise<void>
   metric: { name: string; unit: string; read: (raw: Raw) => number }
-  /** The bug is in updates: issues about the first render don't count as finding it. */
   updateOnly?: boolean
 }
 

@@ -4,7 +4,6 @@ import { type Finding, factsOf, hotLines, renderLines } from './shared'
 
 const count = (value: number) => value.toLocaleString('en-US')
 
-// The last step of a selector names the element; the full path is in the issue's element data.
 const lastStep = (selector: string) => selector.split('>').pop()!.trim()
 
 export function diagnoseForcedReflow(issue: Issue): Finding[] {

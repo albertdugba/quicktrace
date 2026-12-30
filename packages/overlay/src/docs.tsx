@@ -4,7 +4,6 @@ import { Icon } from './icons'
 import { SOURCE_LOGOS } from './logo-images'
 import { useTip } from './tooltip'
 
-/** The linked site's own logo, as a small rounded tile. */
 export function SourceMark({ source }: { source: DocLink['source'] }) {
   return (
     <span class="qt-srcmark" aria-hidden="true">
@@ -18,7 +17,6 @@ function prettyURL(url: string): string {
   return (parsed.host.replace(/^www\./, '') + parsed.pathname).replace(/\/$/, '').replace('/en-US/docs', '')
 }
 
-/** Tooltip body for a reference: where it's from, what it is, what you'll get. */
 function DocTip({ doc }: { doc: DocLink }) {
   return (
     <>
@@ -45,7 +43,6 @@ export function DocRow({ doc }: { doc: DocLink }) {
   )
 }
 
-/** Hover card for a metric label: what it measures, thresholds, and where to read more. */
 export function MetricTip({ doc }: { doc: MetricDoc }) {
   const levels = ['good', 'needs-improvement', 'poor'] as const
   const names = ['Good', 'Needs work', 'Poor']

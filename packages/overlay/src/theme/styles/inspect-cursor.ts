@@ -1,4 +1,3 @@
-/** Inspect mode. */
 export const inspectCursor = /* css */ `
 .qt-inspect-card { position: fixed; pointer-events: none; width: max-content; max-width: 320px; border-radius: 10px; padding: 10px 12px; animation: qt-card-in 120ms var(--ease) both; font-size: 12.5px; }
 @keyframes qt-card-in { from { opacity: 0; transform: translateY(2px); } }

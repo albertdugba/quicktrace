@@ -1,6 +1,5 @@
 import type { Issue, SourceLocation } from '@quicktrace/protocol'
 
-/** The fields that locate an issue in code; a report not yet stored has them too. */
 export type Locatable = Pick<Issue, 'callSite' | 'profile' | 'culprit' | 'scripts' | 'renders' | 'element'>
 
 export function primaryLocation(issue: Locatable): SourceLocation | undefined {

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'preact/hooks'
 import type { Point } from './types'
 
-// Below this, a press is a click, not a drag.
 const DRAG_THRESHOLD_PX = 5
 
 interface Press extends Point {

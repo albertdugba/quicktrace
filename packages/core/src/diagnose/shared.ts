@@ -1,6 +1,5 @@
 import type { HotFrame, Issue, RenderSummary, SourceLocation } from '@quicktrace/protocol'
 
-/** A finding is a sentence, or a short heading with one row per item. */
 export type Finding = string | { text: string; items: string[] }
 
 /** Accessors every diagnosis reads the measured details through. */

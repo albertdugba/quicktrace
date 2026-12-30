@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'preact/hooks'
 
-/** What the panel is looking at: one issue, or one page element. Choosing one clears the other. */
 export interface Selection {
   selectedId: string | null
   focusedElement: Element | null

@@ -1,4 +1,3 @@
-/** Tooltips and inline references. */
 export const tooltips = /* css */ `
 .qt-tip { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; animation: qt-tip-in 140ms var(--ease) both; }
 .qt-tip[data-side="top"] { --tip-y: 3px; }

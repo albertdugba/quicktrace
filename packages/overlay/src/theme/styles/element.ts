@@ -1,4 +1,3 @@
-/** Element view: one element measured live. */
 export const element = /* css */ `
 /* Element view: one element measured live. */
 .qt-element .qt-hero h3.comp { color: var(--comp); }

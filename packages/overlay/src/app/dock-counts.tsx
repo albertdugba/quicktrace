@@ -1,7 +1,6 @@
 /** @jsxImportSource preact */
 import type { Issue } from '@quicktrace/core'
 
-/** The readout pill's counts: poor and needs-improvement on this page, or "Clear". */
 export function DockCounts({ issues }: { issues: Issue[] }) {
   if (issues.length === 0) {
     return (

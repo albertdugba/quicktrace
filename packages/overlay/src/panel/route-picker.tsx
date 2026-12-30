@@ -9,7 +9,6 @@ import { usePopover } from './use-popover'
 
 const MENU_PLACEMENT = { placement: 'bottom-start', gap: 6, fitHeight: true, maxHeight: 360 } as const
 
-/** Poor and needs-improvement counts as coloured dots, or a dash when there are none. */
 function SeverityDots({ issues }: { issues: Issue[] }) {
   const poor = issues.filter((issue) => issue.severity === 'poor').length
   const needsImprovement = issues.length - poor
@@ -52,7 +51,6 @@ function ScopeOption({ isChecked, onPick, label, issues, note }: ScopeOptionProp
   )
 }
 
-/** Picks which pages the list shows: the current one, all of them, or one visited page. */
 export function RoutePicker(props: PanelProps & { route: string }) {
   const { open: isOpen, setOpen, ref } = usePopover()
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)

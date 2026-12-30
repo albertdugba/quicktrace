@@ -9,7 +9,6 @@ export const numeric = (issue: Issue, key: string) => Number(issue.details[key] 
 export const formatDuration = (value: number) =>
   value >= 1000 ? `${(value / 1000).toFixed(1)}s` : `${Math.round(value)}ms`
 
-/** The function the issue is about: call site, else the hottest app function. */
 export function culpritFunction(issue: Issue): string | undefined {
   const functionName =
     issue.callSite?.functionName ||

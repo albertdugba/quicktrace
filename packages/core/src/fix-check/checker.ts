@@ -9,10 +9,6 @@ import { loadChecks, saveChecks } from './storage'
 import { createWatch } from './watch'
 
 export interface FixChecker {
-  /**
-   * Starts (or restarts) checking whether an edit fixed this issue. For an issue
-   * from before a reload, pass the interaction it happened inside, if any.
-   */
   start: (issue: Issue, during?: Gesture) => FixCheck
   get: (id: string) => FixCheck | undefined
   list: () => FixCheck[]
@@ -21,16 +17,12 @@ export interface FixChecker {
   stop: () => void
 }
 
-/** When a measurement happened, as an epoch time; now when it carries no span. */
 const measuredAt = (measurement: Measurement) =>
   measurement.at ? performance.timeOrigin + measurement.at.end : Date.now()
 
 const isRendered = (file: string) => !!document.querySelector(`[${SOURCE_ATTR}^=${JSON.stringify(`${file}:`)}]`)
 
-/**
- * Checks persist in sessionStorage, so a check started before an edit's full
- * reload is decided by what happens after it.
- */
+/** Decides whether edits fixed issues; checks survive reloads in sessionStorage. */
 export function createFixChecker(
   store: IssueStore,
   currentPage: () => string,
@@ -52,7 +44,6 @@ export function createFixChecker(
     watch.sync(isWaiting())
   }
 
-  /** Holds back a "fixed" verdict on a page that broke. */
   function trusted(check: FixCheck): FixCheck {
     const reason = breakageOf(check, { errors: errorLog.errors, loadedAt: performance.timeOrigin, isRendered })
     return reason ? { ...check, status: 'unverified', reason } : check
@@ -66,7 +57,6 @@ export function createFixChecker(
     const next = isNewlyFixed ? trusted(proposed) : proposed
 
     checks.set(next.id, next)
-    // A fixed problem leaves the list; it comes back as a new report if it recurs.
     if (isNewlyFixed && next.status === 'fixed') {
       store.remove(next.id)
       onFixed(next.id)

@@ -5,7 +5,6 @@ type BrowserCapabilities = Capabilities['browser']
 
 const INFLATED = 'timings are inflated, so compare before and after rather than reading them as production numbers.'
 
-/** `React 19.1 ` or `React ` → no double space when the version is unknown. */
 const reactName = (react: ReactCapabilities) => (react.version ? `React ${react.version}` : 'React')
 
 const REACT_BUILD_LINES: Record<ReactCapabilities['build'], (react: ReactCapabilities) => string> = {

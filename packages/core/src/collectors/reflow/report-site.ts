@@ -8,10 +8,8 @@ import { apisByUse, type CallSite, mostReadTarget } from './call-sites'
 
 const MAX_REFLOW_WINDOWS = 50
 
-/** Compare method names without their class (`arrange` vs `Board.arrange`). */
 const method = (name = '') => name.split('.').pop()!.replace(/\(\)$/, '')
 
-/** `file|method` for every app frame on the stack. */
 function appFunctionsOnStack(stack: CodeFrame[]): Set<string> {
   const appFrames = stack.filter((frame) => frame.source && !frame.library)
   return new Set(
@@ -19,11 +17,6 @@ function appFunctionsOnStack(stack: CodeFrame[]): Set<string> {
   )
 }
 
-/**
- * Rough frame-level reports that this exact one replaces. They name whichever
- * function the frame data or CPU samples pointed at: this one or a caller of it
- * (an event handler), so they match anywhere in the stack.
- */
 function roughReportsFor(context: CollectorContext, stack: CodeFrame[]): Issue[] {
   const onStack = appFunctionsOnStack(stack)
   const isRough = (issue: Issue) =>
@@ -82,6 +75,5 @@ export async function reportCallSite(context: CollectorContext, site: CallSite, 
     target ? { elements: [new WeakRef(target)] } : undefined,
   )
 
-  // Frames the rough report was tied to belong to this issue now.
   if (issue) for (const old of replaced) context.thread?.retag(old.fingerprint, issue.fingerprint)
 }

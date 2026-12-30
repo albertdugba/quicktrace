@@ -1,7 +1,5 @@
 import type { FixCheck, Issue, ThreadFrame } from '@quicktrace/core'
 
-// Test-only builders: small, explicit inputs with only the fields a test cares about overridden.
-
 let sequence = 0
 
 export function anIssue(overrides: Partial<Issue> = {}): Issue {

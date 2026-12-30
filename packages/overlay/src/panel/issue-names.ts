@@ -4,18 +4,15 @@ import { shortFile } from '../actions'
 /** The last path segment of a URL, without its query: `hero.png`. */
 export const fileName = (url: string) => url.split('?')[0]!.split('/').pop() || url
 
-/** `button "Save"` → `Save`: the label's quoted text, when it has one. */
 const unquote = (label: string) => label.replace(/^\w+\s+"(.*)"$/, '$1')
 
 const isComponentName = (name: string) => /^[A-Z][\w$]*$/.test(name)
 
-/** The app function that did the work: the call site, else the hottest app frame with a name. */
 function appFunctionOf(issue: Issue): string | undefined {
   const hotFrame = issue.profile?.find((frame) => !frame.library && frame.functionName !== '(anonymous)')
   return issue.callSite?.functionName || hotFrame?.functionName
 }
 
-/** The component the issue is about: the one whose update triggered it, else the element's. */
 function componentOf(issue: Issue): string | undefined {
   const trigger = issue.renders?.find((render) => render.isTrigger)?.component
   return trigger ?? issue.element?.component ?? issue.component
@@ -28,10 +25,6 @@ const componentTag = (issue: Issue, fallback: string) => {
   return component ? `<${component}>` : fallback
 }
 
-/**
- * `<Board>` for a component, `Board.arrange()` for a method, `crunch()` for a function. When only library code ran,
- * the component that set it off says more than the library's name: React's work is always "react-dom".
- */
 function codeName(issue: Issue): string {
   const functionName = appFunctionOf(issue)
   if (functionName) return isComponentName(functionName) ? `<${functionName}>` : `${functionName}()`
@@ -99,7 +92,7 @@ const SHORT_TITLES: Record<IssueKind, (issue: Issue) => string> = {
   'render-blocking': (issue) => `Render-blocking ${fileType(issue)} · ${resourceName(issue)}`,
 }
 
-/** A short, scannable name for the list. The full title lives in the detail view. */
+/** A short, scannable name for the list. */
 export function shortTitle(issue: Issue): string {
   return SHORT_TITLES[issue.kind](issue)
 }

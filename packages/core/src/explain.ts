@@ -3,12 +3,10 @@ import type { IssueKind } from '@quicktrace/protocol'
 export interface Explanation {
   label: string
   why: string
-  /** What the browser does in this situation, so the measurement makes sense. */
   browser: string
   fixes: string[]
 }
 
-/** Plain-language context shown in the panel and included in AI prompts. */
 export const EXPLAIN: Record<IssueKind, Explanation> = {
   'slow-interaction': {
     label: 'Slow interaction',

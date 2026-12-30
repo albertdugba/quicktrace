@@ -20,11 +20,6 @@ interface ResizersProps {
   onSize: (size: PanelSize, isDone: boolean) => void
 }
 
-/**
- * Resize handles on the panel's free edges: the two facing the middle of the
- * screen, plus their shared corner. Drag to resize, arrow keys for 16px steps,
- * Home or double-click to go back to the default size.
- */
 export function Resizers({ corner, size, onSize }: ResizersProps) {
   const { edgeX, edgeY, growth } = freeEdges(corner)
   const reset = () => onSize({}, true)

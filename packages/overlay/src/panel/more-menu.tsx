@@ -8,7 +8,6 @@ import { usePopover } from './use-popover'
 
 const MENU_PLACEMENT = { placement: 'bottom-end', gap: 6, fitHeight: true, maxHeight: 420 } as const
 
-/** The panel's settings menu: live flashes, panel style, clearing, theme, dock position and shortcuts. */
 export function MoreMenu(props: PanelProps) {
   const { open: isOpen, setOpen, ref } = usePopover()
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)

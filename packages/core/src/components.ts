@@ -1,6 +1,5 @@
 import type { Issue, SourceLocation } from '@quicktrace/protocol'
 
-/** file → [name, startLine, endLine] for each top-level component, written by the bundler plugin. */
 type Spans = Record<string, Array<[string, number, number]>>
 
 function spans(): Spans | undefined {
@@ -9,7 +8,6 @@ function spans(): Spans | undefined {
 
 /** The component whose definition contains this line, if any. */
 export function componentAt(file: string, line: number): string | undefined {
-  // A Vue SFC is one component, named after its file.
   if (file.endsWith('.vue'))
     return file
       .split('/')
@@ -25,7 +23,6 @@ export function componentAt(file: string, line: number): string | undefined {
     Object.entries(spansByFile).find(
       ([candidateFile]) => candidateFile.endsWith(file) || file.endsWith(candidateFile),
     )?.[1]
-  // Innermost span wins (a component defined inside another module-level one is rare, but cheap to handle).
   let innermostSpan: [string, number, number] | undefined
 
   for (const span of componentSpans ?? []) {
@@ -40,11 +37,7 @@ export function componentAt(file: string, line: number): string | undefined {
   return innermostSpan?.[0]
 }
 
-/**
- * Credit an issue that has no element to a component, from its code locations
- * in order of how directly they point at the cause: the call site, the hottest
- * app functions, the scripts that ran, then the call stack.
- */
+/** Credits an issue without an element to a component, from its code locations, most direct first. */
 export function ownerComponent(issue: Pick<Issue, 'callSite' | 'profile' | 'scripts' | 'stack'>): string | undefined {
   const locations: Array<SourceLocation | undefined> = [
     issue.callSite?.source,
@@ -57,7 +50,6 @@ export function ownerComponent(issue: Pick<Issue, 'callSite' | 'profile' | 'scri
     const name = location && componentAt(location.file, location.line)
     if (name) return name
   }
-  // Class components without build annotations (Angular): `Board.arrange` belongs to Board.
   const names = [
     issue.callSite?.functionName,
     ...(issue.profile ?? []).filter((frame) => !frame.library).map((frame) => frame.functionName),

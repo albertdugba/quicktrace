@@ -16,11 +16,6 @@ const DRAWINGS: Record<IssueKind, (props: { issue: Issue }) => JSX.Element> = {
   'render-blocking': BlockingMini,
 }
 
-/**
- * A tiny picture of what happened, for a list row: the "What happened" story
- * in 64×28. Drawn to scale from the issue's own numbers where it has them;
- * the bad part takes the severity colour (CSS: .qt-mini, --bad).
- */
 export function Mini({ issue }: { issue: Issue }) {
   const Drawing = DRAWINGS[issue.kind]
 

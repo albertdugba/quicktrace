@@ -4,12 +4,10 @@ import { defaultClientConditions, defineConfig, type Plugin } from 'vite'
 
 export default defineConfig({
   plugins: [quicktrace(), slowAssets()],
-  // Consume workspace packages from source, so edits hot-reload without a rebuild.
   resolve: { conditions: ['source', ...defaultClientConditions] },
   server: { port: 5199 },
 })
 
-/** Serves deliberately bad assets for the demos: a huge PNG and slow CSS. */
 function slowAssets(): Plugin {
   let png: Buffer | undefined
   return {
@@ -33,7 +31,6 @@ function slowAssets(): Plugin {
   }
 }
 
-/** An incompressible PNG (random noise), so it is genuinely heavy on the wire. */
 function noisePNG(width: number, height: number): Buffer {
   const row = width * 3 + 1
   const raw = Buffer.alloc(row * height)
@@ -57,8 +54,8 @@ function noisePNG(width: number, height: number): Buffer {
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(width, 0)
   ihdr.writeUInt32BE(height, 4)
-  ihdr[8] = 8 // bit depth
-  ihdr[9] = 2 // RGB
+  ihdr[8] = 8
+  ihdr[9] = 2
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),

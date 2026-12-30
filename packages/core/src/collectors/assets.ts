@@ -8,7 +8,6 @@ import type { CollectorContext } from './context'
 
 const OWN_URL = /(@quicktrace|quicktrace\/packages|node_modules\/quicktrace)/
 
-// Images settle in two steps after a route change: the new page renders, then its images load.
 const RESCAN_DELAYS_MS = [800, 2500]
 
 function idle(callback: () => void) {

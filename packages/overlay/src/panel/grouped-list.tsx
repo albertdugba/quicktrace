@@ -7,7 +7,6 @@ import type { PanelProps } from './types'
 
 type Props = PanelProps & { buckets: Bucket[]; view: GroupBy; route: string; onKey: (event: KeyboardEvent) => void }
 
-/** The Kind and Component views: collapsible groups of issues. */
 export function GroupedList(props: Props) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 

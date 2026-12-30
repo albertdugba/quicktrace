@@ -25,14 +25,7 @@ const BY_KIND: Record<IssueKind, (issue: Issue) => Finding[]> = {
   'render-blocking': diagnoseRenderBlocking,
 }
 
-/**
- * Plain-language findings for one issue, built only from what was measured:
- * which code, how much time, which part of the work, which elements. These are
- * the specifics; the generic advice in EXPLAIN comes after them.
- *
- * Code and identifiers are wrapped in backticks so the panel can style them
- * and the AI prompt keeps them as code.
- */
+/** Plain-language findings for one issue, built only from what was measured. */
 export function diagnose(issue: Issue): Finding[] {
   return BY_KIND[issue.kind](issue).filter(Boolean)
 }

@@ -10,7 +10,6 @@ import { ViewSwitch } from './view-switch'
 
 type IssueListProps = PanelProps & { route: string; filtered: boolean }
 
-/** The list pane: fixes by default, or issues grouped by kind or component. */
 export function IssueList(props: IssueListProps) {
   const [view, setView] = useState<GroupBy>(() => (localStorage.getItem(GROUP_KEY) as GroupBy) || 'fixes')
   const rows = group(props.issues)

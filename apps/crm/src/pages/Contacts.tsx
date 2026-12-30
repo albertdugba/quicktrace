@@ -7,7 +7,6 @@ import { useToast } from '../lib/state'
 
 type SortKey = 'name' | 'company' | 'value' | 'lastContacted'
 
-/** Accent- and case-insensitive matching, recomputed for every row on every keystroke. */
 function normalise(s: string) {
   return s
     .normalize('NFD')

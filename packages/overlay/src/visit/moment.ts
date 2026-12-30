@@ -1,6 +1,6 @@
 import type { Issue, TimelineInteraction, TimelineSnapshot, TimeSpan } from '@quicktrace/core'
 
-// Event Timing reports an interaction's start a few ms before the work it caused; this joins the two.
+// Event Timing dates an interaction a few ms before the work it caused.
 const SLACK_MS = 50
 
 /** When an issue happened on the performance timeline, if Quicktrace can tell. */

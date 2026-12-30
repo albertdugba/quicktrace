@@ -6,12 +6,10 @@ import { addLoad, type LoadSpan, type ResourceLike, toLoadSpan } from './loads'
 
 export type { LoadSpan } from './loads'
 
-/** Something the developer did that took noticeable time (16ms and up: the Event Timing minimum). */
 export interface TimelineInteraction {
   start: number
   duration: number
   gesture: string
-  /** `button "Save settings"`, as the target read when it was used. */
   label: string
   selector?: string
   component?: string
@@ -22,7 +20,6 @@ export interface TimelineShift {
   value: number
 }
 
-/** What happened on the page, on the performance timeline (ms since the page started). */
 export interface TimelineSnapshot {
   interactions: TimelineInteraction[]
   shifts: TimelineShift[]
@@ -33,15 +30,13 @@ export interface TimelineSnapshot {
 
 export interface Timeline {
   snapshot: () => TimelineSnapshot
-  /** Called, at most a few times a second, after the timeline changes. */
   subscribe: (listener: () => void) => () => void
   stop: () => void
 }
 
-// Resource entries arrive in bursts while a page loads; one redraw per burst is enough.
 const NOTIFY_MS = 250
 
-/** Records the page's loading, interactions and shifts for the panel's timeline. Never throws into the page. */
+/** Records the page's loading, interactions and shifts for the panel's timeline. */
 export function createTimeline(): Timeline {
   let loads: LoadSpan[] = []
   let firstPaint: number | undefined

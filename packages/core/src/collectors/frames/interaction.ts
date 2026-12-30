@@ -25,14 +25,12 @@ interface InteractionWindow {
   end: number
 }
 
-/** Input delay, handler time and the wait for the next paint, in whole milliseconds. */
 const phaseDetails = ({ entry, start, end }: InteractionWindow) => ({
   inputDelay: Math.round(entry.processingStart - start),
   processing: Math.round(entry.processingEnd - entry.processingStart),
   presentationDelay: Math.max(0, Math.round(end - entry.processingEnd)),
 })
 
-/** What ran while the interaction was handled: scripts, phases, hot functions and renders. */
 async function gatherEvidence(
   context: CollectorContext,
   { entry, start, end }: InteractionWindow,
@@ -52,10 +50,7 @@ async function gatherEvidence(
   }
 }
 
-/**
- * Records the interaction for INP and reports it when it targets the page's own UI.
- * Returns the frames its handlers ran in, so they aren't reported again as long frames.
- */
+/** Records the interaction for INP and reports it when it targets the page's own UI. */
 export async function reportInteraction({
   context,
   interaction: { entry, start, duration },
@@ -70,7 +65,6 @@ export async function reportInteraction({
   const target = targetOf(entry)
   if (isOwnNode(target)) return []
 
-  // Count every other interaction for the page's INP, even ones we can't attribute.
   routes().recordInteraction(end, duration, navigationIdOf(entry))
   if (!target) return []
 
@@ -85,7 +79,6 @@ export async function reportInteraction({
     component: targetRef.component,
   })
 
-  // The frame(s) in which this event was processed, not later queued work.
   const handlerFrames = frames.filter((frame) => overlaps(frame, entry.processingStart, entry.processingEnd + 1))
   const timing = { entry, start, end }
   const ref = await withElementSnippet(targetRef)

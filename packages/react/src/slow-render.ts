@@ -43,7 +43,6 @@ function callSiteFor(
   return undefined
 }
 
-/** The blamed component's definition with a code snippet, when the bundler plugin told us where it is. */
 async function definitionSnippet(shape: CommitShape) {
   const { definition } = blamedOf(shape)
   if (!definition) return undefined

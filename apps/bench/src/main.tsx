@@ -1,4 +1,4 @@
-// react-scan must load before React, so the app is imported after it.
+// react-scan must load before React.
 if (import.meta.env.VITE_BENCH_TOOL === 'reactscan') {
   const { scan } = await import('react-scan')
   type Agg = { count: number; time: number; unnecessary: number }

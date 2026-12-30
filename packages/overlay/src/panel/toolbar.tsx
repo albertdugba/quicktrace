@@ -7,7 +7,6 @@ import type { PanelProps } from './types'
 
 type ToolbarProps = PanelProps & { route: string; query: string; onQuery: (query: string) => void }
 
-/** The classic panel's top bar: inspect, page scope, filter, clear, menu and close. */
 export function Toolbar(props: ToolbarProps) {
   return (
     <header class="qt-toolbar">

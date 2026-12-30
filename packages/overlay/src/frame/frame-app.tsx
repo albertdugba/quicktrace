@@ -16,16 +16,10 @@ interface FrameAppProps {
 const send = (parentOrigin: string, action: PanelAction) =>
   parent.postMessage(frameMessage({ kind: 'action', action }), parentOrigin)
 
-// Live page elements stay in the page; the framed panel never focuses one.
 const noElementWatch = (): ElementWatch => {
   throw new Error('Element views are not available in the framed panel')
 }
 
-/**
- * The panel inside its frame. Selection and scope live here, so picking an
- * issue answers at once even while the page is busy; the page only hears
- * about it to move its highlights.
- */
 export function FrameApp({ parentOrigin, onTheme }: FrameAppProps) {
   const [state, setState] = useState<PanelState | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)

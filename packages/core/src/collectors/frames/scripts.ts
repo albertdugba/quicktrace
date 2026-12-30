@@ -5,7 +5,7 @@ import { QUICKTRACE_LIBRARY, resolveScripts } from '../../sourcemap'
 import { isIgnoredURL } from '../../stack'
 
 const MAX_SCRIPTS = 8
-// Script start times are rounded; allow a millisecond either side of the window.
+// Script start times are rounded.
 const WINDOW_SLACK_MS = 1
 
 /** Scripts from Quicktrace itself or other dev tools are never blamed. */
@@ -39,7 +39,6 @@ export async function scriptsOf(frames: LoAFEntry[], window?: [number, number]):
   const scripts = frames
     .flatMap((frame) => frame.scripts)
     .filter((script) => !isOwnScript(script))
-    // For an interaction, only scripts that started while it was being processed.
     .filter((script) => !window || startedWithin(script, window))
     .map((script) => {
       const attribution = toAttribution(script)

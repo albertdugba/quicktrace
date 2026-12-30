@@ -1,7 +1,6 @@
 import { cleanURL, elementRef, isOwnNode } from '../../dom'
 import type { CollectorContext } from '../context'
 
-// Tiny files aren't worth resizing, whatever the ratio.
 const MIN_WORTHWHILE_BYTES = 20_000
 
 interface ShownImage {
@@ -12,7 +11,6 @@ interface ShownImage {
   bytes: number
 }
 
-/** How many more pixels the file has than the screen shows. */
 const pixelRatioOf = ({ image, shownWidth, shownHeight, pixelRatio }: ShownImage) =>
   (image.naturalWidth * image.naturalHeight) / (shownWidth * shownHeight * pixelRatio * pixelRatio)
 
@@ -48,9 +46,7 @@ const isLoadedAppImage = (image: HTMLImageElement) => image.complete && !!image.
 
 /** Scans the page's images and reports those downloaded far bigger than they're shown. */
 export function createImageScanner(context: CollectorContext, sizes: Map<string, number>, currentRoute: () => string) {
-  // An image element keeps the route it was first seen on. Frameworks keep the
-  // old page on screen while rendering the next, so a scan mid-navigation must
-  // not re-report the previous page's images on the new route.
+  // Frameworks keep the old page up while rendering the next: don't report its images on the new route.
   const seenOn = new WeakMap<HTMLImageElement, string>()
 
   const isOnRoute = (image: HTMLImageElement, route: string) => {

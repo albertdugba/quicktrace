@@ -5,15 +5,12 @@ import { ACCENT, KIND_COLOR, SEVERITY_COLOR } from './theme'
 
 interface Target {
   issue: Issue
-  until: number // ms timestamp; Infinity while focused
+  until: number
 }
 
 const FLASH_MS = 1800
 
-/**
- * Draws all highlights on one fixed canvas, so the host page's DOM is never
- * touched. Rects are read once per frame, and only while something is shown.
- */
+/** Draws all highlights on one fixed canvas, so the host page's DOM is never touched. */
 export class HighlightLayer {
   readonly canvas: HTMLCanvasElement
   private context: CanvasRenderingContext2D
@@ -51,7 +48,6 @@ export class HighlightLayer {
     this.kick()
   }
 
-  /** Keep an outline on the element being measured in the panel. */
   pin(element: Element | null) {
     this.pinned = element
     this.kick()
@@ -94,7 +90,6 @@ export class HighlightLayer {
     if (this.focused || this.flashes.size || this.inspecting || this.pinned) this.raf = requestAnimationFrame(this.draw)
   }
 
-  /** In inspect mode, every element with an issue gets a quiet dashed outline. */
   private paintHeat() {
     const { context } = this
     for (const issue of this.store.list()) {
@@ -143,7 +138,6 @@ export class HighlightLayer {
   private paintIssue(issue: Issue, alpha: number, now: number) {
     const color = KIND_COLOR[issue.kind]
     const shifts = this.store.shiftsFor(issue.id)
-    // Boxes start slightly larger and settle in: an ease-out over the first 260ms.
     const progress = Math.min(1, (now - this.start) / 260)
     const grow = (1 - progress) ** 3 * 10
 

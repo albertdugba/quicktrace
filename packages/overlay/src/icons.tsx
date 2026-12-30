@@ -4,15 +4,10 @@ import type { JSX } from 'preact'
 import { IconFrame } from './icon-frame'
 import { ResourceIcon } from './resource-icon'
 
-/*
- * One icon language: 24px grid, 1.6 stroke, round caps, rendered at 16px.
- * Geometry follows Lucide (ISC licence, https://lucide.dev) so the set stays
- * consistent; a few marks (layout shift, oversized image) are drawn to match.
- */
+/* Geometry follows Lucide (ISC licence, https://lucide.dev). */
 const Frame = IconFrame
 
 export const Icon = {
-  /** React DevTools' "select an element" mark: a cursor over a frame. */
   select: () => (
     <Frame>
       <path d="M12.03 12.68a.5.5 0 0 1 .65-.65l9 3.5a.5.5 0 0 1-.03.94l-3.45 1.07a1 1 0 0 0-.66.66l-1.07 3.44a.5.5 0 0 1-.94.03z" />
@@ -25,7 +20,6 @@ export const Icon = {
       <path d="m21 21-4.3-4.3" />
     </Frame>
   ),
-  /** A component: a diamond, as in design tools. */
   component: () => (
     <Frame size={13}>
       <path d="M12 3.5 20.5 12 12 20.5 3.5 12z" />
@@ -37,7 +31,6 @@ export const Icon = {
       <path d="M14 3v5h5" />
     </Frame>
   ),
-  /** Clear the board (Lucide "eraser"). */
   eraser: () => (
     <Frame>
       <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
@@ -45,7 +38,6 @@ export const Icon = {
       <path d="m5 11 9 9" />
     </Frame>
   ),
-  /** Page and network: a globe (Lucide geometry). */
   globe: () => (
     <Frame size={13}>
       <circle cx="12" cy="12" r="9" />
@@ -53,7 +45,6 @@ export const Icon = {
       <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
     </Frame>
   ),
-  /** Tree disclosure triangle. */
   caret: () => (
     <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
       <path d="M2 1.2v5.6L6.6 4z" fill="currentColor" />
@@ -139,14 +130,12 @@ export const Icon = {
 type IconIssue = Pick<Issue, 'kind' | 'details'>
 
 const KIND_ICONS: Record<IssueKind, (issue: IconIssue) => JSX.Element> = {
-  // mouse-pointer-click
   'slow-interaction': () => (
     <Frame>
       <path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1" />
       <path d="M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z" />
     </Frame>
   ),
-  // cpu: the main thread was busy
   'long-frame': () => (
     <Frame>
       <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -154,13 +143,11 @@ const KIND_ICONS: Record<IssueKind, (issue: IconIssue) => JSX.Element> = {
       <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
     </Frame>
   ),
-  // refresh: layout recalculated synchronously
   'forced-reflow': () => (
     <Frame>
       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5" />
     </Frame>
   ),
-  // a block that moved down
   'layout-shift': () => (
     <Frame>
       <rect x="3" y="3" width="18" height="7" rx="1.5" stroke-dasharray="2.4 2.6" />
@@ -168,20 +155,17 @@ const KIND_ICONS: Record<IssueKind, (issue: IconIssue) => JSX.Element> = {
       <path d="M12 9v3.5M10 11l2 2 2-2" />
     </Frame>
   ),
-  // gauge: loading speed
   'slow-lcp': () => (
     <Frame>
       <path d="m12 14 4-4" />
       <path d="M3.34 19a10 10 0 1 1 17.32 0" />
     </Frame>
   ),
-  // hourglass: paint had to wait
   'render-blocking': () => (
     <Frame>
       <path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2" />
     </Frame>
   ),
-  // image with expand corners
   'oversized-image': () => (
     <Frame>
       <path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4" />
@@ -189,7 +173,6 @@ const KIND_ICONS: Record<IssueKind, (issue: IconIssue) => JSX.Element> = {
       <path d="m17 15-2.3-2.3a1.5 1.5 0 0 0-2.1 0L8 17" />
     </Frame>
   ),
-  // atom: component rendering
   'slow-render': () => (
     <Frame>
       <circle cx="12" cy="12" r="1" />
@@ -200,7 +183,6 @@ const KIND_ICONS: Record<IssueKind, (issue: IconIssue) => JSX.Element> = {
   'heavy-resource': (issue) => <ResourceIcon type={String(issue.details.type ?? '')} />,
 }
 
-/** Icon for an issue: by kind, and for downloads by what was downloaded. */
 export function IssueIcon({ issue }: { issue: IconIssue }) {
   return KIND_ICONS[issue.kind](issue)
 }

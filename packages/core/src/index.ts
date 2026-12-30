@@ -46,7 +46,7 @@ export type { LoadSpan, Timeline, TimelineInteraction, TimelineShift, TimelineSn
 
 export interface StartOptions {
   thresholds?: Partial<Thresholds>
-  /** How forced reflows are captured; see ReflowCapture. Default 'auto'. */
+  /** `auto` wraps layout reads once a forced reflow is seen; `always` wraps them up front. */
   reflowCapture?: ReflowCapture
   maxIssues?: number
 }
@@ -99,13 +99,8 @@ function createIssueStore(thread: ThreadLog, maxIssues: number | undefined): Iss
   })
 }
 
-// Angular apps need a moment after load before `ng` exists.
 const ANGULAR_BOOT_MS = 500
 
-/**
- * Without the bundler plugin the build mode is unknown. Frameworks that expose
- * dev-only globals tell us after they boot: Angular's `ng` debugging API.
- */
 function detectDevBuildLater(instance: Quicktrace) {
   if (instance.capabilities().build !== 'unknown') return
 
@@ -117,13 +112,7 @@ function detectDevBuildLater(instance: Quicktrace) {
   else addEventListener('load', () => setTimeout(check, ANGULAR_BOOT_MS), { once: true })
 }
 
-/**
- * Starts all collectors. Call as early as possible: layout-shift, LCP and
- * resource entries are read from the buffer, but forced-reflow and interaction
- * attribution only work from the moment observers are attached.
- *
- * Idempotent: a second call (e.g. after HMR) returns the running instance.
- */
+/** Starts all collectors. */
 export function start(options: StartOptions = {}): Quicktrace {
   if (typeof window === 'undefined') throw new Error('quicktrace: start() must run in the browser')
   if (window.__QUICKTRACE__) return window.__QUICKTRACE__

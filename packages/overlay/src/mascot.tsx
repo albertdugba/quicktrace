@@ -9,7 +9,6 @@ interface MascotProps {
   size: number
 }
 
-/** A five-point star centred on (x, y), for the sheriff's badge. */
 const star = (x: number, y: number, outer: number, inner: number) => {
   const points = Array.from({ length: 10 }, (_, index) => {
     const radius = index % 2 === 0 ? outer : inner
@@ -21,7 +20,6 @@ const star = (x: number, y: number, outer: number, inner: number) => {
 
 const BADGE = star(62, 29, 7.5, 3.4)
 
-/** One eye: white, a pupil that glances, and a lid that blinks from the top. */
 function Eye({ x }: { x: number }) {
   return (
     <>
@@ -35,20 +33,6 @@ function Eye({ x }: { x: number }) {
   )
 }
 
-/**
- * The Tracer: Quicktrace's mascot, the page's sheriff. A round head under a
- * wide-brimmed hat with a star on it. Drawn in SVG
- * so every mood is code, not an image:
- *
- * - the star is the status light (teal clear, amber needs work,
- *   red poor), from the panel's own colour tokens, so it follows light/dark;
- * - idle: breathes, blinks, glances around;   scanning: darting eyes;
- * - alert: a hop and a "!";                    severe: a jitter;
- * - inspecting: the eyes narrow in;            celebrating: happy eyes, sparkles;
- * - sleeping: eyes closed, slow breathing, z's.
- *
- * Motion lives in theme.ts (`.qt-tracer`), driven by the mood and light classes.
- */
 export function Mascot({ mood, light, size }: MascotProps) {
   return (
     <span
@@ -69,7 +53,6 @@ export function Mascot({ mood, light, size }: MascotProps) {
             <Eye x={52} />
             <Eye x={72} />
           </g>
-          {/* Closed (asleep) and happy (celebrating) eyes. */}
           <path class="qt-tr-closed" d="M45.5 62 q6.5 5 13 0 M65.5 62 q6.5 5 13 0" />
           <path class="qt-tr-happy" d="M46.5 64 L52 58.5 L57.5 64 M66.5 64 L72 58.5 L77.5 64" />
           <g class="qt-tr-hat">
@@ -91,20 +74,17 @@ export function Mascot({ mood, light, size }: MascotProps) {
   )
 }
 
-/** A four-point sparkle centred on (x, y). */
 const sparkle = (x: number, y: number, radius: number) =>
   `M${x} ${y - radius} Q${x + radius * 0.18} ${y - radius * 0.18} ${x + radius} ${y} Q${x + radius * 0.18} ${y + radius * 0.18} ${x} ${y + radius} Q${x - radius * 0.18} ${y + radius * 0.18} ${x - radius} ${y} Q${x - radius * 0.18} ${y - radius * 0.18} ${x} ${y - radius} Z`
 
 function Effects() {
   return (
     <>
-      {/* "!": something needs a look */}
       <g class="qt-fx qt-fx-alert">
         <circle cx="93" cy="16" r="8.5" />
         <path d="M93 11.2 v5.8" />
         <circle class="dot" cx="93" cy="20.6" r="1.4" />
       </g>
-      {/* Sparkles: the page came up clean */}
       {(
         [
           [16, 24, 7, '0ms'],
@@ -115,7 +95,6 @@ function Effects() {
       ).map(([x, y, radius, delay]) => (
         <path class="qt-fx qt-fx-sparkle" style={{ animationDelay: delay }} d={sparkle(x, y, radius)} />
       ))}
-      {/* z z z: nothing has happened for a while */}
       <g class="qt-fx qt-fx-zzz">
         <text x="88" y="30">
           z

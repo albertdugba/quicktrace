@@ -34,7 +34,7 @@ const REASONS: Record<IssueKind, FixRule<string>> = {
   'render-blocking': (primary) => `delays the first paint by ${milliseconds(primary.value)}`,
 }
 
-/** What's wrong, briefly. A fix that resolves a slow interaction leads with what the user felt. */
+/** What's wrong, briefly. */
 export function reasonFor(primary: Issue, group: Issue[]): string {
   const interaction = findKind(group, 'slow-interaction')
   if (interaction && primary !== interaction) return interactionPhrase(interaction)

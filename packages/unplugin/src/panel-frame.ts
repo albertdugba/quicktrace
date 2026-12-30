@@ -22,23 +22,14 @@ const PANEL_HTML = `<!doctype html>
 const WILDCARD_HOSTS: Record<string, string> = { '::': '127.0.0.1', '0.0.0.0': '127.0.0.1' }
 const LOOPBACK_HOSTS = new Set(['::1', '127.0.0.1'])
 
-/**
- * The loopback address the dev server answers on, which the page uses as the
- * panel frame's host: a different site from `localhost`, so the browser gives
- * the frame its own main thread. Undefined when the server isn't on loopback.
- */
+/** The loopback address the dev server answers on, which the page uses as the panel frame's host. */
 export function loopbackAddressOf(address: AddressInfo | string | null | undefined): string | undefined {
   if (!address || typeof address === 'string') return undefined
   if (LOOPBACK_HOSTS.has(address.address)) return address.address
   return WILDCARD_HOSTS[address.address]
 }
 
-/**
- * Serves the document the page frames to show its panel off the page's main
- * thread. It goes through Vite's HTML pipeline like any page, because
- * framework plugins (React Fast Refresh) need their preamble before the
- * overlay's own JSX modules run.
- */
+/** Serves the document the page frames to show its panel off the page's main thread. */
 export function servePanelFrame(server: ViteDevServer): void {
   server.middlewares.use(PANEL_PATH, async (request, response, next) => {
     try {

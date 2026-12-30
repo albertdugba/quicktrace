@@ -15,7 +15,7 @@ describe('component attribution from code locations', () => {
     }
     expect(componentAt('src/Poller.tsx', 20)).toBe('Poller')
     expect(componentAt('src/Poller.tsx', 35)).toBe('Row')
-    expect(componentAt('src/Poller.tsx', 6)).toBeUndefined() // module-level helper
+    expect(componentAt('src/Poller.tsx', 6)).toBeUndefined()
   })
 
   it('skips helpers outside components and credits the caller', () => {

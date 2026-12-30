@@ -33,7 +33,6 @@ export function useFeed(qt: Quicktrace, layer: HighlightLayer, { isLive, onActiv
   const [isScanning, scan] = usePulse(SCAN_MS)
   const [toast, setToast] = useTransient<RouteToast>(TOAST_MS)
 
-  // Read through refs so the subscriptions don't restart when these change.
   const latest = useRef({ isLive, onActivity, scan, setToast })
 
   latest.current = { isLive, onActivity, scan, setToast }

@@ -1,13 +1,11 @@
 /** @jsxImportSource preact */
 
-// Enough write/read pairs to show the pattern; the count says how many there really were.
 const MAX_DRAWN_CYCLES = 8
 const BATCHED_GROUP_SIZE = 4
 
 const repeat = (count: number, className: string) =>
   Array.from({ length: count }, (_, index) => <i class={className} key={index} />)
 
-/** Each write followed by a read that forces layout, next to the same work batched. */
 export function ReflowSawtooth({ reads }: { reads: number }) {
   const cycles = Math.min(MAX_DRAWN_CYCLES, reads)
 

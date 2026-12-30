@@ -3,19 +3,14 @@ import { numeric } from '../measure'
 
 export type ComponentRender = NonNullable<Issue['renders']>[number]
 
-/** The numbers a render story is told from. */
 export interface RenderFacts {
   rendered: number
-  /** Components that re-rendered only because their parent did. */
   wasted: number
   isMount: boolean
   trigger: string | undefined
   totalMs: number
-  /** The three slowest components, slowest first. */
   slowest: ComponentRender[]
-  /** The component rendered most often. */
   widest: ComponentRender | undefined
-  /** Render time not spent in the slowest three. */
   rest: number
 }
 

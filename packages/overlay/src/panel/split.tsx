@@ -1,12 +1,10 @@
 /** @jsxImportSource preact */
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 
-// Below this the two panes get too narrow for their content, so they stack instead.
 export const SPLIT_AT = 680
 
 export const LIST_KEY = 'quicktrace:split'
 
-/** Tracks the panel's own width: wide panels show list and inspector side by side. */
 export function useWidth(ref: { current: HTMLElement | null }): number {
   const [width, setW] = useState(0)
   useLayoutEffect(() => {
@@ -24,7 +22,6 @@ export function useWidth(ref: { current: HTMLElement | null }): number {
   return width
 }
 
-/** The vertical splitter between list and inspector. */
 export function Divider({ onDrag }: { onDrag: (deltaX: number, isDone: boolean) => void }) {
   const start = useRef<number | null>(null)
   return (

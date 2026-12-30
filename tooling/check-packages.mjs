@@ -1,5 +1,4 @@
-// Packs every publishable package as npm would get it, and fails on what the monorepo hides: packages that can't be
-// packed or published, undeclared imports, and page code whose URL Quicktrace would mistake for the app's.
+// Fails on what the monorepo hides: unpackable packages, undeclared imports, and code Quicktrace would blame on the app.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { builtinModules } from 'node:module'
@@ -9,9 +8,7 @@ import { join } from 'node:path'
 const ROOT = join(import.meta.dirname, '..')
 const PUBLISH_WORKFLOW = readFileSync(join(ROOT, '.github/workflows/publish.yml'), 'utf8')
 
-/** Packages that run in the page, where slow work is blamed by URL. */
 const PAGE_PACKAGES = new Set(['quicktrace', '@quicktrace/core', '@quicktrace/overlay', '@quicktrace/react'])
-/** Imports page packages may leave outside their build: core's `stack.ts` recognises these URLs. */
 const RECOGNISED_IMPORT = /^(quicktrace|@quicktrace\/[^/]+|bippy)$/
 
 const IMPORT = /^\s*(?:import|export)\s(?:[^'"]*?\sfrom\s)?\s*["']([^."'][^"']*)["']/gm
@@ -24,7 +21,6 @@ const packageNameOf = (specifier) =>
 
 const isBuiltin = (specifier) => specifier.startsWith('node:') || builtinModules.includes(specifier)
 
-/** Packs a package and returns its manifest and built scripts as published. */
 function pack(directory, into) {
   const output = execFileSync('pnpm', ['pack', '--json', '--pack-destination', into], { cwd: directory })
   const { filename } = JSON.parse(output)

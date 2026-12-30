@@ -11,7 +11,6 @@ import { hasTimings, hostElement, isStrictMode, selfTime } from './fiber'
 import type { Aggregate, Watch } from './model'
 import { appInfo, isApp } from './registry'
 
-/** What one commit rendered, grouped by component, with what cause resolution needs. */
 export interface CommitScan {
   isTimed: boolean
   isStrict: boolean
@@ -19,9 +18,7 @@ export interface CommitScan {
   byName: Map<string, Aggregate>
   changed: Set<Fiber>
   mounted: Set<Fiber>
-  /** One fiber per component, to walk up from. */
   samples: Map<Aggregate, Fiber>
-  /** For each component, how many of its instances each app component renders. */
   owners: Map<Aggregate, Map<string, number>>
 }
 
@@ -32,8 +29,7 @@ interface Render {
 }
 
 export function scanCommit(root: FiberRoot, watches: Set<Watch>): CommitScan {
-  // Without React's profiler timer (normal production builds) every duration is 0:
-  // keep counting renders, but don't pretend to know their cost.
+  // Production React has no profiler timer, so every duration is 0.
   const scan = emptyScan(hasTimings(root.current))
   const touched = new Set<Watch>()
 
@@ -103,7 +99,6 @@ function addRender(aggregate: Aggregate, render: Render) {
   aggregate.isTrigger ||= render.trigger && aggregate.app
 }
 
-/** The nearest app component above this one with a different name. */
 function ownerOf(fiber: Fiber, component: string): string | undefined {
   for (let ancestor = fiber.return; ancestor; ancestor = ancestor.return) {
     if (!isCompositeFiber(ancestor) || !isApp(ancestor)) continue
@@ -135,7 +130,6 @@ interface RecordInWatchesOptions {
   render: Render
 }
 
-/** Adds this render to every watched element that contains it. */
 function recordInWatches({ watches, touched, fiber, aggregate, render }: RecordInWatchesOptions) {
   const host = hostElement(fiber)
   if (!host) return

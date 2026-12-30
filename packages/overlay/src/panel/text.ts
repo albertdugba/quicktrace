@@ -13,7 +13,7 @@ export function formatDetail(key: string, value: string | number | boolean): str
   return String(value)
 }
 
-/** Escapes text, then turns `code` and **bold** into HTML. Safe to inject: every `<`, `>` and `&` is escaped first. */
+/** Escapes text, then turns `code` and **bold** into HTML. */
 export function inlineCode(text: string): string {
   const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   return escaped.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')

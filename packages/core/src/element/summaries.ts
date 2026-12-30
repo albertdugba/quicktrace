@@ -23,7 +23,6 @@ export function shapeOf(element: Element): TreeShape {
     shape.nodes++
     shape.depth = Math.max(shape.depth, level)
     if (shape.nodes > MAX_COUNTED_NODES) return
-    // a pathological subtree: stop counting
     for (const child of node.children) walk(child, level + 1)
   }
 

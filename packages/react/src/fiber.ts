@@ -1,12 +1,5 @@
 import { type Fiber, isHostFiber, traverseFiber } from 'bippy'
 
-/**
- * Small fiber readers Quicktrace owns instead of depending on bippy helpers
- * that come and go between versions (0.7 removed getTimings, traverseProps,
- * traverseState, traverseContexts and getNearestHostFiber). They read the same
- * fields React DevTools reads.
- */
-
 interface Hook {
   memoizedState: unknown
   queue: unknown
@@ -32,14 +25,9 @@ type Timed = Fiber & {
 }
 
 const ClassComponent = 1
-/** React's StrictLegacyMode bit on fiber.mode. */
 const StrictLegacyMode = 0b001000
 
-/**
- * Component timings exist only when React is built with its profiler timer
- * (development and react-dom/profiling builds). In production every
- * actualDuration is 0 and treeBaseDuration is not an own property.
- */
+/** Component timings exist only when React is built with its profiler timer. */
 export function hasTimings(fiber: Fiber): boolean {
   const timedFiber = fiber as Timed
   return typeof timedFiber.actualDuration === 'number' && Object.hasOwn(timedFiber, 'treeBaseDuration')
@@ -73,11 +61,7 @@ export function changedProps(fiber: Fiber): string[] {
   return names
 }
 
-/**
- * Whether state changed. For function components only real state hooks count
- * (useState/useReducer have an update queue); effects, refs and memos store a
- * fresh object every render and would always look changed.
- */
+/** Whether state changed. */
 export function stateChanged(fiber: Fiber): boolean {
   const timedFiber = fiber as Timed
   const previousFiber = timedFiber.alternate

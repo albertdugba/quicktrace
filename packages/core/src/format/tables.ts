@@ -27,13 +27,12 @@ function profileLocation(sample: ProfileFrame): string {
   return '?'
 }
 
-/** A Markdown section: a blank line, its heading, then its lines. Nothing when it has no lines. */
+/** A Markdown section: a blank line, its heading, then its lines. */
 export const section = (heading: string, lines: string[]) => (lines.length ? ['', `### ${heading}`, ...lines] : [])
 
 const tableRow = (cells: Array<string | number>) => `| ${cells.join(' | ')} |`
 const tableHeader = (columns: string[]) => [tableRow(columns), `|${columns.map(() => '---').join('|')}|`]
 
-/** A Markdown table section, or nothing when there are no rows. */
 function tableSection<Row>(
   heading: string,
   columns: string[],

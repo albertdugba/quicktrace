@@ -1,7 +1,6 @@
 import type { Issue, IssueKind } from '@quicktrace/protocol'
 import { formatValue } from '../format-value'
 
-/** What every per-kind rule gets: the issue a fix leads with, and every issue it resolves. */
 export type FixRule<Result> = (primary: Issue, group: Issue[]) => Result
 
 export const CODE_KINDS: IssueKind[] = ['forced-reflow', 'long-frame', 'slow-render', 'slow-interaction']

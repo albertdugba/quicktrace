@@ -9,13 +9,7 @@ type TimeStamp = (
   color?: string,
 ) => void
 
-/**
- * Draws each issue occurrence on a "Quicktrace" track in the Chrome DevTools
- * Performance panel (console.timeStamp extensibility API). It only shows up
- * while a trace is recording, costs next to nothing otherwise, and lands next
- * to React's own tracks in any trace, including ones an agent records through
- * Chrome DevTools MCP.
- */
+/** Draws each issue occurrence on a "Quicktrace" track in the Chrome DevTools Performance panel. */
 export function drawOnTrack(issue: Pick<Issue, 'title' | 'severity' | 'at'>): void {
   if (!issue.at) return
 

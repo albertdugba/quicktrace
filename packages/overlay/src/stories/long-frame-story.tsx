@@ -18,7 +18,6 @@ function breakdownOf(issue: Issue): FrameBreakdown {
   }
 }
 
-/** The two app functions that spent the most time, preferring named ones. */
 function hottestFunctions(issue: Issue) {
   const busy = issue.profile?.filter((frame) => !frame.library && frame.selfMs > 0) ?? []
   const named = busy.filter((frame) => frame.functionName !== '(anonymous)')

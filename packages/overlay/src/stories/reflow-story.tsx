@@ -9,13 +9,11 @@ interface ReflowStoryProps {
   culprit: string | undefined
 }
 
-/** The first API the code read layout through: `offsetHeight`. */
 const firstReadAPI = (issue: Issue) =>
   String(issue.details.readVia ?? 'offsetHeight')
     .split(',')[0]!
     .trim()
 
-/** Frame-level detection: we know how much of the script was forced layout, not each read. */
 function RoughReflowStory({ issue, culprit }: ReflowStoryProps) {
   const script = numeric(issue, 'scriptDuration')
 
@@ -52,7 +50,6 @@ function RoughReflowStory({ issue, culprit }: ReflowStoryProps) {
   )
 }
 
-/** Line-level detection: every slow read was timed, so the count and the API are known. */
 function ExactReflowStory({ issue, culprit, reads }: ReflowStoryProps & { reads: number }) {
   return (
     <>

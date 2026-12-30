@@ -63,7 +63,6 @@ function ComponentName({ name }: { name: string }) {
   )
 }
 
-/** Value against budget at a glance: the tick is the budget, the fill is the measurement. */
 function Gauge({ issue }: { issue: Issue }) {
   const { fill, over } = gaugeFill(issue.value, issue.threshold.needsImprovement)
   return (

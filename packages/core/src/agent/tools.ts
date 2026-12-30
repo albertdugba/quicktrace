@@ -5,22 +5,19 @@ import { formatIssueForAI, formatSource, primaryLocation } from '../format'
 import { formatValue } from '../format-value'
 import type { Quicktrace } from '../index'
 
-/** What a tool call answers: text for the agent, and whether a fix check has been decided. */
 export interface AgentToolResult {
   text: string
   isError?: boolean
-  /** Set by `get_fix_check`: the check is no longer waiting. */
   isSettled?: boolean
 }
 
-/** Tools that act on one issue, by its id. */
 const ISSUE_TOOLS: Record<string, (qt: Quicktrace, id: string) => AgentToolResult> = {
   get_issue: (qt, id) => getIssue(qt, id),
   verify_fix: (qt, id) => verifyFix(qt, id),
   get_fix_check: (qt, id) => getFixCheck(qt, id),
 }
 
-/** Runs one agent tool against the live page. Unknown tools and bad arguments come back as errors. */
+/** Runs one agent tool against the live page. */
 export function runAgentTool(qt: Quicktrace, tool: string, args: Record<string, unknown>): AgentToolResult {
   if (tool === 'list_issues') return listIssues(qt, args)
 
@@ -106,7 +103,6 @@ function getFixCheck(qt: Quicktrace, id: string): AgentToolResult {
   return { text: describeFixCheck(check), isSettled: check.status !== 'waiting' }
 }
 
-// How far over budget, relative to the budget, so ms, bytes and ratios compare.
 function overBudget(issue: Issue): number {
   return issue.value / issue.threshold.needsImprovement
 }

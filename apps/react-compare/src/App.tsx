@@ -26,11 +26,10 @@ function SettingsCard() {
 const rows = Array.from({ length: 2_000 }, (_, i) => `customer-${i}`)
 
 function Row({ name }: { name: string }) {
-  blockFor(0.05) // each row is a little expensive to render
+  blockFor(0.05)
   return <li>{name}</li>
 }
 
-/** Re-renders 2,000 unmemoised rows on every keystroke: react-scan's home turf. */
 function SearchCard() {
   const [query, setQuery] = useState('')
   const shown = rows.filter((r) => r.includes(query))
@@ -79,7 +78,6 @@ function Ticker() {
   return <p>Background re-render tick: {n}</p>
 }
 
-/** A tiny client-side router, so Quicktrace's per-page tracking can be exercised. */
 function usePath() {
   const [path, setPath] = useState(location.pathname)
   useEffect(() => {
@@ -127,7 +125,6 @@ function Nav({ path, go }: { path: string; go: (to: string) => void }) {
   )
 }
 
-/** /people/:id: a profile whose details arrive late and push the page down. */
 function PersonPage({ id }: { id: string }) {
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {

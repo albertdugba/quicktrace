@@ -3,14 +3,12 @@ import type { PanelSize } from '../resize'
 import { load, type PanelStyle, save } from './persist'
 import type { AppOptions, Corner } from './types'
 
-/** Panel settings the user chose, remembered across reloads. */
 export interface Settings {
   isLive: boolean
   setLive: (isLive: boolean) => void
   corner: Corner
   setCorner: (corner: Corner) => void
   size: PanelSize
-  /** `isDone` marks the end of a drag: only then is the size saved. */
   setSize: (size: PanelSize, isDone: boolean) => void
   panelStyle: PanelStyle
   setPanelStyle: (style: PanelStyle) => void

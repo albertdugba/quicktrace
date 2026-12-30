@@ -8,7 +8,6 @@ interface IssueLinkProps {
   onSelect: (issue: Issue) => void
 }
 
-/** A compact, clickable issue row: kind icon, title, value. */
 export function IssueLink({ issue, onSelect }: IssueLinkProps) {
   return (
     <button type="button" class="qt-elissue" onClick={() => onSelect(issue)}>

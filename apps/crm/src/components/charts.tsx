@@ -1,5 +1,3 @@
-/** Small hand-rolled SVG charts. No chart library, so the costs we measure are the app's own. */
-
 export function LineChart({
   series,
   height = 180,

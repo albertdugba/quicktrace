@@ -1,8 +1,3 @@
-/**
- * Drives a framework demo app with real input and prints what Quicktrace found.
- * Usage: node scripts/run-framework.mjs <baseURL> <out-dir> <flow: vue|angular>
- */
-
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 

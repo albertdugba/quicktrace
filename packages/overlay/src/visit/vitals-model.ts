@@ -2,15 +2,11 @@ import type { Capabilities, RouteStats, VitalsSnapshot } from '@quicktrace/core'
 
 export type Rating = 'good' | 'needs-improvement' | 'poor'
 
-/** One Core Web Vital, named for what it means to a visitor. */
 export interface FriendlyVital {
   key: 'inp' | 'cls' | 'lcp'
   short: string
-  /** What it measures, in a visitor's words. */
   meaning: string
-  /** The value as shown, or why there is none yet. */
   text: string
-  /** The measured value itself, when there is one. */
   value?: number
   rating?: Rating
 }
@@ -29,7 +25,7 @@ const formatDuration = (value: number) => (value >= 1000 ? `${(value / 1000).toF
 
 const lcpPending = (isSettled: boolean) => (isSettled ? 'Not reported' : 'Waiting…')
 
-/** Responsiveness, visual stability and loading for a route (or all routes), rated against web.dev's budgets. */
+/** Responsiveness, visual stability and loading for a route. */
 export function friendlyVitals(
   route: string,
   routes: RouteStats[],
@@ -40,8 +36,7 @@ export function friendlyVitals(
   const inp = Math.max(0, ...list.map((stats) => stats.inp))
   const cls = Math.max(0, ...list.map((stats) => stats.cls))
   const lcp = list.find((stats) => stats.lcp !== undefined)?.lcp ?? (route === 'all' ? vitals.lcp?.value : undefined)
-  // The browser stops looking for the largest paint at the first input, so after one it will never arrive.
-  // It may never report one at all, for instance when the page loaded in a background tab.
+  // The browser stops looking for the largest paint at the first input.
   const isLcpSettled = list.some((stats) => stats.interactions > 0)
 
   return [

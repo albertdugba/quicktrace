@@ -1,6 +1,5 @@
 import { idName, isComponentName, type Node } from './ast'
 
-/** A top-level component: its name and the lines it spans. */
 export type ComponentSpan = [name: string, startLine: number, endLine: number]
 
 /** Function, class and `const X = …` components declared at the module's top level, exported or not. */
@@ -33,11 +32,7 @@ function componentsIn(declaration: Node | null): ComponentSpan[] {
 
 const spanOf = (name: string, node: Node): ComponentSpan => [name, node.loc!.start.line, node.loc!.end.line]
 
-/**
- * Code appended to the module that registers its components at runtime: line spans
- * per file (so a timer callback or helper is credited to the component it lives in),
- * and each component object → its definition (so adapters can tell app from library).
- */
+/** Code appended to the module that registers its components at runtime. */
 export function componentRegistry(components: ComponentSpan[], file: string): string {
   const fileKey = JSON.stringify(file)
   const spans = JSON.stringify(components)

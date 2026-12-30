@@ -55,7 +55,6 @@ describe('buildStrip', () => {
 
     const { blocks } = buildStrip(frames, [], 'all')
 
-    // 100 + 50 idle + 100 + 80 squeezed + 100 = 430
     expect(blocks.map((right) => Math.round(right.left * 430))).toEqual([0, 150, 330])
     expect(blocks.map((right) => right.afterBreak)).toEqual([false, false, true])
   })

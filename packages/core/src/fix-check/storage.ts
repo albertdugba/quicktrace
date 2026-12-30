@@ -10,7 +10,6 @@ export function loadChecks(): FixCheck[] {
 }
 
 export function saveChecks(checks: FixCheck[]): void {
-  // Settled checks go first when the list is full: waiting ones still have work to do.
   const kept = [...checks]
     .sort(
       (left, right) =>

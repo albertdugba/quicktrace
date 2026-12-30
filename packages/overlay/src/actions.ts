@@ -1,9 +1,6 @@
 import type { SourceLocation } from '@quicktrace/core'
 
-/**
- * Opens a source location in the developer's editor through the dev server
- * (Vite ships `/__open-in-editor`). Falls back to copying the path.
- */
+/** Opens a source location in the developer's editor through the dev server. */
 export async function openInEditor(location: SourceLocation): Promise<boolean> {
   const target = `${location.file}:${location.line}:${location.column}`
 

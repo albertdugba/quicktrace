@@ -14,12 +14,10 @@ import type { Corner } from '../app/types'
 import type { Theme } from '../theme'
 import type { LastVisit } from '../visit/last-visit'
 
-/** 'current' follows the page you're on; 'all' shows every page; otherwise a route. */
 export type Scope = string
 
 export interface PanelProps {
   issues: Issue[]
-  /** Recent long frames on the main thread. */
   frames: ThreadFrame[]
   routes: RouteStats[]
   currentRoute: string
@@ -35,11 +33,8 @@ export interface PanelProps {
   onHover: (issue: Issue | null) => void
   onReveal: (issue: Issue) => void
   onIgnore: (issue: Issue) => void
-  /** Checks of whether an edit fixed an issue, newest first. */
   fixChecks: FixCheck[]
-  /** Each page's vitals from the previous page load, to show what changed. */
   lastVisit?: LastVisit
-  /** The coding agent's latest tool call in this page, if one has called. */
   agentCall?: AgentCall
   onCheckFix: (issue: Issue) => void
   onDismissCheck: (id: string) => void
@@ -53,11 +48,8 @@ export interface PanelProps {
   onFocusClear: () => void
   onFocusElement: (element: Element) => void
   watchElement: (element: Element) => ElementWatch
-  /** The page elements an issue was seen on, still in the document. */
   elementsFor: (id: string) => Element[]
-  /** What happened on the page: loading, interactions, shifts. */
   timeline: TimelineSnapshot
-  /** When the current route's visit began, on the performance timeline. */
   visitStart: number
   panelStyle: PanelStyle
   onPanelStyle: (style: PanelStyle) => void

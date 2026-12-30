@@ -6,7 +6,6 @@ import { rate } from './thresholds'
 
 export type IssueInput = Omit<Issue, 'id' | 'severity' | 'firstSeen' | 'lastSeen' | 'count'>
 
-/** Visual evidence that can't be serialised: live elements and rects at the time. */
 export interface Evidence {
   elements: WeakRef<Element>[]
   shifts?: Array<{ previous: Rect; current: Rect; scrollX: number; scrollY: number }>
@@ -18,12 +17,10 @@ export type StoreEvent =
   | { type: 'removed'; id: string }
   | { type: 'cleared' }
 
-/** One observation of a problem, whether or not it was over budget. */
 export interface Measurement {
   fingerprint: string
   kind: Issue['kind']
   page: string
-  /** Source file it was traced to, when known. */
   file?: string
   value: number
   isOverBudget: boolean
@@ -32,23 +29,15 @@ export interface Measurement {
 
 export interface StoreOptions {
   maxIssues?: number
-  /** Called for every occurrence that is over budget (e.g. to draw it on a DevTools track). */
   onOccurrence?: (input: IssueInput & { severity: Issue['severity'] }) => void
   now?: () => number
-  /**
-   * When an occurrence happened, for `firstSeen`/`lastSeen`. Collectors report
-   * in batches, so the time of the report would squash a recurring problem's
-   * occurrences together. Default: when it is reported.
-   */
   timeOf?: (input: IssueInput) => number
 }
 
-/** Fills in the owning component, and scopes the fingerprint to the page unless the issue is about a file. */
 function normalizeInput(raw: IssueInput): IssueInput {
   const owner = !raw.component && !raw.element?.component ? ownerComponent(raw) : undefined
   const withOwner = owner ? { ...raw, component: owner } : raw
 
-  // The same problem on two routes is two issues; a heavy file is one issue wherever it loads.
   const isPageIndependent = raw.kind === 'heavy-resource' || raw.kind === 'render-blocking'
 
   return isPageIndependent ? withOwner : { ...withOwner, fingerprint: `${raw.page}|${raw.fingerprint}` }
@@ -83,7 +72,6 @@ export class IssueStore {
     this.onOccurrence = options.onOccurrence
   }
 
-  /** Records an observation. Returns the issue, or null when within budget or ignored. */
   report(raw: IssueInput, evidence?: Evidence): Issue | null {
     const input = normalizeInput(raw)
     if (this.ignored.has(input.fingerprint)) return null
@@ -105,7 +93,6 @@ export class IssueStore {
   }
 
   private recordRepeat(existing: Issue, input: IssueInput, severity: Severity, now: number, evidence?: Evidence) {
-    // Ties refresh the evidence too: a later repeat may carry better attribution.
     const isWorse = input.value >= existing.value
     const repeat = { lastSeen: now, count: existing.count + 1 }
     const updated: Issue = isWorse
@@ -146,7 +133,6 @@ export class IssueStore {
     return this.issues.get(id)
   }
 
-  /** Live elements still attached to the document for an issue. */
   elementsFor(id: string): Element[] {
     const refs = this.evidence.get(id)?.elements ?? []
     return refs.map((ref) => ref.deref()).filter((element): element is Element => !!element?.isConnected)
@@ -156,7 +142,6 @@ export class IssueStore {
     return this.evidence.get(id)?.shifts
   }
 
-  /** Hides this issue and any future repeat of it (same fingerprint). */
   ignore(id: string): void {
     const issue = this.issues.get(id)
     if (!issue) return
@@ -187,7 +172,6 @@ export class IssueStore {
     return () => this.listeners.delete(listener)
   }
 
-  /** Hears every measurement, within budget too: fix checks need the value after a fix. */
   onMeasurement(listener: (measurement: Measurement) => void): () => void {
     this.measurementListeners.add(listener)
     return () => this.measurementListeners.delete(listener)

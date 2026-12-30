@@ -1,4 +1,3 @@
-/** The floating panel: placement, open animation, resize handles, menus. */
 export const panelShell = /* css */ `
 .qt-panel-wrap { position: fixed; pointer-events: none; width: min(var(--qt-w, 720px), calc(100vw - 24px)); }
 /* The mascot always rides the panel's top edge, on the side of its corner. */

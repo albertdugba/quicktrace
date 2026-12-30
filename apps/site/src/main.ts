@@ -7,7 +7,6 @@ const TRACE_CAPTIONS = {
   fixed: 'The same click after the fix: arrange() reads every height first, then writes, and the frame is gone.',
 }
 
-/** Copies `data-copy` to the clipboard and confirms it in the button's state label for a moment. */
 function setUpCopyButtons() {
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     const state = button.querySelector('.copy-state')
@@ -30,7 +29,6 @@ function setUpCopyButtons() {
   }
 }
 
-/** The hero's trace switches between the slow click and the same click after the fix. */
 function setUpFixToggle() {
   const trace = document.querySelector<HTMLElement>('.trace')
   const toggle = document.querySelector<HTMLButtonElement>('[data-fix-toggle]')
@@ -47,7 +45,6 @@ function setUpFixToggle() {
   })
 }
 
-/** The agent setup tabs: one shows its config; arrow keys move between tabs, as the ARIA tabs pattern expects. */
 function setUpTabs() {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
 
@@ -78,7 +75,6 @@ function setUpTabs() {
   })
 }
 
-/** Loads the live panel after the page is up, so the still image carries the first paint. */
 function setUpHeroPanel() {
   const container = document.querySelector<HTMLElement>('[data-showcase]')
   if (!container) return

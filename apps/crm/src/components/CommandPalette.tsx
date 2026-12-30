@@ -27,10 +27,6 @@ const PAGES = [
   ['Settings', '/settings'],
 ] as const
 
-/**
- * Fuzzy match the way it's often written: build a regex per query character,
- * test every entity on every keystroke, no debounce, no index.
- */
 function fuzzy(text: string, query: string): number {
   if (!query) return 0
   const pattern = new RegExp(

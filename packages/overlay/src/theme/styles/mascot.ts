@@ -1,4 +1,3 @@
-/** The Tracer: a flat SVG sheriff's head; the star on its hat is the status light. */
 export const mascot = /* css */ `
 .qt-mascot-art { position: relative; display: block; flex: none; }
 .qt-mascot-art svg { display: block; overflow: visible; }

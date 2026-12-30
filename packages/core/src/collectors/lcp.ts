@@ -6,7 +6,6 @@ import { routes } from '../routes'
 import { withElementSnippet } from '../sourcemap'
 import type { CollectorContext } from './context'
 
-// Dev sessions often never "end", so also settle after the page goes quiet.
 const SETTLE_AFTER_MS = 5000
 
 function loadBreakdown(entry: LCPEntry) {
@@ -48,8 +47,7 @@ export function collectLCP(context: CollectorContext): () => void {
   let isDone = false
 
   const paintObserver = new PerformanceObserver((list) => {
-    // Quicktrace's own UI (the mascot image) can be a paint candidate on light
-    // pages; it must never stand in for the app's largest paint.
+    // Quicktrace's own UI can be a paint candidate on light pages.
     const entries = (list.getEntries() as LCPEntry[]).filter((entry) => !isOwnNode(entry.element))
     latest = entries[entries.length - 1] ?? latest
   })

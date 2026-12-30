@@ -24,7 +24,6 @@ export function useLabelTips(root: RefObject<HTMLElement | null>, api: TipApi) {
       if (target && !(movedTo && target.contains(movedTo))) api.close()
     }
 
-    // Pressing the button is the answer to the hint: get out of the way.
     const press = (event: Event) => tipTargetOf(event) && api.close(true)
 
     const listeners: Array<[string, (event: Event) => void]> = [

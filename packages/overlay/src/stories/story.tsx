@@ -15,15 +15,9 @@ import { ShiftStory } from './shift-story'
 interface StoryProps {
   issue: Issue
   title?: string
-  /** Leave out the section and its heading, for a pane that labels the story itself. */
   isBare?: boolean
 }
 
-/**
- * "What happened", told as a short sequence over a diagram drawn to scale.
- * Neutral tones for normal work; the severity colour only on the part that
- * went wrong, so the eye lands on the problem first.
- */
 export function Story({ issue, title = 'What happened', isBare }: StoryProps) {
   const body = storyFor(issue)
   if (!body) return null

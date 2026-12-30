@@ -6,7 +6,6 @@ import type { Gesture, InteractionSignal } from './rules'
 
 const MAX_INTERACTIONS = 50
 
-// Work batched after a handler (reflow sites flush on a timer) can end a little after the interaction.
 const GESTURE_SLACK_MS = 50
 
 /** The interaction the problem happened inside, if its element is still on the page. */
@@ -32,7 +31,6 @@ function matches(target: Element, selector: string): boolean {
   }
 }
 
-/** Selectors of the elements that waiting checks need the user to use again. */
 function waitingSelectors(checks: Iterable<FixCheck>): string[] {
   return [...checks].flatMap((check) =>
     check.status === 'waiting' && 'selector' in check.trigger && check.trigger.selector ? [check.trigger.selector] : [],

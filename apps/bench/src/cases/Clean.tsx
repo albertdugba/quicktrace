@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-/** Control: small, well-behaved page. A good tool reports nothing here. */
 export function Clean() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')

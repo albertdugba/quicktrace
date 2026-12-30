@@ -10,7 +10,6 @@ export function annotateHTML(html: string, file: string): string {
 
   const position = positionsIn(html)
   const edits = new MagicString(html)
-  // Tags inside comments and raw-text blocks aren't elements: blank them out in a copy we scan.
   const scannable = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, (match) =>
     ' '.repeat(match.length),
   )

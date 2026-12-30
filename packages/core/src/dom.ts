@@ -1,11 +1,8 @@
 import type { ElementRef, Rect, SourceLocation } from '@quicktrace/protocol'
 
-/** Tag name of the overlay host element. Collectors ignore anything inside it. */
 export const HOST_TAG = 'quicktrace-root'
 
-/** Attribute the build plugin adds to elements: `data-qt-src="src/App.tsx:12:5"`. */
 export const SOURCE_ATTR = 'data-qt-src'
-/** Attribute naming the component that rendered the element: `data-qt-comp="SettingsForm"`. */
 export const COMPONENT_ATTR = 'data-qt-comp'
 
 export function isOwnNode(node: Node | null | undefined): boolean {
@@ -37,11 +34,7 @@ export function componentOf(element: Element): string | undefined {
   return element.closest(`[${COMPONENT_ATTR}]`)?.getAttribute(COMPONENT_ATTR) ?? hostComponentOf(element)
 }
 
-/**
- * Without build annotations, the nearest custom-element host names the
- * component: Angular's `<app-order-list>`, a Lit or Stencil `<x-date-picker>`.
- * The prefix (`app-`, `x-`) is dropped: `<app-order-list>` → `OrderList`.
- */
+/** Without build annotations, the nearest custom-element host names the component. */
 export function hostComponentOf(element: Element): string | undefined {
   for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
     const tag = ancestor.tagName.toLowerCase()
@@ -109,7 +102,6 @@ export function labelFor(element: Element): string {
 
   if (fieldName) return `${tag} "${fieldName.slice(0, 40)}"`
   if (!TEXT_TAGS.has(tag) && tag !== 'img') {
-    // Containers: their text is everything inside, which makes a useless label.
     const cls = [...element.classList].filter((className) => !className.startsWith('qt-'))[0]
     const name = elementName(tag, element.id, cls)
     return component && element.getAttribute(COMPONENT_ATTR) === component ? `<${component}> ${name}` : name
@@ -127,7 +119,6 @@ export function labelFor(element: Element): string {
 
 const FIELD_TAGS = new Set(['input', 'textarea', 'select'])
 
-// Fields have no text of their own; these are what a person would call them.
 function fieldNameOf(element: Element): string | undefined {
   const name =
     element.getAttribute('aria-label') ?? element.getAttribute('placeholder') ?? element.getAttribute('name') ?? ''

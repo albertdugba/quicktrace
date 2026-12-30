@@ -24,7 +24,6 @@ interface FlyOptions {
 
 /** Animates `el` from `from` to its place at `to`, or back out when returning. */
 export function fly({ element, from, to, isReturning }: FlyOptions): Animation {
-  // Hover lean and idle drift would add to the flight's transform and wobble it.
   element.classList.add('flying')
   const animation = element.animate(flightFrames(from, to, isReturning), {
     duration: isReturning ? FLY_BACK_MS : FLY_IN_MS,

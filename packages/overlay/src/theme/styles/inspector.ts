@@ -1,4 +1,3 @@
-/** Status bar and the issue inspector. */
 export const inspector = /* css */ `
 /* Status bar */
 .qt-status { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px; flex: none; background: var(--bg); border-top: 1px solid var(--border); font-size: 12px; }
