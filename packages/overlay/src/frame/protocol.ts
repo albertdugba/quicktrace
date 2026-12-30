@@ -52,7 +52,9 @@ export type PanelAction =
   | { type: 'panel-style'; style: PanelStyle }
   | { type: 'theme'; theme: Theme }
 
-export type FrameMessage = { channel: typeof CHANNEL } & ({ kind: 'ready' } | { kind: 'action'; action: PanelAction })
+type FrameEvent = { kind: 'ready' } | { kind: 'drawn' } | { kind: 'action'; action: PanelAction }
+
+export type FrameMessage = { channel: typeof CHANNEL } & FrameEvent
 
 export interface PageMessage {
   channel: typeof CHANNEL
@@ -60,7 +62,7 @@ export interface PageMessage {
   state: PanelState
 }
 
-export const frameMessage = (message: { kind: 'ready' } | { kind: 'action'; action: PanelAction }): FrameMessage => ({
+export const frameMessage = (message: FrameEvent): FrameMessage => ({
   channel: CHANNEL,
   ...message,
 })

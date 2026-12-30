@@ -5,8 +5,8 @@ const ARC_LIFT_PX = 18
 
 /** Keyframes for the Tracer's hop between the dock and the panel's edge: a short arc through the midpoint. */
 export function flightFrames(from: DOMRect, to: DOMRect, isReturning: boolean): Keyframe[] {
-  const deltaX = from.left - to.left
-  const deltaY = from.top - to.top
+  const deltaX = from.left + from.width / 2 - (to.left + to.width / 2)
+  const deltaY = from.top + from.height / 2 - (to.top + to.height / 2)
   const scale = from.width / to.width
   const away = `translate(${deltaX}px, ${deltaY}px) scale(${scale})`
   const mid = `translate(${deltaX * 0.5}px, ${deltaY * 0.5 - ARC_LIFT_PX}px) scale(${(1 + scale) / 2})`

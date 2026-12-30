@@ -19,11 +19,12 @@ export const dock = /* css */ `
   display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px 0 42px;
   border-radius: 999px; background: var(--tr-ink); color: var(--tr-bone);
   box-shadow: 0 0 0 1px var(--tr-rim), var(--float-shadow);
-  animation: qt-bubble-in 240ms var(--ease) both; --bubble-from: -14px;
+  animation: qt-bubble-in 240ms var(--ease) backwards; --bubble-from: -14px;
+  transition: opacity 140ms ease;
 }
-/* One silhouette: no outline where the head meets its capsule, and no trace: the star carries the status. */
+.qt-bubble.away { opacity: 0; visibility: hidden; transition: none; }
+/* One silhouette: no outline where the head meets its capsule; the star carries the status. */
 .qt-mascot-btn .qt-tr-shell { stroke: none; }
-.qt-mascot-btn .qt-tr-trail { display: none; }
 .qt-bubble .qt-summary { height: 30px; gap: 12px; padding: 0 10px; border-radius: 999px; }
 .qt-bubble .qt-count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .qt-bubble .qt-summary:hover, .qt-bubble .btn-icon:hover { background: rgb(236 231 222 / 0.1); color: var(--tr-bone); }
@@ -33,7 +34,7 @@ export const dock = /* css */ `
 .qt-bubble .qt-vsep { background: rgb(236 231 222 / 0.18); }
 .right .qt-bubble { margin: 0 -44px 3px 0; padding: 0 42px 0 6px; --bubble-from: 14px; }
 .top .qt-bubble { margin-bottom: 0; margin-top: 21px; }
-/* On the right, the Tracer faces its pill and its trace trails outward. */
+/* On the right, the Tracer faces its pill. */
 .right .qt-mascot-btn .qt-tracer svg, .right .qt-perch .qt-tracer svg { transform: scaleX(-1); }
 @keyframes qt-bubble-in { from { opacity: 0; transform: translateX(var(--bubble-from, -14px)); } }
 .qt-summary { display: flex; align-items: center; gap: 10px; height: 28px; padding: 0 8px; border-radius: 6px; transition: background 120ms ease; }

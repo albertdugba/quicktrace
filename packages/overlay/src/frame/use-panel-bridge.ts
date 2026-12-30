@@ -1,23 +1,30 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useRef } from 'preact/hooks'
+import type { FrameStatus } from '../app/use-warm-frame'
 import { isPanelMessage, type PanelAction, type PanelState, pageMessage } from './protocol'
 
-// A frame that hasn't said hello by now isn't coming: the dev server may not answer on the other host.
+// A frame that hasn't drawn by now isn't coming: the dev server may not answer on the other host.
 const READY_TIMEOUT_MS = 4000
 
-export type BridgeStatus = 'loading' | 'ready' | 'failed'
+interface PanelBridgeOptions {
+  url: string
+  state: PanelState
+  isShown: boolean
+  onAction: (action: PanelAction) => void
+  onStatus: (status: FrameStatus) => void
+}
 
 /**
  * Page side of the framed panel: posts the latest state at most once per
- * animation frame, and hands the frame's actions to `onAction`.
+ * animation frame while the panel shows, and hands the frame's actions to `onAction`.
  */
-export function usePanelBridge(url: string, state: PanelState, onAction: (action: PanelAction) => void) {
+export function usePanelBridge(options: PanelBridgeOptions) {
   const frame = useRef<HTMLIFrameElement>(null)
-  const [status, setStatus] = useState<BridgeStatus>('loading')
-  const latest = useRef({ state, onAction })
+  const latest = useRef(options)
+  const hasDrawn = useRef(false)
   const pending = useRef(0)
-  const frameOrigin = new URL(url).origin
+  const frameOrigin = new URL(options.url).origin
 
-  latest.current = { state, onAction }
+  latest.current = options
 
   const post = () => {
     pending.current = 0
@@ -27,18 +34,18 @@ export function usePanelBridge(url: string, state: PanelState, onAction: (action
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== frameOrigin || event.source !== frame.current?.contentWindow) return
-      if (!isPanelMessage(event.data) || !('kind' in event.data)) return
+      if (!isPanelMessage(event.data)) return
 
-      if (event.data.kind === 'ready') {
-        setStatus('ready')
-        post()
+      if (event.data.kind === 'ready') post()
+      if (event.data.kind === 'drawn') {
+        hasDrawn.current = true
+        latest.current.onStatus('ready')
       }
       if (event.data.kind === 'action') latest.current.onAction(event.data.action)
     }
-    const timer = setTimeout(
-      () => setStatus((current) => (current === 'loading' ? 'failed' : current)),
-      READY_TIMEOUT_MS,
-    )
+    const timer = setTimeout(() => {
+      if (!hasDrawn.current) latest.current.onStatus('failed')
+    }, READY_TIMEOUT_MS)
 
     addEventListener('message', onMessage)
     return () => {
@@ -49,8 +56,8 @@ export function usePanelBridge(url: string, state: PanelState, onAction: (action
   }, [frameOrigin])
 
   useEffect(() => {
-    if (status === 'ready' && !pending.current) pending.current = requestAnimationFrame(post)
+    if (options.isShown && hasDrawn.current && !pending.current) pending.current = requestAnimationFrame(post)
   })
 
-  return { frame, status }
+  return frame
 }

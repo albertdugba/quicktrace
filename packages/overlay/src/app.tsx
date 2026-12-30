@@ -18,6 +18,7 @@ import { useMascotState } from './app/use-mascot-state'
 import { usePanelFlight } from './app/use-panel-flight'
 import { useSelection } from './app/use-selection'
 import { useSettings } from './app/use-settings'
+import { useWarmFrame } from './app/use-warm-frame'
 import { panelFrameURL } from './frame/frame-url'
 import type { HighlightLayer } from './highlights'
 import { Inspector } from './inspector'
@@ -44,6 +45,13 @@ export function App({ qt, layer, options }: AppProps) {
 
   const activity = useActivity(() => panel.isOpen || isInspecting)
   const panel = usePanelFlight(activity.wake)
+  const frame = useWarmFrame(frameURL)
+  const open = useCallback(() => frame.whenSettled(panel.show), [frame.whenSettled, panel.show])
+  const toggle = () => (panel.isOpen && !panel.isClosing ? panel.hide() : open())
+  const onReach = () => {
+    activity.wake()
+    frame.warm()
+  }
   const feed = useFeed(qt, layer, { isLive: settings.isLive, onActivity: activity.wake })
   const lastVisit = useLastVisit(feed.routes)
   const isShowing = panel.isOpen && !panel.isClosing
@@ -59,11 +67,11 @@ export function App({ qt, layer, options }: AppProps) {
   )
 
   const dockDrag = useDockDrag({
-    onTap: panel.toggle,
+    onTap: toggle,
     onDrop: (at) => settings.setCorner(nearestCorner(at)),
   })
 
-  useHotkeys({ isOpen: panel.isOpen, isInspecting, show: panel.show, hide: panel.hide, toggleInspect })
+  useHotkeys({ isOpen: panel.isOpen, isInspecting, show: open, hide: panel.hide, toggleInspect })
 
   const issues = useMemo(() => [...feed.issues].sort(byUrgency), [feed.issues])
   const selected = feed.issues.find((issue) => issue.id === selection.selectedId) ?? null
@@ -85,12 +93,14 @@ export function App({ qt, layer, options }: AppProps) {
 
   return (
     <TipProvider>
-      {panel.isOpen && (
+      {(panel.isOpen || frame.isMounted) && (
         <PanelFrame
           size={settings.size}
           onSize={settings.setSize}
           perch={panel.perch}
           frameURL={frameURL}
+          frame={frame}
+          isOpen={panel.isOpen}
           mood={mood}
           light={light}
           panel={{
@@ -142,10 +152,11 @@ export function App({ qt, layer, options }: AppProps) {
         mood={mood}
         light={light}
         isOpen={panel.isOpen}
+        isClosing={panel.isClosing}
         isInspecting={isInspecting}
-        onToggle={panel.toggle}
+        onToggle={toggle}
         onInspect={toggleInspect}
-        onWake={activity.wake}
+        onWake={onReach}
       />
     </TipProvider>
   )

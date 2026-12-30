@@ -18,7 +18,7 @@ const aCheck = (overrides: Partial<FixCheck>): FixCheck => ({
 })
 
 describe('progressOf', () => {
-  it('adds up the time fixes took off and counts checks still waiting', () => {
+  it('adds up the time fixes took off, down to the budget when there is no new measurement', () => {
     const progress = progressOf(
       [
         aCheck({ id: 'a', before: 900, after: 100 }),
@@ -27,8 +27,8 @@ describe('progressOf', () => {
       ],
       '/',
     )
-    expect(progress).toEqual({ fixed: 2, checking: 1, savedMs: 1400 })
-    expect(progressText(progress)).toBe('2 fixed · −1.40s · 1 checking')
+    expect(progress).toEqual({ fixed: 2, checking: 1, savedMs: 1200 })
+    expect(progressText(progress)).toBe('2 fixed · −1.20s · 1 checking')
   })
 
   it('leaves out other pages and fixes that were not measured in time', () => {

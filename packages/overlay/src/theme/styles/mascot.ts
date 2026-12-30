@@ -1,4 +1,4 @@
-/** The Tracer: a flat SVG sheriff's head; the star on its hat and its trace are the status light. */
+/** The Tracer: a flat SVG sheriff's head; the star on its hat is the status light. */
 export const mascot = /* css */ `
 .qt-mascot-art { position: relative; display: block; flex: none; }
 .qt-mascot-art svg { display: block; overflow: visible; }
@@ -18,16 +18,13 @@ export const mascot = /* css */ `
 .qt-tr-lid { fill: var(--tr-ink); transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0%; }
 .qt-tr-closed, .qt-tr-happy { fill: none; stroke: var(--tr-bone); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .qt-tr-happy { stroke-width: 2.8; }
-.qt-tr-trail circle { fill: var(--tr-status); transition: fill 300ms ease; }
-.qt-tr-dash { fill: none; stroke: var(--tr-status); stroke-width: 3; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0.85; transition: stroke 300ms ease; }
 
 .qt-body { transform-box: fill-box; transform-origin: 50% 100%; animation: qt-breathe 4.2s ease-in-out infinite; }
 .qt-tr-look { transform-box: view-box; animation: qt-glance 7s ease-in-out infinite; }
 .qt-tr-lid { animation: qt-blink 5.5s ease-in-out infinite; }
 
-/* Scanning: the eye darts and the trace runs. */
+/* Scanning: the eye darts. */
 .mood-scanning .qt-tr-look { animation: qt-dart 1.3s ease-in-out infinite; }
-.mood-scanning .qt-tr-dash, .mood-inspecting .qt-tr-dash { animation: qt-trace 0.9s linear infinite; }
 /* Alert: a hop and a "!". Severe: a jitter, eye darting. */
 .mood-alert .qt-body { animation: qt-hop 700ms var(--ease) 1, qt-breathe 4.2s ease-in-out 700ms infinite; }
 .mood-severe .qt-body { animation: qt-shudder 600ms ease-in-out 1, qt-breathe 3s ease-in-out 600ms infinite; }
@@ -46,7 +43,6 @@ export const mascot = /* css */ `
 .mood-celebrating .qt-body { animation: qt-cheer 900ms var(--ease-spring) 2; }
 .mood-sleeping .qt-tr-closed { opacity: 1; }
 .mood-sleeping .qt-body { animation: qt-doze 4.8s ease-in-out infinite; }
-.mood-sleeping .qt-tr-dash { opacity: 0.4; }
 .mood-sleeping .qt-tr-hat { transform: translateY(9%) rotate(-5deg); }
 
 /* Effects, flat and in the palette. */
@@ -70,7 +66,6 @@ export const mascot = /* css */ `
 @keyframes qt-glance { 0%, 38%, 100% { transform: translate(0, 0); } 45%, 70% { transform: translate(-2.4px, 0.6px); } 76%, 92% { transform: translate(1px, -0.6px); } }
 @keyframes qt-dart { 0%, 100% { transform: translate(-3px, 0); } 50% { transform: translate(2.5px, 0.4px); } }
 @keyframes qt-blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
-@keyframes qt-trace { to { stroke-dashoffset: -12; } }
 @keyframes qt-hop { 35% { transform: translateY(-12%) scale(0.96, 1.05); } 65% { transform: translateY(0) scale(1.05, 0.94); } 85% { transform: scale(0.99, 1.01); } }
 @keyframes qt-shudder { 20%, 60% { transform: translateX(-3%) rotate(-3deg); } 40%, 80% { transform: translateX(3%) rotate(3deg); } }
 @keyframes qt-pop { 0% { opacity: 0; transform: translateY(30%) scale(0.2); } 100% { opacity: 1; transform: none; } }

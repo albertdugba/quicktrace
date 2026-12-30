@@ -37,12 +37,12 @@ function Eye({ x }: { x: number }) {
 
 /**
  * The Tracer: Quicktrace's mascot, the page's sheriff. A round head under a
- * wide-brimmed hat with a star on it, and a dotted trace behind. Drawn in SVG
+ * wide-brimmed hat with a star on it. Drawn in SVG
  * so every mood is code, not an image:
  *
- * - the star and the trace are the status light (teal clear, amber needs work,
+ * - the star is the status light (teal clear, amber needs work,
  *   red poor), from the panel's own colour tokens, so it follows light/dark;
- * - idle: breathes, blinks, glances around;   scanning: darting eyes, running trace;
+ * - idle: breathes, blinks, glances around;   scanning: darting eyes;
  * - alert: a hop and a "!";                    severe: a jitter;
  * - inspecting: the eyes narrow in;            celebrating: happy eyes, sparkles;
  * - sleeping: eyes closed, slow breathing, z's.
@@ -56,11 +56,6 @@ export function Mascot({ mood, light, size }: MascotProps) {
       style={{ width: `${size}px`, height: `${size}px` }}
     >
       <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-        {/* The trace: where it has been. */}
-        <g class="qt-tr-trail">
-          <path class="qt-tr-dash" d="M5 76 H28" />
-          <circle cx="5" cy="76" r="3.2" />
-        </g>
         <g class="qt-body">
           <path
             class="qt-tr-shell"

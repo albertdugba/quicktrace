@@ -29,7 +29,7 @@ describe('overrunOf', () => {
   })
 
   it('states a ratio as itself against its budget, not as a multiple of a multiple', () => {
-    expect(overrunOf(budgeted(9.5, 'ratio', 2))).toEqual({ over: '9.5×', rest: 'against a 2× budget' })
+    expect(overrunOf(budgeted(9.5, 'ratio', 2))).toEqual({ over: 'over', rest: 'a 2× budget' })
   })
 
   it('says within when the value is under budget', () => {
@@ -57,5 +57,12 @@ describe('tipsFor', () => {
 
   it('leaves other kinds of issue alone', () => {
     expect(tipsFor({ kind: 'slow-render' }).length).toBeGreaterThan(1)
+  })
+})
+
+describe('tipsFor a slow render', () => {
+  it('leaves out advice about re-rendering when it was the first render', () => {
+    const [first] = tipsFor({ kind: 'slow-render', details: { cause: 'initial' } })
+    expect(first).toMatch(/^Virtualise/)
   })
 })

@@ -14,6 +14,7 @@ export function usePanelFlight(onOpen: () => void) {
   const dock = useRef<HTMLButtonElement>(null)
   const perch = useRef<HTMLButtonElement>(null)
   const flightFrom = useRef<DOMRect | null>(null)
+  const flightBack = useRef<Animation | null>(null)
 
   const show = useCallback(() => {
     onOpen()
@@ -28,6 +29,7 @@ export function usePanelFlight(onOpen: () => void) {
     const flight =
       element && to ? fly({ element, from: to, to: element.getBoundingClientRect(), isReturning: true }) : null
 
+    flightBack.current = flight
     setClosing(true)
 
     // Swap back to the docked Tracer only once the flight has landed on it.
@@ -44,16 +46,15 @@ export function usePanelFlight(onOpen: () => void) {
     setTimeout(finish, flight ? FLY_BACK_MS * CLOSE_FALLBACK_FLIGHTS : 0)
   }, [])
 
-  const toggle = () => (isOpen && !isClosing ? hide() : show())
-
   useLayoutEffect(() => {
     const element = perch.current
     const from = flightFrom.current
     if (!isOpen || !element || !from) return
 
     flightFrom.current = null
+    flightBack.current?.cancel()
     fly({ element, from, to: element.getBoundingClientRect(), isReturning: false })
   }, [isOpen])
 
-  return { isOpen, isClosing, show, hide, toggle, dock, perch }
+  return { isOpen, isClosing, show, hide, dock, perch }
 }

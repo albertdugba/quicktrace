@@ -122,7 +122,7 @@ export function SourceLink({ location }: { location: SourceLocation }) {
   )
 }
 
-export function CodeBlock({ location }: { location: SourceLocation }) {
+export function CodeBlock({ location, note }: { location: SourceLocation; note?: string }) {
   const snippet = location.snippet!
   return (
     <pre class="qt-code mono">
@@ -132,6 +132,7 @@ export function CodeBlock({ location }: { location: SourceLocation }) {
           <div class={`qt-line${lineNumber === location.line ? ' hit' : ''}`}>
             <span class="ln num">{lineNumber}</span>
             <span class="tx">{text || ' '}</span>
+            {note && lineNumber === location.line && <span class="cost">{note}</span>}
           </div>
         )
       })}

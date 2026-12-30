@@ -34,7 +34,10 @@ export function FrameApp({ parentOrigin, onTheme }: FrameAppProps) {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== parentOrigin || event.source !== parent) return
-      if (isPanelMessage(event.data) && event.data.kind === 'state') setState(event.data.state)
+      if (!isPanelMessage(event.data) || event.data.kind !== 'state') return
+
+      onTheme(event.data.state.theme)
+      setState(event.data.state)
     }
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && send(parentOrigin, { type: 'close' })
 
@@ -47,7 +50,10 @@ export function FrameApp({ parentOrigin, onTheme }: FrameAppProps) {
     }
   }, [parentOrigin])
 
-  useEffect(() => onTheme(state?.theme ?? 'system'), [state?.theme])
+  const hasState = state !== null
+  useEffect(() => {
+    if (hasState) parent.postMessage(frameMessage({ kind: 'drawn' }), parentOrigin)
+  }, [hasState, parentOrigin])
 
   if (!state) return null
 
@@ -58,6 +64,7 @@ export function FrameApp({ parentOrigin, onTheme }: FrameAppProps) {
   }
   const props: PanelProps = {
     ...state,
+    closing: false,
     scope,
     onScope: setScope,
     selected: state.issues.find((issue) => issue.id === selectedId) ?? null,

@@ -25,15 +25,14 @@ export interface Overrun {
 
 /**
  * "553ms over · the 100ms budget" for times and sizes, where the overrun is a quantity;
- * "3× over · the 0.1 budget" for scores; "9.5× · against a 2× budget" for ratios,
+ * "3× over · the 0.1 budget" for scores; "over · a 2× budget" for ratios,
  * where a multiple of a multiple would read as nonsense.
  */
 export function overrunOf(issue: Pick<Issue, 'value' | 'unit' | 'threshold'>): Overrun {
   const budget = issue.threshold.needsImprovement
   const budgetText = formatValue(budget, issue.unit)
   if (issue.value <= budget) return { over: 'within', rest: `the ${budgetText} budget` }
-  if (issue.unit === 'ratio')
-    return { over: formatValue(issue.value, issue.unit), rest: `against a ${budgetText} budget` }
+  if (issue.unit === 'ratio') return { over: 'over', rest: `a ${budgetText} budget` }
   if (issue.unit === 'ms' || issue.unit === 'bytes')
     return { over: `${formatValue(issue.value - budget, issue.unit)} over`, rest: `the ${budgetText} budget` }
 
@@ -63,12 +62,19 @@ function isThirdParty(url: string): boolean {
   return !LOCAL_HOSTS.has(new URL(url).hostname)
 }
 
+const isFirstRender = (details: Issue['details'] | undefined) =>
+  details?.cause === 'initial' || details?.cause === 'mount'
+
 /**
- * The general fixes for the issue's kind, minus the ones that can't apply: script advice
- * for a stylesheet, CSS advice for a script, and preconnecting to a file on your own server.
+ * The general fixes for the issue's kind, minus the ones that can't apply: re-render advice
+ * for a first render, script advice for a stylesheet, CSS advice for a script, and preconnecting to a file on your own server.
  */
-export function tipsFor(issue: Pick<Issue, 'kind' | 'resourceURL'>): string[] {
+export function tipsFor(issue: Pick<Issue, 'kind' | 'resourceURL'> & Partial<Pick<Issue, 'details'>>): string[] {
   const tips = EXPLAIN[issue.kind].fixes
+  if (issue.kind === 'slow-render' && isFirstRender(issue.details)) {
+    return tips.filter((tip) => !/re-render|Memoise/.test(tip))
+  }
+
   const url = issue.resourceURL
   if (issue.kind !== 'render-blocking' || !url) return tips
 

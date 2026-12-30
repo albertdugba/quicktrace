@@ -19,6 +19,7 @@ interface Props {
   mood: Mood
   light: Light
   isOpen: boolean
+  isClosing: boolean
   isInspecting: boolean
   onToggle: () => void
   onInspect: () => void
@@ -39,6 +40,7 @@ export function Dock(props: Props) {
       class={`qt-dock ${sides.horizontal} ${sides.vertical}${drag ? ' dragging' : ''}`}
       style={dockStyle(sides, drag)}
       onPointerEnter={props.onWake}
+      onFocusCapture={props.onWake}
     >
       <button
         type="button"
@@ -52,14 +54,14 @@ export function Dock(props: Props) {
         <Mascot mood={props.mood} light={props.light} size={DOCK_SIZE} />
       </button>
 
-      {!drag && !isOpen && <Readout {...props} />}
+      {!drag && <Readout {...props} />}
     </div>
   )
 }
 
-function Readout({ issues, routeLabel, toast, isInspecting, onToggle, onInspect }: Props) {
+function Readout({ issues, routeLabel, toast, isOpen, isClosing, isInspecting, onToggle, onInspect }: Props) {
   return (
-    <div class="qt-bubble">
+    <div class={`qt-bubble${isOpen && !isClosing ? ' away' : ''}`}>
       {toast && (
         <span class="qt-toast surface" key={toast.key}>
           Watching <b class="mono">{toast.route}</b>

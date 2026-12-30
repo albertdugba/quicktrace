@@ -24,6 +24,10 @@ export const panelShell = /* css */ `
 @keyframes qt-panel-in { from { opacity: 0; transform: translateY(var(--dy, 6px)) scale(0.97); } }
 @keyframes qt-panel-out { to { opacity: 0; transform: translateY(var(--dy, 6px)) scale(0.98); } }
 
+.qt-panel-wrap.unseen { visibility: hidden; }
+.qt-panel.resting { position: absolute; inset: 0; visibility: hidden; animation: none; }
+.qt-panel-wrap.unseen .qt-panel.resting { position: relative; }
+
 /* The panel in its own frame: the page keeps the box, shadow and animation; the frame fills it. */
 .qt-panel-iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
 

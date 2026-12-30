@@ -6,11 +6,11 @@ import { nextSelection } from '../panel/tree-model'
 import type { PanelProps } from '../panel/types'
 import type { Arrival } from './arrivals'
 import { ComponentTreeView } from './component-tree-view'
-import { groupIssues, visibleIssues } from './issue-groups'
-import { IssueRows } from './issue-rows'
+import { MomentList } from './moments/moment-list'
+import { leadIssues, type Moment } from './moments/moments'
 import { useArrivals } from './use-arrivals'
 
-type Tab = 'issues' | 'components'
+type Tab = 'fixes' | 'components'
 
 const TAB_KEY = 'quicktrace:visitTab'
 
@@ -18,22 +18,24 @@ interface Props extends PanelProps {
   route: string
   query: string
   onQuery: (query: string) => void
+  moments: Moment[]
+  shownId: string | undefined
+  onProof: (id: string) => void
 }
 
-/** The left pane: issues grouped by what went wrong, or by component. */
+/** The left pane: the visit's moments with their fixes, or the page by component. */
 export function IssuesPane(props: Props) {
-  const [tab, setTab] = useState<Tab>(() => (localStorage.getItem(TAB_KEY) as Tab) || 'issues')
-  const groups = groupIssues(props.issues, props.fixChecks, props.route)
-  const visible = visibleIssues(groups)
+  const [tab, setTab] = useState<Tab>(() => (localStorage.getItem(TAB_KEY) === 'components' ? 'components' : 'fixes'))
+  const leads = leadIssues(props.moments)
   const isFiltered = props.query.trim() !== ''
   const arrivals = useArrivals(props.issues)
-  const freshCount = [...arrivals.values()].filter((arrival) => arrival === 'new').length
+  const freshCount = leads.filter((issue) => arrivals.get(issue.id) === 'new').length
 
   const onKey = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
 
     event.preventDefault()
-    const next = nextSelection(visible, props.selected?.id, event.key)
+    const next = nextSelection(leads, leadIdOf(props), event.key)
 
     if (next) props.onSelect(next)
   }
@@ -45,8 +47,8 @@ export function IssuesPane(props: Props) {
   return (
     <>
       <div class="qt-vtabs" role="tablist">
-        <TabButton tab="issues" current={tab} onChoose={choose} count={props.issues.length} fresh={freshCount}>
-          Issues
+        <TabButton tab="fixes" current={tab} onChoose={choose} count={leads.length} fresh={freshCount}>
+          Fixes
         </TabButton>
         <TabButton tab="components" current={tab} onChoose={choose}>
           Components
@@ -66,23 +68,27 @@ export function IssuesPane(props: Props) {
           />
         </label>
       </div>
-      <Body {...props} tab={tab} groups={groups} isFiltered={isFiltered} arrivals={arrivals} onKey={onKey} />
+      <Body {...props} tab={tab} isFiltered={isFiltered} arrivals={arrivals} onKey={onKey} />
     </>
   )
 }
 
+function leadIdOf({ moments, shownId }: Props): string | undefined {
+  const fixes = moments.flatMap((moment) => moment.fixes)
+  return fixes.find((fix) => fix.issues.some((issue) => issue.id === shownId))?.primary.id
+}
+
 type BodyProps = Props & {
   tab: Tab
-  groups: ReturnType<typeof groupIssues>
   isFiltered: boolean
   arrivals: ReadonlyMap<string, Arrival>
   onKey: (event: KeyboardEvent) => void
 }
 
 function Body(props: BodyProps) {
-  if (props.groups.length === 0)
+  if (props.moments.length === 0)
     return props.isFiltered ? <div class="qt-none">No issues match.</div> : <Empty route={props.route} />
-  if (props.tab === 'issues') return <IssueRows {...props} groups={props.groups} />
+  if (props.tab === 'fixes') return <MomentList {...props} />
   return <ComponentTreeView {...props} />
 }
 
@@ -90,7 +96,7 @@ interface TabButtonProps {
   tab: Tab
   current: Tab
   count?: number
-  /** Issues that arrived in the last moment. */
+  /** Fixes that arrived in the last moment. */
   fresh?: number
   onChoose: (tab: Tab) => void
   children: string

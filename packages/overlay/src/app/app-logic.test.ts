@@ -70,12 +70,12 @@ describe('layout', () => {
 })
 
 describe('flightFrames', () => {
-  const rect = (left: number, top: number, width: number) => ({ left, top, width }) as DOMRect
+  const rect = (left: number, top: number, width: number) => ({ left, top, width, height: width }) as DOMRect
 
-  it('starts at the origin and lands in place, arcing up through the middle', () => {
+  it('starts centred on the origin and lands in place, arcing up through the middle', () => {
     const frames = flightFrames(rect(100, 500, 64), rect(0, 100, 84), false)
-    expect(frames[0]!.transform).toBe(`translate(100px, 400px) scale(${64 / 84})`)
-    expect(frames[1]!.transform).toMatch(/^translate\(50px, 182px\)/)
+    expect(frames[0]!.transform).toBe(`translate(90px, 390px) scale(${64 / 84})`)
+    expect(frames[1]!.transform).toMatch(/^translate\(45px, 177px\)/)
     expect(frames[2]!.transform).toBe('none')
   })
 

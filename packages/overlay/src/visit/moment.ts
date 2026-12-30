@@ -44,13 +44,3 @@ export function interactionDuring(
 export function shortLabel(label: string): string {
   return /"(.+)"/.exec(label)?.[1] ?? label
 }
-
-/** 'right after you clicked "Resize boxes"', for the inspector's when line. */
-export function interactionPhrase(interaction: TimelineInteraction): string {
-  const name = shortLabel(interaction.label)
-
-  if (interaction.gesture === 'keypress') return `while you typed in ${name}`
-  if (interaction.gesture === 'click') return `right after you clicked “${name}”`
-
-  return `during a ${interaction.gesture} on ${name}`
-}

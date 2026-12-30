@@ -3,7 +3,7 @@ import { type FixCheck, formatValue } from '@quicktrace/core'
 export interface SessionProgress {
   fixed: number
   checking: number
-  /** Time taken off by fixes measured in ms; absent when none were. */
+  /** Time taken off, at least, by fixes measured in ms; absent when none were. */
   savedMs?: number
 }
 
@@ -13,7 +13,7 @@ export function progressOf(checks: FixCheck[], route: string): SessionProgress {
   const fixed = onRoute.filter((check) => check.status === 'fixed')
   const savedMs = fixed
     .filter((check) => check.unit === 'ms')
-    .reduce((sum, check) => sum + Math.max(0, check.before - (check.after ?? 0)), 0)
+    .reduce((sum, check) => sum + Math.max(0, check.before - (check.after ?? check.threshold.needsImprovement)), 0)
 
   return {
     fixed: fixed.length,

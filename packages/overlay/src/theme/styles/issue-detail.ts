@@ -1,5 +1,5 @@
 /**
- * One issue, as sections. Each fact appears once; headings stay quiet and the
+ * One fix, answer first. Each fact appears once; headings stay quiet and the
  * severity colour sits only on the part over budget.
  */
 export const issueDetail = /* css */ `
@@ -7,9 +7,10 @@ export const issueDetail = /* css */ `
 .qt-detail .qt-section h4 { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--text); }
 
 .qt-dhero { padding: 18px 18px 16px; }
-.qt-dhero .when { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 11.5px; color: var(--text-3); }
-.qt-dhero .when i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.qt-dhero h3 { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; text-wrap: balance; }
+.qt-dhero .todo { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; color: var(--text); }
+.qt-dhero .todo code { font: 550 16px var(--mono); letter-spacing: -0.03em; }
+.qt-dhero .why { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.qt-dhero .why .payoff { font-weight: 600; color: var(--good); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .qt-dhero .measure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 12px; font-size: 12.5px; color: var(--text-3); }
 .qt-dhero .big { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; color: var(--text); }
 .qt-dhero .big .unit { margin-left: 2px; font-size: 14px; font-weight: 450; }
@@ -34,27 +35,54 @@ export const issueDetail = /* css */ `
 .qt-dbrowser { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
 .qt-dbrowser .label { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 550; color: var(--text-3); }
 .qt-dbrowser p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
-.qt-dbrowser code, .qt-dtips code, .qt-dfix code { font: 11.5px var(--mono); padding: 0 3px; border-radius: 4px; background: var(--active); color: var(--text); }
+.qt-dbrowser code, .qt-dtips code, .qt-dcode .advice code { font: 11.5px var(--mono); padding: 0 3px; border-radius: 4px; background: var(--active); color: var(--text); }
 
-.qt-dcode { display: grid; gap: 8px; margin-top: 12px; }
+.qt-freeze { margin-top: 16px; }
+.qt-freeze .line { display: flex; gap: 2px; height: 10px; }
+.qt-freeze .line i { flex: 1 1 0; min-width: 3px; background: var(--border-2); }
+.qt-freeze .line i:first-child { border-radius: 4px 0 0 4px; }
+.qt-freeze .line i:last-child { border-radius: 0 4px 4px 0; }
+.qt-freeze .line i:only-child { border-radius: 4px; }
+.qt-freeze .line .poor { background: var(--poor); }
+.qt-freeze .line .needs-improvement { background: var(--warn); }
+.qt-freeze ul { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; padding: 0; list-style: none; }
+.qt-freeze li { display: grid; gap: 1px; font-size: 11.5px; color: var(--text-3); }
+.qt-freeze li b { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.qt-freeze li.poor b { color: var(--poor); }
+.qt-freeze li.needs-improvement b { color: var(--warn); }
 
-/* The specific change leads, with its payoff; the general advice for the kind follows. */
-.qt-dfix { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border-2); }
-.qt-dfix .action { font-size: 13px; font-weight: 550; line-height: 1.4; color: var(--text); }
-.qt-dfix .payoff { flex: none; font-size: 12.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
-.qt-dtips { display: grid; gap: 5px; margin: 12px 0 0; padding-left: 16px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+.qt-dcode { display: grid; gap: 8px; padding: 0 18px 18px; }
+.qt-dcode .qt-code { margin: 0; }
+.qt-dcode .cost { position: sticky; right: 0; margin: 0 -12px 0 auto; padding: 0 12px 0 16px; background: color-mix(in srgb, var(--poor) 12%, var(--bg-2)); font-weight: 600; color: var(--poor); }
+.qt-dcode .advice { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
 
-.qt-check-steps { display: grid; gap: 2px; margin: 0; padding: 6px 12px; list-style: none; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); }
-.qt-check-steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; font-size: 12.5px; color: var(--text-2); }
-.qt-check-steps .mark { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--border-2); color: var(--text-3); }
-.qt-check-steps .done .mark, .qt-check-steps .fixed .mark { background: var(--good); box-shadow: none; color: var(--bg); }
-.qt-check-steps .now { color: var(--text); }
-.qt-check-steps .now .mark { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
-.qt-check-steps .fixed, .qt-check-steps .still-slow { color: var(--text); }
-.qt-check-steps .still-slow .mark { background: color-mix(in srgb, var(--poor) 16%, transparent); box-shadow: none; color: var(--poor); }
-.qt-check-steps .btn { height: 26px; padding: 0 10px; font-size: 12px; }
-.qt-check-steps .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 550; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.qt-check-steps .pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: qt-check-pulse 1.4s ease-in-out infinite; }
+.qt-also button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: calc(100% + 16px); height: 32px; margin: 0 -8px; padding: 0 8px; border-radius: 7px; text-align: left; font-size: 12.5px; color: var(--text-2); }
+.qt-also button:hover { background: var(--hover); color: var(--text); }
+.qt-also .tile { display: grid; place-items: center; color: var(--k); }
+.qt-also .tile svg { width: 15px; height: 15px; }
+.qt-also .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qt-also .v { font-weight: 550; font-variant-numeric: tabular-nums; }
+.qt-also .v.poor { color: var(--poor); }
+.qt-also .v.needs-improvement { color: var(--warn); }
+
+.qt-evidence { border-top: 1px solid var(--border); }
+.qt-evidence > summary { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 18px; list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--text); }
+.qt-evidence > summary::-webkit-details-marker { display: none; }
+.qt-evidence > summary:hover { background: var(--hover); }
+.qt-evidence > summary svg { width: 14px; height: 14px; color: var(--text-3); transition: transform 160ms var(--ease); }
+.qt-evidence[open] > summary svg { transform: rotate(90deg); }
+.qt-evidence > summary .meta { font-weight: 400; color: var(--text-3); }
+.qt-evidence .qt-raw { border: 0; }
+.qt-evidence .qt-raw .raw-block { padding: 0 0 14px; }
+
+.qt-dtips { display: grid; gap: 5px; margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+
+.qt-checkline { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 9px 18px; flex: none; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; color: var(--text); }
+.qt-checkline i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.qt-checkline.waiting i { animation: qt-check-pulse 1.4s ease-in-out infinite; }
+.qt-checkline.still-slow i { background: var(--poor); }
+.qt-checkline.fixed i { background: var(--good); }
+.qt-checkline + .qt-vactions { border-top: 0; padding-top: 0; }
 
 .qt-vactions { display: flex; gap: 8px; padding: 10px 14px; flex: none; border-top: 1px solid var(--border); background: var(--bg); }
 .qt-vactions .btn.primary { background: var(--accent); color: var(--accent-text); }

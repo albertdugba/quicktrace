@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 
 // Below this the two panes get too narrow for their content, so they stack instead.
 export const SPLIT_AT = 680
@@ -9,9 +9,11 @@ export const LIST_KEY = 'quicktrace:split'
 /** Tracks the panel's own width: wide panels show list and inspector side by side. */
 export function useWidth(ref: { current: HTMLElement | null }): number {
   const [width, setW] = useState(0)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
+
+    setW(element.clientWidth)
 
     const resizeObserver = new ResizeObserver(([entry]) => setW(entry!.contentRect.width))
 

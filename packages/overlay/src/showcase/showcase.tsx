@@ -55,8 +55,7 @@ interface ShowcaseProps {
  * The overlay's host covers the viewport in the top layer; here it sits in the page's flow and fills its container.
  * The Tracer perches on the panel's top edge as it does in the overlay, in the room the host leaves above the panel.
  * The showcase has no page to point at, so the controls that act on the page (select an element, clear, close, the
- * corner and style menu) are hidden; everything inside the panel still works. On a white page the vitals strip reads
- * as a grey band, so in light it takes the panel's own white.
+ * corner and style menu) are hidden; everything inside the panel still works.
  */
 const SHOWCASE_CSS = `
 :host { display: block; position: relative; inset: auto; width: 100%; height: 100%; z-index: auto; pointer-events: auto; }
@@ -64,8 +63,7 @@ const SHOWCASE_CSS = `
 .qt-showcase { position: relative; box-sizing: border-box; height: 100%; padding: var(--qt-perch-room, 58px) 0 var(--qt-shadow-room, 24px); }
 .qt-showcase .qt-perch { left: 28px; bottom: calc(100% - var(--qt-perch-room, 58px) - 26px); cursor: default; }
 .qt-showcase .qt-panel { animation: none; }
-:host([data-theme="light"]) .qt-showcase .qt-vband { background: var(--bg); }
-.qt-showcase .qt-vhead > :not(.qt-anchor:has(.path)):not(.spacer) { display: none; }
+.qt-showcase .qt-vhead > :not(.qt-anchor:has(.path)):not(.qt-hvitals):not(.spacer) { display: none; }
 `
 
 const NO_OP = () => {}
