@@ -36,6 +36,8 @@ export function aFixCheck(overrides: Partial<FixCheck> = {}): FixCheck {
     before: 91,
     status: 'fixed',
     trigger: { type: 'load' },
+    measuredAt: 0,
+    errorsSince: 0,
     startedAt: 0,
     ...overrides,
   }

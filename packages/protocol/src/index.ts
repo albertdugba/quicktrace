@@ -235,11 +235,19 @@ export interface FixCheck {
   before: number
   /** Source file the problem was traced to: a recurrence of the same kind there is the same problem. */
   file?: string
-  status: 'waiting' | 'fixed' | 'still-slow'
+  /** Where the element it was measured on was rendered from, when the build plugin says. */
+  renderedIn?: string
+  /** `unverified`: the numbers look fixed, but the page broke, so they prove nothing. */
+  status: 'waiting' | 'fixed' | 'still-slow' | 'unverified'
+  /** Why the check is unverified. */
+  reason?: string
   evidence?: FixEvidence
   after?: number
   trigger: FixTrigger
-  /** Epoch ms. */
+  /** Until when the problem was being measured before the fix; errors from before then are not the edit's. Epoch ms, like the times below. */
+  measuredAt: number
+  /** Errors raised before this don't count against the fix. */
+  errorsSince: number
   startedAt: number
   settledAt?: number
 }

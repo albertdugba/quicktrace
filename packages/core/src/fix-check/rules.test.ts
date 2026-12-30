@@ -93,6 +93,10 @@ describe('applyMeasurement', () => {
     const fixed = applyMeasurement(aCheck(), 40, 2000)
     expect(applyMeasurement(fixed, 700, 3000)).toMatchObject({ status: 'still-slow', after: 700 })
   })
+
+  it('keeps an unverified check unverified when it measures within budget again', () => {
+    expect(applyMeasurement(aCheck({ status: 'unverified' }), 40, 2000).status).toBe('unverified')
+  })
 })
 
 describe('measures', () => {
@@ -175,5 +179,13 @@ describe('describeFixCheck', () => {
   it('tells the developer how to make it happen again while waiting', () => {
     const check = aCheck({ trigger: { type: 'load' }, page: '/home' })
     expect(describeFixCheck(check)).toBe('Waiting to measure again: Reload /home.')
+  })
+
+  it('says why a fix cannot be confirmed, with what was measured', () => {
+    const check = aCheck({ status: 'unverified', after: 16, reason: 'the page has a new error, “x is not defined”' })
+    expect(describeFixCheck(check)).toBe(
+      "Can't confirm the fix: the page has a new error, “x is not defined”. It measured 800ms → 16ms. " +
+        'Make sure the page works, reload it, then check again.',
+    )
   })
 })

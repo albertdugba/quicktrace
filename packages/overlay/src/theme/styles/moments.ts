@@ -32,6 +32,7 @@ export const moments = /* css */ `
 .qt-fixrow .pill { display: inline-flex; align-items: center; gap: 5px; height: 17px; margin-right: 8px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 550; }
 .qt-fixrow .pill.checking { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .qt-fixrow .pill.checking i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: qt-check-pulse 1.4s ease-in-out infinite; }
+.qt-fixrow .pill.unverified { color: var(--warn); background: color-mix(in srgb, var(--warn) 11%, transparent); }
 .qt-fixrow .pill.still-slow { color: var(--poor); background: color-mix(in srgb, var(--poor) 11%, transparent); }
 
 .qt-fixrow.proved .tile > svg { opacity: 0.55; }

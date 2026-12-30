@@ -10,6 +10,7 @@ import { collectReflows, type ReflowCapture } from './collectors/reflow'
 import { collectVitals } from './collectors/vitals'
 import { type ElementWatch, watchElement } from './element'
 import { createFixChecker, type FixChecker } from './fix-check/checker'
+import { createIssueHistory, type IssueHistory } from './issue-history'
 import { observableValue } from './observable-value'
 import { createSampler } from './profiler'
 import { type RouteTracker, routes as routeTracker } from './routes'
@@ -70,6 +71,8 @@ export interface Quicktrace {
   thread: Pick<ThreadLog, 'list' | 'subscribe'>
   /** Checks of whether an edit fixed an issue, measured on the page after the edit. */
   fixChecks: FixChecker
+  /** Issues measured before the page last reloaded and not seen since. */
+  issueHistory: IssueHistory
   /** What happened on the page (loading, interactions, shifts), for drawing a timeline. */
   timeline: Pick<Timeline, 'snapshot' | 'subscribe'>
   /** The coding agent's latest tool call in this page over MCP, recorded by the dev server bridge. */
@@ -129,7 +132,8 @@ export function start(options: StartOptions = {}): Quicktrace {
   const thread = createThreadLog()
   const store = createIssueStore(thread, options.maxIssues)
   const tracker = routeTracker()
-  const fixChecks = createFixChecker(store, () => tracker.current())
+  const issueHistory = createIssueHistory(store)
+  const fixChecks = createFixChecker(store, () => tracker.current(), issueHistory.forget)
   const timeline = createTimeline()
   const agent = createAgentActivity()
   const sampler = createSampler()
@@ -152,6 +156,7 @@ export function start(options: StartOptions = {}): Quicktrace {
     () => sampler?.stop(),
     () => tracker.stop(),
     () => fixChecks.stop(),
+    () => issueHistory.stop(),
     () => timeline.stop(),
   ]
 
@@ -166,6 +171,7 @@ export function start(options: StartOptions = {}): Quicktrace {
     watchElement: (element) => watchElement(element, { store, thresholds, renderSources }),
     thread: { list: thread.list, subscribe: thread.subscribe },
     fixChecks,
+    issueHistory,
     timeline: { snapshot: timeline.snapshot, subscribe: timeline.subscribe },
     agent,
     profiling: !!sampler,

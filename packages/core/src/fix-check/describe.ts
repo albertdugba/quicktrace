@@ -21,6 +21,11 @@ export function describeFixCheck(check: FixCheck): string {
   if (check.status === 'still-slow') {
     return `Still over budget: ${before} → ${formatValue(check.after ?? check.before, check.unit)} (budget ${budget}).`
   }
+  if (check.status === 'unverified') {
+    const measured =
+      check.after === undefined ? '' : ` It measured ${before} → ${formatValue(check.after, check.unit)}.`
+    return `Can't confirm the fix: ${check.reason}.${measured} Make sure the page works, reload it, then check again.`
+  }
   if (check.evidence === 'measured' && check.after !== undefined) {
     return `Fixed: ${before} → ${formatValue(check.after, check.unit)}, within the ${budget} budget.`
   }
@@ -33,5 +38,5 @@ function pastTrigger(trigger: FixTrigger): string {
   if (trigger.type === 'interaction') return `another ${trigger.gesture} on ${trigger.label}`
   if (trigger.type === 'recurring') return 'the time it usually takes to recur'
 
-  return 'you repeated the action'
+  return 'you next used the page'
 }

@@ -35,18 +35,22 @@ export function runAgentTool(qt: Quicktrace, tool: string, args: Record<string, 
 function listIssues(qt: Quicktrace, args: Record<string, unknown>): AgentToolResult {
   const page = typeof args.page === 'string' ? args.page : undefined
   const severity = typeof args.severity === 'string' ? args.severity : undefined
-  const issues = qt.store
-    .list()
-    .filter((issue) => (!page || issue.page === page) && (!severity || issue.severity === severity))
-    .sort((left, right) => overBudget(right) - overBudget(left))
+  const summaries = (issues: Issue[]) =>
+    issues
+      .filter((issue) => (!page || issue.page === page) && (!severity || issue.severity === severity))
+      .sort((left, right) => overBudget(right) - overBudget(left))
+      .map((issue) => summaryLine(issue, qt.fixChecks.get(issue.id)))
+  const current = summaries(qt.store.list())
+  const past = summaries(qt.issueHistory.list().map(({ issue }) => issue))
   const conditions = describeConditions(qt.capabilities())
   const header = [`Page open: ${qt.routes.current()}`, ...conditions.map((line) => `Note: ${line}`)]
 
-  if (!issues.length) return { text: [...header, '', 'No performance issues over budget.'].join('\n') }
+  const heading = current.length ? `${current.length} issue(s), worst first:` : 'No performance issues over budget.'
+  const pastLines = past.length
+    ? ['', `${past.length} from before the page last reloaded, not seen again since:`, ...past]
+    : []
 
-  const lines = issues.map((issue) => summaryLine(issue, qt.fixChecks.get(issue.id)))
-
-  return { text: [...header, '', `${issues.length} issue(s), worst first:`, ...lines].join('\n') }
+  return { text: [...header, '', heading, ...current, ...pastLines].join('\n') }
 }
 
 function summaryLine(issue: Issue, check: FixCheck | undefined): string {
@@ -64,24 +68,28 @@ function summaryLine(issue: Issue, check: FixCheck | undefined): string {
 }
 
 function getIssue(qt: Quicktrace, id: string): AgentToolResult {
-  const issue = qt.store.get(id)
+  const current = qt.store.get(id)
+  const issue = current ?? qt.issueHistory.get(id)?.issue
   const check = qt.fixChecks.get(id)
 
   if (!issue) return check ? { text: `${check.title}\n\n${describeFixCheck(check)}` } : unknownIssue(id)
 
+  const age = current ? '' : '\n\nMeasured before the page last reloaded; not seen again since.'
   const status = check ? `\n\n### Fix check\n${describeFixCheck(check)}` : ''
 
-  return { text: `${formatIssueForAI(issue, qt.capabilities())}${status}` }
+  return { text: `${formatIssueForAI(issue, qt.capabilities())}${age}${status}` }
 }
 
 function verifyFix(qt: Quicktrace, id: string): AgentToolResult {
-  const issue = qt.store.get(id)
+  const current = qt.store.get(id)
+  const past = current ? undefined : qt.issueHistory.get(id)
+  const issue = current ?? past?.issue
 
   if (!issue) {
     const check = qt.fixChecks.get(id)
     return check ? { text: describeFixCheck(check) } : unknownIssue(id)
   }
-  const check = qt.fixChecks.start(issue)
+  const check = qt.fixChecks.start(issue, past?.during)
 
   return {
     text: [
@@ -108,5 +116,8 @@ function missingId(): AgentToolResult {
 }
 
 function unknownIssue(id: string): AgentToolResult {
-  return { text: `No issue ${id} on the page now. Call list_issues for current ids.`, isError: true }
+  return {
+    text: `No issue ${id} on this page or from its recent loads. Call list_issues for current ids.`,
+    isError: true,
+  }
 }

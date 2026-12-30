@@ -10,6 +10,8 @@ export const fixChecks = /* css */ `
 .qt-check.fixed .status .dot { background: var(--good); }
 .qt-check.still-slow .status { color: var(--poor); }
 .qt-check.still-slow .status .dot { background: var(--poor); }
+.qt-check.unverified .status { color: var(--warn); }
+.qt-check.unverified .status .dot { background: var(--warn); }
 .qt-check .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; color: var(--text); }
 .qt-check .title:hover { text-decoration: underline; }
 .qt-check .detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }

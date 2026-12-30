@@ -7,6 +7,7 @@ const STATUS_LABEL: Record<FixCheck['status'], string> = {
   waiting: 'Checking',
   fixed: 'Fixed',
   'still-slow': 'Still slow',
+  unverified: 'Not verified',
 }
 
 interface FixChecksProps {

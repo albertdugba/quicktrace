@@ -66,5 +66,11 @@ function CheckPill({ check }: { check: FixCheck | undefined }) {
         still slow
       </span>
     )
+  if (check?.status === 'unverified')
+    return (
+      <span class="pill unverified" data-tip="The page may have broken, so the fix can't be confirmed">
+        not verified
+      </span>
+    )
   return null
 }

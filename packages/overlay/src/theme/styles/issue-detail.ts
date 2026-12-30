@@ -81,6 +81,7 @@ export const issueDetail = /* css */ `
 .qt-checkline i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .qt-checkline.waiting i { animation: qt-check-pulse 1.4s ease-in-out infinite; }
 .qt-checkline.still-slow i { background: var(--poor); }
+.qt-checkline.unverified i { background: var(--warn); }
 .qt-checkline.fixed i { background: var(--good); }
 .qt-checkline + .qt-vactions { border-top: 0; padding-top: 0; }
 

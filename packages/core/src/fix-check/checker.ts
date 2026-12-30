@@ -1,13 +1,19 @@
 import type { FixCheck, Issue } from '@quicktrace/protocol'
+import { SOURCE_ATTR } from '../dom'
 import type { IssueStore, Measurement } from '../store'
+import { breakageOf } from './breakage'
 import { createInteractionLog, gestureDuring } from './interactions'
-import { applyMeasurement, measures, settleByAbsence, startCheck } from './rules'
+import { createErrorLog } from './page-errors'
+import { applyMeasurement, type Gesture, measures, settleByAbsence, startCheck } from './rules'
 import { loadChecks, saveChecks } from './storage'
 import { createWatch } from './watch'
 
 export interface FixChecker {
-  /** Starts (or restarts) checking whether an edit fixed this issue. */
-  start: (issue: Issue) => FixCheck
+  /**
+   * Starts (or restarts) checking whether an edit fixed this issue. For an issue
+   * from before a reload, pass the interaction it happened inside, if any.
+   */
+  start: (issue: Issue, during?: Gesture) => FixCheck
   get: (id: string) => FixCheck | undefined
   list: () => FixCheck[]
   dismiss: (id: string) => void
@@ -19,14 +25,21 @@ export interface FixChecker {
 const measuredAt = (measurement: Measurement) =>
   measurement.at ? performance.timeOrigin + measurement.at.end : Date.now()
 
+const isRendered = (file: string) => !!document.querySelector(`[${SOURCE_ATTR}^=${JSON.stringify(`${file}:`)}]`)
+
 /**
  * Checks persist in sessionStorage, so a check started before an edit's full
  * reload is decided by what happens after it.
  */
-export function createFixChecker(store: IssueStore, currentPage: () => string): FixChecker {
+export function createFixChecker(
+  store: IssueStore,
+  currentPage: () => string,
+  onFixed: (id: string) => void = () => {},
+): FixChecker {
   const checks = new Map(loadChecks().map((check) => [check.id, check]))
   const listeners = new Set<(checks: FixCheck[]) => void>()
   const interactionLog = createInteractionLog(currentPage, () => checks.values())
+  const errorLog = createErrorLog()
   let visibleSince = Date.now()
 
   const isWaiting = () => [...checks.values()].some((check) => check.status === 'waiting')
@@ -39,13 +52,25 @@ export function createFixChecker(store: IssueStore, currentPage: () => string): 
     watch.sync(isWaiting())
   }
 
-  function update(next: FixCheck): void {
-    const previous = checks.get(next.id)
-    if (previous === next) return
+  /** Holds back a "fixed" verdict on a page that broke. */
+  function trusted(check: FixCheck): FixCheck {
+    const reason = breakageOf(check, { errors: errorLog.errors, loadedAt: performance.timeOrigin, isRendered })
+    return reason ? { ...check, status: 'unverified', reason } : check
+  }
+
+  function update(proposed: FixCheck): void {
+    const previous = checks.get(proposed.id)
+    if (previous === proposed) return
+
+    const isNewlyFixed = proposed.status === 'fixed' && previous?.status !== 'fixed'
+    const next = isNewlyFixed ? trusted(proposed) : proposed
 
     checks.set(next.id, next)
     // A fixed problem leaves the list; it comes back as a new report if it recurs.
-    if (next.status === 'fixed' && previous?.status !== 'fixed') store.remove(next.id)
+    if (isNewlyFixed && next.status === 'fixed') {
+      store.remove(next.id)
+      onFixed(next.id)
+    }
     changed()
   }
 
@@ -79,8 +104,8 @@ export function createFixChecker(store: IssueStore, currentPage: () => string): 
   watch.sync(isWaiting())
 
   return {
-    start(issue) {
-      const check = startCheck(issue, Date.now(), gestureDuring(issue.at))
+    start(issue, during = gestureDuring(issue.at)) {
+      const check = startCheck(issue, Date.now(), during, checks.get(issue.id))
 
       checks.set(check.id, check)
       changed()
@@ -98,6 +123,7 @@ export function createFixChecker(store: IssueStore, currentPage: () => string): 
     },
     stop() {
       stopMeasuring()
+      errorLog.stop()
       watch.stop()
     },
   }

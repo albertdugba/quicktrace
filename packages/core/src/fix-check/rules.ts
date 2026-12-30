@@ -18,6 +18,8 @@ export const SETTLE_AFTER_INTERACTION_MS = 3000
 export const SETTLE_AFTER_LOAD_MS = 6000
 /** Work this early in a page's life happened while it loaded: a reload repeats it. */
 export const LOAD_WINDOW_MS = 5000
+// Errors this soon after a problem first shows come from the page settling, not from an edit made in response.
+const SETTLING_MS = 3000
 const MIN_RECURRING_WAIT_MS = 3000
 const MAX_RECURRING_WAIT_MS = 60_000
 
@@ -72,7 +74,11 @@ export function triggerFor(issue: Issue, during?: Gesture): FixTrigger {
 }
 
 /** A new check for an issue, waiting for the problem's trigger to happen again. */
-export function startCheck(issue: Issue, now: number, during?: Gesture): FixCheck {
+export function startCheck(issue: Issue, now: number, during?: Gesture, previous?: FixCheck): FixCheck {
+  const trigger = triggerFor(issue, during)
+  // Repeating the gesture raises its error again if it is still there; a page broken while loading needs a reload.
+  const isRetry = previous?.status === 'unverified' && (trigger.type === 'interaction' || trigger.type === 'repeat')
+
   return {
     id: issue.id,
     fingerprint: issue.fingerprint,
@@ -83,8 +89,11 @@ export function startCheck(issue: Issue, now: number, during?: Gesture): FixChec
     threshold: issue.threshold,
     before: issue.value,
     file: primaryLocation(issue)?.file,
+    renderedIn: issue.element?.source?.file,
     status: 'waiting',
-    trigger: triggerFor(issue, during),
+    trigger,
+    measuredAt: Math.max(issue.lastSeen, issue.firstSeen + SETTLING_MS),
+    errorsSince: isRetry ? now : issue.lastSeen,
     startedAt: now,
   }
 }
@@ -115,13 +124,14 @@ export function applyMeasurement(
   if (at < check.startedAt || check.status === 'still-slow') return check
 
   const isOverBudget = !!rate(value, check.threshold)
-  if (!isOverBudget && (check.status === 'fixed' || match === 'related')) return check
+  if (!isOverBudget && (check.status !== 'waiting' || match === 'related')) return check
 
   return {
     ...check,
     status: isOverBudget ? 'still-slow' : 'fixed',
     evidence: 'measured',
     after: value,
+    reason: undefined,
     settledAt: at,
   }
 }

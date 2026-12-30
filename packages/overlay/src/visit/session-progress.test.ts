@@ -13,6 +13,8 @@ const aCheck = (overrides: Partial<FixCheck>): FixCheck => ({
   before: 900,
   status: 'fixed',
   trigger: { type: 'load' },
+  measuredAt: 0,
+  errorsSince: 0,
   startedAt: 0,
   ...overrides,
 })
