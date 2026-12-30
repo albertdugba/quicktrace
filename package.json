@@ -13,6 +13,7 @@
     "prettier:check": "prettier --check .lintstagedrc.json .prettierrc.json package.json README.md",
     "check": "biome check .",
     "check:fix": "biome check --write .",
+    "check:packages": "node tooling/check-packages.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
