@@ -39,7 +39,7 @@ export const TOOLS = [
     name: 'wait_for_fix_check',
     description:
       'Waits until a check started by verify_fix is decided, then returns the value before and after the fix, ' +
-      'or that it is still over budget. Returns early with the current state when the wait times out.',
+      'that it is still over budget, or that the fix cannot be confirmed because the page broke. Returns early with the current state when the wait times out.',
     inputSchema: {
       type: 'object',
       properties: {
