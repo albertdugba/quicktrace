@@ -42,7 +42,7 @@ Open the panel from the mascot in the corner, or with <kbd>⌥</kbd><kbd>⇧</kb
 - **What happened, drawn to scale:** frames a long task swallowed, elements that jumped and what pushed them, pixels an image wastes.
 - **Inspect mode:** click any element to measure it live, including its interactions, the renders inside it and its layout shifts.
 - **Copy prompt:** the measurement, code, call stack and fix guidance, ready for Claude, Codex or any agent.
-- **Verified fixes:** after an edit, Quicktrace measures the problem again and shows before → after ("Fixed: 400ms → 48ms"), or that it is still over budget. Checks survive the reload your edit causes.
+- **Verified fixes:** after an edit, Quicktrace measures the problem again and shows before → after ("Fixed: 400ms → 48ms"), or that it is still over budget. Issues and checks survive the reload your edit causes. If the page breaks after the edit, for example with a new error, Quicktrace says it can't confirm the fix instead of calling it fixed.
 
 Works with any framework. React also gets render costs and the reason each component re-rendered. Measurement is most complete in Chromium.
 
