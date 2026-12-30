@@ -50,6 +50,14 @@ describe('buildFixes', () => {
     expect(fix!.payoff).toEqual({ value: '−787ms', per: 'per click' })
   })
 
+  it('merges oversized images drawn by one line of code', () => {
+    const element = { selector: 'img', label: 'img', source: location('src/ProductCard.tsx', 15) } as Issue['element']
+    const image = (name: string) =>
+      issue({ kind: 'oversized-image', unit: 'ratio', value: 7, resourceURL: name, element })
+    const fixes = buildFixes([image('/a.png'), image('/b.png'), image('/c.png')])
+    expect(fixes.map((fix) => fix.action)).toEqual(['Serve 3 images at their display size'])
+  })
+
   it('merges a heavy image with it being oversized and estimates the bytes saved', () => {
     const url = 'http://localhost/harbor-hero.png'
     const heavy = issue({

@@ -1,6 +1,6 @@
 import type { Issue, IssueKind } from '@quicktrace/protocol'
 import { formatValue } from '../format-value'
-import { type FixRule, findKind, interactionPhrase, numeric } from './shared'
+import { type FixRule, findKind, interactionPhrase, isFirstRender, numeric } from './shared'
 
 const milliseconds = (value: number) => formatValue(value, 'ms')
 
@@ -13,7 +13,7 @@ function forcedReflowReason(primary: Issue): string {
 function slowRenderReason(primary: Issue): string {
   const perUpdate = milliseconds(numeric(primary, 'renderMs') || primary.value)
   const components = numeric(primary, 'componentsRendered').toLocaleString()
-  return `${perUpdate} per update, ${components} components`
+  return `${perUpdate} ${isFirstRender(primary) ? 'to first render' : 'per update'}, ${components} components`
 }
 
 function heavyResourceReason(primary: Issue, group: Issue[]): string {

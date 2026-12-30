@@ -1,7 +1,7 @@
 import type { EventTimingEntry, LoAFEntry } from '../loaf'
 import { supports } from '../loaf'
 import { routes } from '../routes'
-import { toThreadFrame } from '../thread'
+import { toThreadFrame, wasBusy } from '../thread'
 import { trackVisibility } from '../visibility'
 import type { CollectorContext } from './context'
 import { navigationIdOf } from './entry'
@@ -98,7 +98,7 @@ function observe(
 }
 
 function logFrame(context: CollectorContext, frame: LoAFEntry) {
-  if (!context.thread) return
+  if (!context.thread || !wasBusy(frame)) return
   const page = routes().routeAt(frame.startTime, navigationIdOf(frame))
   context.thread.add(toThreadFrame(frame, page, isOwnScript))
 }

@@ -33,10 +33,17 @@ export interface Fix {
 /** Within a code fix, the cause leads, the symptom follows. */
 const CAUSE_ORDER: IssueKind[] = ['forced-reflow', 'long-frame', 'slow-render', 'slow-interaction']
 
+const pathOf = (url: string) => url.split('?')[0]!
+
 /** One code change or one file fixes it everywhere, so these group across pages. */
-function rootKey(issue: Issue): string {
+function rootKey(issue: Issue, heavyFiles: ReadonlySet<string>): string {
+  const source = issue.element?.source
+  if (issue.kind === 'oversized-image' && source && !heavyFiles.has(pathOf(issue.resourceURL ?? ''))) {
+    return `img|${source.file}:${source.line}`
+  }
+
   const isFileIssue = issue.kind === 'heavy-resource' || issue.kind === 'oversized-image'
-  if (isFileIssue && issue.resourceURL) return `res|${issue.resourceURL.split('?')[0]}`
+  if (isFileIssue && issue.resourceURL) return `res|${pathOf(issue.resourceURL)}`
 
   if (CODE_KINDS.includes(issue.kind)) {
     const appFunction = codeFunction(issue)
@@ -47,9 +54,12 @@ function rootKey(issue: Issue): string {
 }
 
 function groupByRoot(issues: Issue[]): Issue[][] {
+  const heavyFiles = new Set(
+    issues.filter((issue) => issue.kind === 'heavy-resource').map((issue) => pathOf(issue.resourceURL ?? '')),
+  )
   const groups = new Map<string, Issue[]>()
   for (const issue of issues) {
-    const key = rootKey(issue)
+    const key = rootKey(issue, heavyFiles)
     groups.set(key, [...(groups.get(key) ?? []), issue])
   }
   return [...groups.values()]

@@ -67,11 +67,12 @@ export async function reportInteraction({
   // A hidden page doesn't paint, so its latency would measure the tab switch.
   if (wasHidden(start, end)) return []
 
-  // Count every interaction for the page's INP, even ones we can't attribute.
-  routes().recordInteraction(end, duration, navigationIdOf(entry))
-
   const target = targetOf(entry)
-  if (!target || isOwnNode(target)) return []
+  if (isOwnNode(target)) return []
+
+  // Count every other interaction for the page's INP, even ones we can't attribute.
+  routes().recordInteraction(end, duration, navigationIdOf(entry))
+  if (!target) return []
 
   const targetRef = elementRef(target)
   recent.addInteraction({

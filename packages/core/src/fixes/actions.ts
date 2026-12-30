@@ -1,5 +1,5 @@
 import type { Issue, IssueKind } from '@quicktrace/protocol'
-import { bare, codeFunction, type FixRule, fileOf, findKind, gesture, method } from './shared'
+import { bare, codeFunction, type FixRule, fileOf, findKind, gesture, isFirstRender, method } from './shared'
 
 /** `` `arrange()` `` for the app function the issue is about, when there is one. */
 function functionCode(issue: Issue): string | undefined {
@@ -18,9 +18,8 @@ function slowRenderAction(primary: Issue): string {
   const trigger = primary.renders?.find((render) => render.isTrigger)?.component
   const widest = [...(primary.renders ?? [])].sort((left, right) => right.count - left.count)[0]
   const isWide = !!widest && widest.count > 1
-  const cause = String(primary.details.cause ?? 'state')
 
-  if (cause === 'initial' || cause === 'mount') {
+  if (isFirstRender(primary)) {
     return isWide
       ? `Render fewer \`<${widest.component}>\` up front`
       : `Make \`<${trigger ?? primary.component ?? 'component'}>\` mount faster`
@@ -70,7 +69,10 @@ export const ACTIONS: Record<IssueKind, FixRule<string>> = {
   'slow-render': slowRenderAction,
   'slow-interaction': slowInteractionAction,
   'heavy-resource': heavyResourceAction,
-  'oversized-image': (primary) => `Serve \`${fileOf(primary.resourceURL)}\` at its display size`,
+  'oversized-image': (primary, group) =>
+    group.length > 1
+      ? `Serve ${group.length} images at their display size`
+      : `Serve \`${fileOf(primary.resourceURL)}\` at its display size`,
   'layout-shift': layoutShiftAction,
   'slow-lcp': (primary) => `Show \`${bare(primary.element?.label) || 'the main content'}\` sooner`,
   'render-blocking': (primary) => `Stop \`${fileOf(primary.resourceURL)}\` blocking the first paint`,

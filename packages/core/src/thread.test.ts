@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aLoAFEntry, aLoAFScript } from './test-factories'
-import { createThreadLog, toThreadFrame } from './thread'
+import { createThreadLog, toThreadFrame, wasBusy } from './thread'
 
 const notOwn = () => false
 
@@ -34,6 +34,16 @@ describe('toThreadFrame', () => {
     const entry = aLoAFEntry({ scripts: [aLoAFScript({ forcedStyleAndLayoutDuration: 55 })] })
 
     expect(toThreadFrame(entry, '/', notOwn).slices[0]?.forcedLayout).toBe(55)
+  })
+})
+
+describe('wasBusy', () => {
+  it('is false for a frame that only waited, however long it took', () => {
+    expect(wasBusy(aLoAFEntry({ duration: 1000, blockingDuration: 0 }))).toBe(false)
+  })
+
+  it('is true when a script ran, even under the blocking limit', () => {
+    expect(wasBusy(aLoAFEntry({ blockingDuration: 0, scripts: [aLoAFScript()] }))).toBe(true)
   })
 })
 

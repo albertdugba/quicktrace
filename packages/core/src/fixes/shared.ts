@@ -61,3 +61,5 @@ export function interactionPhrase(issue: Issue): string {
   const event = String(issue.details.event ?? 'click')
   return `makes the ${event}${target} take ${formatValue(issue.value, issue.unit)}`
 }
+
+export const isFirstRender = (issue: Issue) => issue.details.cause === 'initial' || issue.details.cause === 'mount'

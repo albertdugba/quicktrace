@@ -1,6 +1,6 @@
 import type { Issue, IssueKind } from '@quicktrace/protocol'
 import { formatValue } from '../format-value'
-import { type FixRule, findKind, gesture, numeric } from './shared'
+import { type FixRule, findKind, gesture, isFirstRender, numeric } from './shared'
 
 /** "−787ms" and what it's per ("per click"). Estimates are marked. */
 export interface Payoff {
@@ -51,7 +51,7 @@ export const PAYOFFS: Record<IssueKind, FixRule<Payoff>> = {
   'long-frame': (primary) => ({ value: saving(primary.value), per: 'blocking per task' }),
   'slow-render': (primary, group) => ({
     value: saving(numeric(primary, 'renderMs') || primary.value),
-    per: perGesture(group) ?? 'per update',
+    per: perGesture(group) ?? (isFirstRender(primary) ? 'on first render' : 'per update'),
     estimate: true,
   }),
   'slow-interaction': (primary) => ({

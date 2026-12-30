@@ -95,6 +95,10 @@ export function createThreadLog(max = MAX_FRAMES): ThreadLog {
   }
 }
 
+export function wasBusy(entry: LoAFEntry): boolean {
+  return entry.blockingDuration > 0 || entry.scripts.length > 0
+}
+
 /** The frame as the panel draws it: its longest scripts plus the rendering step at its end. */
 export function toThreadFrame(entry: LoAFEntry, page: string, isOwn: (script: LoAFScript) => boolean): ThreadFrame {
   const scripts = entry.scripts
